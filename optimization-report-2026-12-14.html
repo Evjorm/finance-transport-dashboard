@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融交通项目看板 · 统一优化报告（2026-12-14）</title>
+<style>
+  :root{
+    --ink:#17212b;
+    --ink-2:#344054;
+    --muted:#5b6b7c;
+    --line:#d9e1ea;
+    --line-2:#e9eef4;
+    --bg:#f3f5f8;
+    --card:#ffffff;
+    --brand:#0d5c56;
+    --brand-2:#0f766e;
+    --p0:#b42318;
+    --p0-bg:#fef3f2;
+    --p0-line:#f2b8b5;
+    --p1:#9a5b00;
+    --p1-bg:#fff8ec;
+    --p1-line:#f0d3a0;
+    --p2:#475467;
+    --p2-bg:#f5f7fa;
+    --ok:#067647;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","Source Han Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    font-size:14px;line-height:1.78;-webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1320px;margin:0 auto;padding:26px 26px 64px}
+  a{color:var(--brand-2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,.mono{font-family:"JetBrains Mono","SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:.9em}
+  code{background:#eef2f6;padding:1px 5px;border-radius:3px;color:#243b53;white-space:nowrap}
+  p{margin:0 0 10px}
+  ul,ol{margin:0 0 12px;padding-left:22px}
+  li{margin:3px 0}
+  h1,h2,h3,h4{margin:0;line-height:1.35}
+
+  /* 封面 */
+  .cover{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:30px 34px 26px;position:relative;overflow:hidden}
+  .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--brand),#b98a2e)}
+  .cover-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted);letter-spacing:.04em}
+  .cover h1{font-size:30px;letter-spacing:.01em;margin:14px 0 8px;font-weight:700}
+  .cover .sub{font-size:14px;color:var(--ink-2);max-width:900px;margin-bottom:20px}
+  .cover .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2);border:1px solid var(--line-2);border-radius:6px;overflow:hidden}
+  .cover .meta div{background:#fbfcfe;padding:9px 12px;font-size:12px;color:var(--muted)}
+  .cover .meta b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-top:2px}
+  .conf{display:inline-flex;align-items:center;gap:6px;border:1px solid #e7c9a0;background:#fffaf2;color:#8a5a00;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .kpi .n{font-size:26px;font-weight:700;line-height:1.2;font-family:"JetBrains Mono",monospace}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi.p0 .n{color:var(--p0)} .kpi.p1 .n{color:var(--p1)} .kpi.p2 .n{color:var(--p2)} .kpi.ok .n{color:var(--brand);font-size:21px;white-space:nowrap}
+
+  /* 结论框 */
+  .verdict{background:linear-gradient(180deg,#f7fbfa,#fff);border:1px solid #cfe3df;border-left:5px solid var(--brand);border-radius:8px;padding:18px 22px;margin-bottom:20px}
+  .verdict .t{font-size:12px;font-weight:700;color:var(--brand);letter-spacing:.08em;margin-bottom:6px}
+  .verdict p{margin:0;font-size:15px;color:var(--ink);font-weight:500}
+  .verdict .small{font-size:12.5px;color:var(--muted);font-weight:400;margin-top:8px}
+
+  /* 布局 */
+  .layout{display:grid;grid-template-columns:212px minmax(0,1fr);gap:24px;align-items:start}
+  .toc{position:sticky;top:18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 12px}
+  .toc .tt{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.1em;padding:0 8px 8px;border-bottom:1px solid var(--line-2);margin-bottom:8px}
+  .toc a{display:block;font-size:12.5px;color:var(--ink-2);padding:5px 8px;border-radius:4px;line-height:1.5}
+  .toc a:hover{background:#f1f5f8;text-decoration:none;color:var(--brand)}
+  .toc a.sub{padding-left:20px;font-size:12px;color:var(--muted)}
+
+  main section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 28px 26px;margin-bottom:18px}
+  h2.sec{font-size:21px;font-weight:700;padding-bottom:12px;border-bottom:2px solid var(--line-2);margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  h2.sec .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;background:var(--brand);color:#fff;font-size:14px;font-weight:700;flex:none}
+  h3{font-size:15.5px;font-weight:700;margin:20px 0 8px;color:var(--ink)}
+  h4{font-size:13.5px;font-weight:700;margin:14px 0 6px;color:var(--ink-2)}
+
+  .lead{font-size:13.5px;color:var(--ink-2)}
+  .muted{color:var(--muted)}
+  .small{font-size:12px}
+  .hr{height:1px;background:var(--line-2);margin:18px 0}
+
+  /* 优点/风险 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .box{border:1px solid var(--line);border-radius:7px;padding:14px 16px;background:#fcfdfe}
+  .box h4{margin-top:0;display:flex;align-items:center;gap:8px}
+  .box.risk{background:#fffdfc;border-color:#f0d9d5}
+  .box.strategy{background:#f8fbfa;border-color:#cfe3df}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .dot.g{background:var(--ok)} .dot.r{background:var(--p0)} .dot.b{background:var(--brand)}
+
+  /* 优先项表 */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;vertical-align:top;padding:8px 9px;border-bottom:1px solid var(--line-2);line-height:1.6}
+  th{background:#f4f7fa;color:var(--ink-2);font-size:11.5px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:7px}
+  .tbl-wrap table{min-width:1080px}
+  .tbl-wrap th:first-child,.tbl-wrap td:first-child{padding-left:12px}
+  .tbl-wrap th:last-child,.tbl-wrap td:last-child{padding-right:12px}
+  table.roi td:nth-child(3){color:var(--ink-2)}
+
+  /* 徽章 */
+  .tag{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:3px;font-size:10.5px;font-weight:700;white-space:nowrap;line-height:1.7}
+  .tag.p0{background:var(--p0-bg);color:var(--p0);border:1px solid var(--p0-line)}
+  .tag.p1{background:var(--p1-bg);color:var(--p1);border:1px solid var(--p1-line)}
+  .tag.p2{background:var(--p2-bg);color:var(--p2);border:1px solid #d6dde6}
+  .tag.hi{background:#eaf7ef;color:var(--ok);border:1px solid #b7e0c6}
+  .tag.warn{background:#fff4e5;color:#9a5b00;border:1px solid #f0d3a0}
+  .tag.gray{background:#f2f4f7;color:#475467;border:1px solid #dfe3e8}
+
+  /* P0 卡片 */
+  .p0-card{border:1px solid var(--p0-line);border-left:5px solid var(--p0);border-radius:8px;background:#fff;margin:14px 0;overflow:hidden}
+  .p0-head{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;background:var(--p0-bg);border-bottom:1px solid #f6dcda;flex-wrap:wrap}
+  .p0-head .id{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--p0);background:#fff;border:1px solid var(--p0-line);border-radius:3px;padding:1px 7px;flex:none}
+  .p0-head .ttl{font-size:15px;font-weight:700;flex:1;min-width:220px}
+  .p0-head .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .p0-body{padding:12px 16px 14px}
+  .field{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:7px 0;border-bottom:1px dashed #edf0f4}
+  .field:last-child{border-bottom:0}
+  .field .k{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;padding-top:2px}
+  .field .v{font-size:13px;color:var(--ink-2)}
+  .field .v p{margin:0 0 4px}
+  .field .v p:last-child{margin-bottom:0}
+  .field .v strong{color:var(--ink)}
+
+  /* 优先级筛选 */
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+  .filters button{border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:999px;padding:5px 13px;font-size:12px;cursor:pointer;font-family:inherit}
+  .filters button:hover{border-color:var(--brand)}
+  .filters button.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  /* 路线图 */
+  .ver{border:1px solid var(--line);border-radius:8px;margin:14px 0;overflow:hidden}
+  .ver-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--line-2)}
+  .ver-head .vname{font-size:17px;font-weight:700}
+  .ver-head .vtheme{font-size:12.5px;color:var(--muted)}
+  .ver.v21 .ver-head{background:#f7fbfa;border-left:5px solid var(--brand)}
+  .ver.v22 .ver-head{background:#fbf9f4;border-left:5px solid #b98a2e}
+  .ver.v30 .ver-head{background:#f7f8fb;border-left:5px solid #475467}
+  .ver-body{display:grid;grid-template-columns:1.05fr 1fr;gap:20px;padding:14px 16px 16px}
+  .ver-body h5{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.06em;margin:0 0 6px}
+  .ver-body ol,.ver-body ul{margin:0 0 10px;padding-left:19px;font-size:12.5px}
+  .ver-body li{margin:3px 0}
+  .scope-ids{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 10px}
+  .scope-ids .tag{font-family:"JetBrains Mono",monospace;font-size:10px}
+  .notin{font-size:12px;color:var(--muted);background:#fafbfc;border:1px dashed var(--line);border-radius:5px;padding:8px 10px}
+
+  /* 里程碑 */
+  .mile{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+  .mile:last-child{border-bottom:0}
+  .mile .m-id{font-family:"JetBrains Mono",monospace;font-weight:700;color:var(--brand);font-size:13px}
+  .mile .m-id span{display:block;font-family:inherit;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .mile h4{margin:0 0 4px;font-size:13.5px}
+  .mile p{font-size:12.5px;color:var(--ink-2);margin:0 0 4px}
+  .mile .out{font-size:11.5px;color:var(--muted)}
+
+  /* 决策表 */
+  table.dec td{font-size:12px}
+  table.dec td:first-child{font-weight:700;white-space:nowrap;color:var(--brand)}
+  table.dec td:nth-child(2){min-width:130px}
+  table.dec td:nth-child(4){min-width:180px;color:var(--ink-2)}
+
+  /* 说明 */
+  .notice{background:#fbfcfd;border:1px dashed var(--line);border-radius:7px;padding:14px 16px;font-size:12.5px;color:var(--ink-2)}
+  .notice ul{margin:6px 0 0}
+  .sign{width:100%;border-collapse:collapse;margin-top:14px}
+  .sign td{border:1px solid var(--line);padding:12px 10px;font-size:12px;color:var(--muted);width:33.3%}
+  .sign b{display:block;color:var(--ink);font-size:12.5px;margin-bottom:14px}
+
+  footer{text-align:center;font-size:11.5px;color:var(--muted);padding:10px 0 0}
+
+  /* 打印 */
+  @media print{
+    @page{size:A4;margin:13mm 11mm}
+    body{background:#fff;font-size:10.5pt;line-height:1.55}
+    .page{max-width:none;padding:0}
+    .no-print,.toc,.filters{display:none!important}
+    .cover{border:0;padding:0 0 10mm;border-radius:0}
+    .cover::before{display:none}
+    .cover h1{font-size:21pt}
+    .cover .meta{grid-template-columns:repeat(2,1fr)}
+    .kpis{grid-template-columns:repeat(5,1fr);gap:4mm;margin:5mm 0}
+    .kpi{border:1px solid #ccc;padding:3mm}
+    .kpi .n{font-size:16pt}
+    .layout{display:block}
+    main section{border:0;padding:0;margin:0 0 7mm;border-radius:0}
+    h2.sec{font-size:14pt;page-break-after:avoid;border-bottom:1px solid #bbb}
+    h3{page-break-after:avoid}
+    .grid2{grid-template-columns:1fr 1fr;gap:4mm}
+    .box{page-break-inside:avoid}
+    .p0-card{page-break-inside:avoid;border:1px solid #bbb;border-left:3px solid #b42318;margin:3mm 0}
+    .p0-head{background:#fafafa;padding:2.5mm 3mm}
+    .p0-body{padding:2.5mm 3mm}
+    .field{padding:1.6mm 0;grid-template-columns:14mm 1fr}
+    .field .v{font-size:9.5pt}
+    .tbl-wrap{overflow:visible;border:1px solid #bbb}
+    .tbl-wrap table{min-width:0;font-size:7.6pt}
+    th,td{padding:1.5mm 1.4mm;line-height:1.4}
+    thead{display:table-header-group}
+    tr{page-break-inside:avoid}
+    .ver{page-break-inside:avoid}
+    .ver-body{grid-template-columns:1fr 1fr}
+    .mile{page-break-inside:avoid}
+    .notice{page-break-inside:avoid}
+    .prio-block{display:block!important}
+    footer{display:none}
+    a{color:inherit;text-decoration:none}
+    code{background:#f2f2f2}
+  }
+  @media (max-width:1080px){
+    .layout{grid-template-columns:1fr}
+    .toc{position:static;display:grid;grid-template-columns:repeat(2,1fr);gap:2px}
+    .toc .tt{grid-column:1/-1}
+    .cover .meta{grid-template-columns:repeat(2,1fr)}
+    .ver-body{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .page{padding:14px 12px 40px}
+    .cover{padding:20px 18px}
+    .cover h1{font-size:22px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+    main section{padding:18px 15px}
+    .toc{grid-template-columns:1fr}
+    .field{grid-template-columns:1fr;gap:2px}
+    .tbl-wrap table{min-width:980px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <div class="cover-top">
+      <span>金融交通事业部 · 项目管理</span>
+      <span class="conf">内部资料 · 待决策</span>
+    </div>
+    <h1>金融交通项目看板 统一优化报告</h1>
+    <p class="sub">合并后端、产品、前端、UI 四份只读检查结论，按主题去重，形成统一问题清单、版本路线与决策事项。报告面向决策，不替代实施。</p>
+    <div class="meta">
+      <div>项目<b>finance-transport-dashboard</b></div>
+      <div>版本基线<b>v2.0 · index.html 3986 行</b></div>
+      <div>检查范围<b>后端 / 产品 / 前端 / UI</b></div>
+      <div>编制 / 日期<b>项目经理 · 2026-12-14</b></div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">49</div><div class="l">合并后问题条目</div></div>
+    <div class="kpi p0"><div class="n">10</div><div class="l">P0 阻断项</div></div>
+    <div class="kpi p1"><div class="n">25</div><div class="l">P1 高优先级</div></div>
+    <div class="kpi p2"><div class="n">14</div><div class="l">P2 改进项</div></div>
+    <div class="kpi ok"><div class="n">97 → 49</div><div class="l">原始条目 → 去重合并</div></div>
+  </div>
+
+  <div class="verdict">
+    <div class="t">结论先行</div>
+    <p>功能覆盖完整，但“数据可信、权限可信”两条底线尚未达标。当前版本适合内部演示，不宜作为经营决策依据；建议批准 v2.1 可信版，先关闭全部 10 项 P0，再进入经营版。</p>
+    <p class="small">最优先动作：编辑保存不再丢问题闭环与周报（P0-05）、渲染期不再改写业务数据（P0-06）、修复导入型 XSS（P0-07）、补打印样式（P0-09）、移除首屏假数据（P0-10）。这 5 项改动集中、直接止损，且不依赖权限体系决策。</p>
+  </div>
+
+  <div class="layout">
+    <aside class="toc no-print">
+      <div class="tt">目录</div>
+      <a href="#s1">一、总体结论</a>
+      <a class="sub" href="#s1-1">1.1 现状优点</a>
+      <a class="sub" href="#s1-2">1.2 主要风险</a>
+      <a class="sub" href="#s1-3">1.3 建议策略</a>
+      <a href="#s2">二、问题清单</a>
+      <a class="sub" href="#s2-1">2.1 优先级与口径</a>
+      <a class="sub" href="#s2-2">2.2 P0 逐条展开</a>
+      <a class="sub" href="#s2-3">2.3 P1 清单</a>
+      <a class="sub" href="#s2-4">2.4 P2 清单</a>
+      <a href="#s3">三、版本路线</a>
+      <a href="#s4">四、执行顺序与前置决策</a>
+      <a href="#s5">五、说明</a>
+    </aside>
+
+    <main>
+      <!-- ========== 一、总体结论 ========== -->
+      <section id="s1">
+        <h2 class="sec"><span class="num">一</span>总体结论</h2>
+        <p class="lead">四份检查在事实层面高度一致，分歧主要在表述与归口。合并后共 49 条，其中 10 条 P0 集中在四条链路：<strong>删除、周报、编辑保存、台账导入</strong>；两条安全底线：<strong>口令权限、持久化 XSS</strong>；一项工程前提：<strong>数据库契约缺失</strong>；两项对外呈现：<strong>打印与首屏假数据</strong>。这些问题不是“功能没做”，而是“看起来能用、实际不可信”。</p>
+
+        <h3 id="s1-1">1.1 现状优点</h3>
+        <div class="grid2">
+          <div class="box">
+            <h4><span class="dot g"></span>业务骨架完整</h4>
+            <p class="small">五阶段（标前遴选→投标→签约→交付→回款）+ BPM 节点 + 标准物料 + 问题闭环 + 周进度 + 变更日志，已覆盖事业部主线，不是空壳看板。</p>
+          </div>
+          <div class="box">
+            <h4><span class="dot g"></span>协同有设计意识</h4>
+            <p class="small">代码中已有字段级增量、服务端 version、问题 updatedAt、审计表与只读降级，说明多人协同不是事后补丁，而是有预设。</p>
+          </div>
+          <div class="box">
+            <h4><span class="dot g"></span>交付与推广成本低</h4>
+            <p class="small">单文件、零构建、纯静态托管，配合 Excel 台账导入导出，适合在事业部内快速铺开和离线分发。</p>
+          </div>
+          <div class="box">
+            <h4><span class="dot g"></span>看板形态已成型</h4>
+            <p class="small">信息密度高，阶段、状态、逾期有统一色彩语言，统计卡可下钻，已具备汇报与监控的基本形态。</p>
+          </div>
+        </div>
+
+        <h3 id="s1-2">1.2 主要风险</h3>
+        <div class="grid2">
+          <div class="box risk">
+            <h4><span class="dot r"></span>数据不可信</h4>
+            <p class="small">删除只删本地、编辑保存清空问题闭环与周报、周报“已保存”但云端未写入、导入整体覆盖。四条路径都可能丢数据或让数据复活（P0-03～06、P0-08）。</p>
+          </div>
+          <div class="box risk">
+            <h4><span class="dot r"></span>权限不可信</h4>
+            <p class="small">写权限由前端 localStorage 口令决定，匿名 RPC 可枚举；anon key 明文；全量数据与审计表可被直接读取；导入内容可形成持久化 XSS（P0-02、P0-07）。</p>
+          </div>
+          <div class="box risk">
+            <h4><span class="dot r"></span>契约不可复现</h4>
+            <p class="small">仓库没有建表、RLS、RPC 的 SQL，6 个 RPC 与 3 张表只存在于前端调用和报错文案中。换环境、升级、排障都没有依据（P0-01）。</p>
+          </div>
+          <div class="box risk">
+            <h4><span class="dot r"></span>口径不统一</h4>
+            <p class="small">统计卡按“提醒条数”、阶段卡按“项目数”、卡片按“当前阶段日期”，同屏数字可能互相矛盾；合同交付日还会被节点日期覆盖（P0-06、P1-25）。</p>
+          </div>
+        </div>
+        <div class="box risk" style="margin-top:14px">
+          <h4><span class="dot r"></span>对外呈现不达标</h4>
+          <p class="small">无打印样式，正式汇报无法直接出 PDF；首屏写死 6 张假卡（含 test、_smoke）与统计数字，断网或脚本失败时会展示测试数据（P0-09、P0-10）。</p>
+        </div>
+
+        <h3 id="s1-3">1.3 建议策略</h3>
+        <ul>
+          <li><strong>先可信，后经营。</strong>v2.1 只修可信度，冻结新功能；v2.2 再补经营模型；v3.0 才做预测与决策。避免一边修数据一边加需求。</li>
+          <li><strong>P0 一次做完，不做半套。</strong>数据库脚本与前端写入必须同批发布，避免“前端改了、库没改”造成新的不可用。</li>
+          <li><strong>以回归用例验收。</strong>每项 P0 至少配 1 条可重复用例（删除、编辑、周报、导入、XSS、打印），以用例通过为准，不以页面能打开为准。</li>
+          <li><strong>先做高性价比小改动。</strong>P0-05、P0-06、P0-09、P0-10 与 P1-26/32/35 改动小、直接止损，不依赖权限体系决策，可先行。</li>
+          <li><strong>库结构变更纳入版本管理。</strong>由后端交付经理产出 SQL 脚本、迁移序号与回滚方案，先在 staging 验证，再进生产。</li>
+        </ul>
+
+        <h4>投入产出比最高的 6 项</h4>
+        <div class="tbl-wrap">
+          <table class="roi">
+            <thead><tr><th style="width:150px">改动</th><th style="width:52px">工作量</th><th>直接收益</th><th style="width:100px">条目</th></tr></thead>
+            <tbody>
+              <tr><td>编辑保存改为字段级合并</td><td><span class="tag hi">S</span></td><td>阻止一次普通编辑清空问题闭环与全部周报，避免不可逆数据丢失</td><td>P0-05</td></tr>
+              <tr><td>渲染期去掉业务数据写入</td><td><span class="tag warn">M</span></td><td>合同交付日不再被节点日覆盖，内置项目删除后不复活，渲染可预测</td><td>P0-06</td></tr>
+              <tr><td>修复 esc 与内联 onclick</td><td><span class="tag warn">M</span></td><td>阻断恶意 Excel/JSON 导入触发的持久化 XSS，保护口令与全量数据</td><td>P0-07</td></tr>
+              <tr><td>补 A4 打印样式</td><td><span class="tag hi">S</span></td><td>正式汇报可直接打印/导出 PDF，不再依赖截图重排</td><td>P0-09</td></tr>
+              <tr><td>移除首屏静态假数据</td><td><span class="tag hi">S</span></td><td>断网、CDN 失败、首屏渲染前不再展示 test/示例数据</td><td>P0-10</td></tr>
+              <tr><td>统一本地日期与保存状态</td><td><span class="tag hi">S</span></td><td>消除东八区差一天，保存指示器不再恒绿误导“已上云”</td><td>P1-26 / P1-32 / P1-35</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========== 二、问题清单 ========== -->
+      <section id="s2">
+        <h2 class="sec"><span class="num">二</span>问题清单</h2>
+
+        <h3 id="s2-1">2.1 优先级与口径</h3>
+        <div class="grid2">
+          <div class="box">
+            <h4><span class="tag p0">P0</span> 阻断项（10）</h4>
+            <p class="small">造成数据丢失/复活、越权访问、无法部署、对外不可用。必须在 v2.1 关闭，未关闭前不建议扩大使用范围。</p>
+          </div>
+          <div class="box">
+            <h4><span class="tag p1">P1</span> 高优先级（25）</h4>
+            <p class="small">高频错误、协同不一致、口径失真、可信度受损。v2.1～v2.2 分批完成。</p>
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <div class="box">
+            <h4><span class="tag p2">P2</span> 改进项（14）</h4>
+            <p class="small">体验、性能、可维护性、供应链与配置化。随版本迭代，不单独占用 P0 资源。</p>
+          </div>
+          <div class="box">
+            <h4>工作量与风险口径</h4>
+            <p class="small"><strong>工作量</strong>：S ≤1 人日；M 2–3 人日；L 4–5 人日（单人估算，需交付经理校准）。<strong>风险</strong>：对现有数据、权限、架构的破坏可能性，不等同于实施难度。</p>
+          </div>
+        </div>
+
+        <div class="filters no-print" style="margin-top:16px">
+          <button class="active" data-filter="all">全部 49</button>
+          <button data-filter="p0">仅 P0（10）</button>
+          <button data-filter="p1">仅 P1（25）</button>
+          <button data-filter="p2">仅 P2（14）</button>
+        </div>
+
+        <!-- P0 -->
+        <div class="prio-block" id="block-p0">
+          <h3 id="s2-2">2.2 P0 阻断项（逐条展开）</h3>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-01</span>
+              <span class="ttl">数据库建表、RLS 与 RPC 脚本完全缺失</span>
+              <span class="chips"><span class="tag gray">架构与后端</span><span class="tag warn">L</span><span class="tag warn">风险 中</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p>仓库内没有任何建表、RLS 或 RPC 的 SQL。前端实际依赖 <strong>projects、weekly_progress、change_log</strong> 三张表与 <strong>save_project、save_project_issue、patch_project、patch_issue、save_weekly、edit_code_ok</strong> 六个 RPC；唯一线索是变更日志报错文案里提到的 <code>supabase_collab_upgrade.sql</code>，该文件不在仓库。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>index.html L2290–2660</code>、<code>L3885–3891</code>；仓库根目录仅 <code>index.html</code> 与 <code>README.md</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">新环境无法从零部署；字段、权限、索引只能靠代码反推；任何升级都可能整站不可写且无法回滚；故障无法复现。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>建立 <code>db/</code> 目录：<code>schema.sql</code>（表/索引/约束）、<code>rls.sql</code>、<code>rpc.sql</code>、<code>seed.sql</code>、<code>migrations/</code>；为 6 个 RPC 固定入参与返回契约；README 写明部署顺序与回滚步骤；先在 staging 库完整跑一遍。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-02</span>
+              <span class="ttl">写权限仅靠前端口令，数据与审计边界失守</span>
+              <span class="chips"><span class="tag gray">安全与权限</span><span class="tag warn">L</span><span class="tag">风险 高</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p>写权限完全由 localStorage 中的“编辑口令”决定（<code>L2322–2331</code>）。校验 RPC <code>edit_code_ok</code> 匿名可调、只返回布尔，可被在线枚举；anon key 明文写在源码（<code>L2294</code>）；三张表均被前端直接 <code>select('*')</code>（<code>L2713</code>、<code>L2716</code>、<code>L3885</code>），RLS 实际策略未知；口令与记录人存 localStorage（<code>L3788–3791</code>）；后端地址与口令入口直接显示在界面（<code>L1077+</code>），且无 CSP。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L2292–2331</code>、<code>L3780–3829</code>、<code>L3885</code>、<code>L1077–1123</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">任何访问者都可能爆破或绕过写入口、拖走全量经营数据、伪造操作人；不满足企业数据安全与审计基线，也无法支撑后续角色权限。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>引入 Supabase Auth（邮箱邀请或企业 OIDC）+ RLS 角色；撤销 anon 对三张表的直接读写，仅保留 <code>security definer</code> RPC 并以 <code>auth.uid()</code> 鉴权；<code>change_log</code> 仅管理员可读；口令登录改为会话；增加 CSP；界面不再显示后端地址与密钥。该项依赖决策 D1。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-03</span>
+              <span class="ttl">删除只改本地，云端不删，刷新后复活</span>
+              <span class="chips"><span class="tag gray">数据一致性</span><span class="tag warn">M</span><span class="tag warn">风险 中</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p>删除只做本地过滤：<code>doDelete</code> 过滤 <code>projects</code> 后调用 <code>saveData</code>，而 <code>saveData</code> 只推送“现存项目”，全站没有任何云端删除 RPC（<code>L3659–3665</code>、<code>L2681–2691</code>）。同时 5 个签约种子（<code>seedHeadProjects</code>）与 4 个重点种子（<code>FOCUS_PROJECTS</code>）会在加载/渲染时被重新灌回（<code>L2744–2751</code>、<code>L1414–1439</code>）。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L3659–3665</code>、<code>L2681–2691</code>、<code>L2744–2751</code>、<code>L1414–1439</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">云端行仍在，刷新、换设备或他人打开即“复活”；用户以为已清理的数据仍可见，存在合规与误判风险。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>新增 <code>delete_project(p_id,p_code,p_actor)</code>，优先软删（<code>deleted_at</code>）并写审计；前端删除走 RPC，失败回滚并提示；种子改为一次性初始化标记（数据库或本地 <code>seeded</code> 标记），render 不再回灌；内置项目删除写 tombstone。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-04</span>
+              <span class="ttl">周进度提示“已保存”，云端可能未写入且会被旧数据覆盖</span>
+              <span class="chips"><span class="tag gray">数据一致性</span><span class="tag warn">M</span><span class="tag warn">风险 中</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p><code>saveWeeklyProgress</code> 先调用 <code>saveData</code> 并立即提示“进度已保存”，随后才调用 <code>sbUpsertWeekly</code>；后者失败只 <code>console.warn</code>，不返回结果（<code>L2950–2965</code>、<code>L2643–2658</code>）。加载时 <code>sbLoadAll</code> 用云端数据整体覆盖本地，只按 <code>issue.updatedAt</code> 保护问题闭环，周报没有 <code>updatedAt</code>，会被旧数据直接覆盖（<code>L2738–2783</code>）。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L2950–2965</code>、<code>L2643–2658</code>、<code>L2738–2783</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">周报显示“已保存”但云端可能没有；刷新后丢失或被旧值覆盖，管理层看到的进度与实际不一致。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p><code>weekly_progress</code> 建 <code>(project_id,stage_key,week_key)</code> 唯一键并 upsert，返回明确结果；失败进入重试队列并显示“未同步”；加载时按 <code>updated_at</code> 合并周报，而非整表覆盖；保存提示改为云端确认后再出现。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-05</span>
+              <span class="ttl">编辑项目保存时整对象替换，清空问题闭环与全部周进度</span>
+              <span class="chips"><span class="tag gray">前端工程</span><span class="tag hi">S</span><span class="tag hi">风险 低</span><span class="tag hi">性价比 最高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p><code>saveProject</code> 使用 <code>{ ...projects[idx], ...data }</code> 覆盖，<code>data.stages</code> 五阶段对象全部重建，不包含 <code>issue</code> 与 <code>weeklyProgress</code>（<code>L3635–3647</code>）。只要编辑基本信息并保存，问题闭环与全部周报即被清空。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L3625–3656</code>，尤其 <code>L3635–3647</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">一次普通编辑造成不可逆数据丢失，并会随 <code>saveData</code> 推送到云端，影响全员。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>改为字段级合并：<code>stages</code> 按阶段 merge，显式保留 <code>issue</code> 与 <code>weeklyProgress</code>；保存前做 diff，涉及清空的变更二次确认；补一条“编辑前后周报条数一致”的回归用例。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-06</span>
+              <span class="ttl">渲染期 ensureFocusProjects 改写业务数据，合同交付日被节点日覆盖</span>
+              <span class="chips"><span class="tag gray">数据一致性</span><span class="tag warn">M</span><span class="tag warn">风险 中</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p><code>renderAll</code> 首行调用 <code>ensureFocusProjects</code>，每次渲染都把 <code>FOCUS_PROJECTS</code> 写回 <code>projects</code>：强制 <code>delivery.started=true</code>、无 <code>deliverDate</code> 时用问题节点到期日填充、缺失项目整条新建（<code>L1414–1439</code>、<code>L3060–3066</code>）。<code>saveIssueDue</code> 又把 <code>deliverDate</code> 改成最早节点日（<code>L1528–1531</code>）。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L1414–1439</code>、<code>L3060–3066</code>、<code>L1528–1531</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">渲染与数据耦合；合同口径被改写；提醒日期漂移；删除内置项目无效；数据层不可预测，任何一次页面刷新都可能改变业务数据。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>种子/重点数据只在首次初始化写入一次（<code>seeded</code> 标记），render 只读；交付日与“下一节点到期日”拆成两个字段，分别用于合同口径与提醒；改期只改节点日，不自动改合同日。该项依赖决策 D2。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-07</span>
+              <span class="ttl">esc 不转义引号，叠加内联 onclick 形成持久化 XSS</span>
+              <span class="chips"><span class="tag gray">安全与权限</span><span class="tag warn">M</span><span class="tag warn">风险 中</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p><code>esc</code> 用 <code>textContent→innerHTML</code>，只转义 <code>&amp; &lt; &gt;</code>，不转义单双引号（<code>L2668</code>）；大量 <code>esc</code> 结果被拼进 <code>value="..."</code> 属性（<code>L3579</code>、<code>L3583</code>、<code>L3592</code> 等），导入的名称可闭合属性。另有 75 处内联 <code>onclick</code> 直接拼接 <code>p.id</code>（<code>L3204</code>、<code>L3356</code>、<code>L3487</code>），而导入 ID 无字符校验（<code>L2861</code>），可构造 <code>');alert(1)//</code>。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L2668</code>、<code>L2860–2862</code>、<code>L3204</code>、<code>L3487</code>、<code>L3574–3620</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">一个恶意 Excel/JSON 即可在全员浏览器执行脚本，窃取编辑口令与全量数据，形成持久化 XSS；同时影响后续 CSP 落地。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p><code>esc</code> 增加引号转义；属性一律用 DOM API/dataset 赋值；移除内联 <code>onclick</code>，改事件委托 + <code>data-id</code>；导入 ID 白名单 <code>^[A-Za-z0-9_-]{1,64}$</code> 并在服务端复核；增加 CSP 作纵深防御。该项与 P2-38 同批改造。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-08</span>
+              <span class="ttl">Excel 台账导入整体替换，无预览、无备份、绕过编辑权限</span>
+              <span class="chips"><span class="tag gray">数据一致性</span><span class="tag warn">L</span><span class="tag">风险 高</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p><code>importData</code> 解析后直接 <code>projects = list</code> 覆盖全部数据（<code>L2921</code>）；无预览、无差异确认、无自动备份、无字段校验；不检查 <code>canWrite</code>，只读用户也能导入；导入不写 <code>change_log</code>；导出列不含合同金额、问题闭环、周报历史（<code>L2787–2791</code>、<code>L2817–2850</code>）。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L2904–2928</code>、<code>L2787–2791</code>、<code>L2817–2850</code>。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">一次误导入可清空全量项目；只读权限被绕过；审计断链；导出再导入丢字段，台账无法作为归档依据。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>导入改为“解析 → 预览差异（新增/更新/冲突）→ 确认 → 提交”；提交前自动下载 JSON 备份；限制 editor 以上；服务端批量 RPC 并写审计；导出补齐经营与问题字段。该项依赖 P0-02 与备份机制。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-09</span>
+              <span class="ttl">无打印样式，正式汇报无法直接出 PDF</span>
+              <span class="chips"><span class="tag gray">UI / 可用性</span><span class="tag hi">S</span><span class="tag hi">风险 低</span><span class="tag hi">性价比 高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p>全站没有 <code>@media print</code>（样式区 <code>L11–661</code> 仅有 3 个屏幕断点）。深色背景、顶栏按钮、阴影、动画全部进入打印，卡片与问题表跨页断裂，A4 不可读。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L11–661</code>（样式区无打印规则）、<code>L663–1160</code>（页面骨架）。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">政府/企业汇报无法直接打印或导出 PDF，只能截图重排，正式场合不可用。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>增加打印样式：白底黑字、隐藏顶栏操作/Toast、卡片避免断页、问题表 <code>thead</code> 重复、页眉页脚（项目名/日期/页码）、A4 边距；提供“打印/导出 PDF”入口。</p></div></div>
+            </div>
+          </article>
+
+          <article class="p0-card" data-prio="p0">
+            <div class="p0-head">
+              <span class="id">P0-10</span>
+              <span class="ttl">首屏硬编码 6 张假卡与统计数字，含 test、_smoke</span>
+              <span class="chips"><span class="tag gray">UI / 可用性</span><span class="tag hi">S</span><span class="tag hi">风险 低</span><span class="tag hi">性价比 最高</span></span>
+            </div>
+            <div class="p0-body">
+              <div class="field"><div class="k">问题</div><div class="v"><p>静态骨架写死 6 张项目卡（含 <code>test</code>、<code>openDetail('_smoke')</code>）与统计数字 6/0/0/5、签约 5（<code>L689–704</code>、<code>L789–1015</code>）。JS 虽会在 <code>renderAll</code> 覆盖，但脚本/CDN 失败、内网阻断或首屏渲染前仍会显示假数据；test 卡可点进空详情，静态卡 ID 与真实数据也不一致。</p></div></div>
+              <div class="field"><div class="k">位置</div><div class="v"><code>L689–704</code>、<code>L789–1015</code>（test 卡 <code>L791–827</code>）。</div></div>
+              <div class="field"><div class="k">影响</div><div class="v">对外演示出现测试数据；断网时误以为系统有数据；专业度与可信度受损，也掩盖真实的空态/离线态。</div></div>
+              <div class="field"><div class="k">建议</div><div class="v"><p>骨架只保留 loading/空态；统计初值改为“—”；删除 6 张静态卡与 test/_smoke；种子数据只走数据库或首次初始化；断网时显示明确的离线提示。</p></div></div>
+            </div>
+          </article>
+        </div>
+
+        <!-- P1 -->
+        <div class="prio-block" id="block-p1">
+          <h3 id="s2-3">2.3 P1 高优先级清单（25 项）</h3>
+          <p class="small muted">P1 以“高频出错、协同不一致、口径失真、可信度受损”为标准；部分条目与 P0 同源，实施时可与对应 P0 合并为一个改动批次。</p>
+          <div class="tbl-wrap">
+            <table>
+              <colgroup>
+                <col style="width:58px"><col style="width:74px"><col style="width:190px"><col style="width:130px"><col style="width:150px"><col style="width:210px"><col style="width:48px"><col style="width:44px">
+              </colgroup>
+              <thead><tr><th>编号</th><th>领域</th><th>问题</th><th>位置</th><th>影响</th><th>建议</th><th>工作量</th><th>风险</th></tr></thead>
+              <tbody>
+                <tr data-prio="p1"><td><code>P1-11</code></td><td>数据模型</td><td>阶段只有一个日期字段，“计划完成日”与“实际完成日”不分</td><td><code>L3636–3640</code><br><code>L2988–3004</code></td><td>无法区分承诺与实际，逾期统计失真</td><td>拆分 planned/actual 日期，保留原字段兼容</td><td>S</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-12</code></td><td>流程</td><td>阶段可任意乱序启动，无前置校验</td><td><code>L3357–3374</code><br><code>L3523–3557</code></td><td>未签约即可录回款，流程与统计失真</td><td>加状态机校验；例外需理由并审计</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-13</code></td><td>经营模型</td><td>回款阶段仅单日期，与 4 期回款计划不匹配</td><td><code>L1268–1285</code><br><code>L3616–3620</code></td><td>多期回款无法跟踪，逾期口径错误</td><td>新增 payment_plans 子表，阶段汇总最早期次</td><td>L</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-14</code></td><td>经营模型</td><td>合同金额只写在描述文本，表单无金额字段；0 被当 null</td><td><code>L1305</code>、<code>L2386</code><br><code>L2396</code>、<code>L3574–3620</code></td><td>无法按金额统计排序，0 元合同显示为空</td><td>增 contract_amount/DICT/税率/成本字段，区分 null 与 0</td><td>M</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-15</code></td><td>经营视图</td><td>无收入、回款、成本、毛利指标，仅流程视角</td><td><code>L89–97</code><br><code>L1140+</code></td><td>管理层看不到经营结果，看板难支撑经营会</td><td>v2.2 增经营指标卡与项目损益表</td><td>L</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-16</code></td><td>物料</td><td>标准物料无版本、生效期、责任人、齐套状态</td><td><code>L1189–1285</code><br><code>L3411–3429</code></td><td>无法判断是否最新版、项目资料是否齐套</td><td>物料元数据 + 项目级齐套勾选</td><td>M</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-17</code></td><td>周进度</td><td>percent 恒为 0；不能补录历史周；无全量周报导出</td><td><code>L2648–2653</code><br><code>L2950–2965</code>、<code>L2787–2791</code></td><td>完成率不可用，周报无法归档</td><td>真实 percent、选周补录、周报明细导出</td><td>M</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-18</code></td><td>协同</td><td>字段级 patch 与 version 乐观锁双机制叠加，冲突结果不可见</td><td><code>L2491–2510</code><br><code>L2580–2609</code>、<code>L2764</code></td><td>并发同字段结果不确定，用户只知“保留对方”</td><td>统一字段级 LWW + version，界面展示差异并可选</td><td>L</td><td>高</td></tr>
+                <tr data-prio="p1"><td><code>P1-19</code></td><td>协同</td><td>每次保存全量推送；失败只提示“部分未同步”，无重试</td><td><code>L2687–2690</code><br><code>L2428–2438</code>、<code>L2656</code></td><td>N 个项目产生 N 次写入，弱网下长期不一致</td><td>仅推变更、失败队列重试、状态三态化</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-20</code></td><td>协同</td><td>加载时云端整表覆盖本地，离线改动无保护</td><td><code>L2754–2781</code></td><td>弱网/离线期间录入的改动丢失</td><td>三方合并（base/local/remote）+ 待同步队列</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-21</code></td><td>存储</td><td>无 schemaVersion；备份只写不读；localStorage 双写且未捕获配额异常</td><td><code>L2661–2679</code><br><code>L2738–2752</code></td><td>结构升级无法迁移；写满时保存静默失败；备份占双倍配额</td><td>schemaVersion + 迁移；备份可恢复；捕获 QuotaExceededError</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-22</code></td><td>权限</td><td>无角色模型（访客/成员/管理员）与字段级权限</td><td><code>L2326</code><br><code>L3754–3756</code></td><td>所有可写用户权限相同，金额与删除不可控</td><td>角色 + RLS + 前端显隐；依赖 P0-02</td><td>L</td><td>高</td></tr>
+                <tr data-prio="p1"><td><code>P1-23</code></td><td>审计</td><td>p_actor 由客户端自报，各 RPC 入参不一致</td><td><code>L2434</code>、<code>L2494</code><br><code>L2583</code>、<code>L3885</code></td><td>审计可伪造，部分操作没有操作人</td><td>服务端从 JWT 取 actor，统一所有 RPC 入参</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-24</code></td><td>可用性</td><td>依赖外网 CDN 与 Google Fonts；断网/内网首屏阻塞且不可编辑</td><td><code>L7–10</code>、<code>L2674–2690</code><br><code>L3756</code></td><td>内网演示白屏；离线只能看不能记；降级承诺不成立</td><td>本地化 SDK 与字体 fallback；离线编辑 + 回放队列</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-25</code></td><td>统计口径</td><td>统计卡按提醒条数、阶段卡按项目数、卡片按当前阶段日期</td><td><code>L89–97</code><br><code>L3077–3092</code>、<code>L3116–3124</code></td><td>同屏数字互相矛盾，汇报易被质疑</td><td>建指标字典，统一由一个 selector 计算</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-26</code></td><td>日期</td><td>todayStr/addDays 使用 toISOString，东八区存在差一天</td><td><code>L2671–2673</code><br><code>L2810</code></td><td>凌晨录入日期前移，逾期判断偏差</td><td>统一 Asia/Shanghai 本地日期工具</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-27</code></td><td>产品</td><td>问题闭环只能改期/勾选，不能编辑问题、路径、责任人、增删节点</td><td><code>L3394–3409</code><br><code>L1499–1558</code></td><td>维护必须改源码，业务无法自助</td><td>问题编辑弹窗 + 节点增删改 + 审计</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-28</code></td><td>版本/文档</td><td>版本号 v2.0/v2/v2.1 三处不一致，无 CHANGELOG/tag；无 PRD 与验收标准</td><td><code>L676</code>、<code>L723</code><br><code>L3430</code>、README</td><td>线上版本不可追溯，需求不可验收</td><td>单一版本常量 + CHANGELOG + tag + PRD/回归用例</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-29</code></td><td>信息架构</td><td>顶栏 8 个同权入口，导入/导出/分享/物料语义重叠</td><td><code>L674–686</code></td><td>主操作不突出，窄屏更拥挤</td><td>主次分组，“数据”菜单收拢导入导出</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-30</code></td><td>布局</td><td>无最大内容宽度；阶段条缺左右边距；顶栏窄屏溢出；统计卡竖排</td><td><code>L442</code>、<code>L117–119</code><br><code>L46–52</code>、<code>L647–660</code></td><td>超宽屏拉伸，1366/移动端错位</td><td>容器 max-width 1440；阶段条补 32px；顶栏折叠；统计卡 2×2</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-31</code></td><td>可读性</td><td>次要文字对比度 3.6–3.9:1；26 处 10–10.5px；无键盘焦点与 aria</td><td><code>L19–20</code>、<code>26 处字号</code><br><code>L663+</code></td><td>投影/打印/年长用户不可读，键盘不可操作</td><td>正文≥12px、对比度≥4.5:1、button + focus-visible + aria</td><td>M</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-32</code></td><td>状态反馈</td><td>保存指示器恒绿；空态提示与权限不符；两个 CSS 变量未定义</td><td><code>L64–65</code>、<code>L2704–2709</code><br><code>L3154–3156</code>、<code>L1109/3750</code></td><td>误判已上云；只读用户被引导点隐藏按钮；提示条失色</td><td>三态颜色 + 最近同步时间；按 canWrite 文案；补变量定义</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-33</code></td><td>文案</td><td>宣称“全员实时同步”，实际没有 Realtime 订阅</td><td><code>L1063</code>、<code>L3750</code></td><td>用户期待实时，实际需刷新/重进</td><td>改文案为“打开/保存时同步”，或增加订阅</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p1"><td><code>P1-34</code></td><td>数据治理</td><td>5 个签约 + 4 个重点业务数据硬编码在源码，且会回灌</td><td><code>L1297–1411</code><br><code>L1414–1439</code></td><td>换数据要发版，种子覆盖用户改动</td><td>迁至 DB/JSON；代码只留结构；一次性播种</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p1"><td><code>P1-35</code></td><td>可观测性</td><td>云端失败仅 console.warn，无用户可见错误与重试入口</td><td><code>L2435</code>、<code>L2456</code><br><code>L2656</code></td><td>用户不知失败，继续操作扩大不一致</td><td>统一错误提示 + 失败列表 + 重试</td><td>S</td><td>低</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- P2 -->
+        <div class="prio-block" id="block-p2">
+          <h3 id="s2-4">2.4 P2 改进项（14 项）</h3>
+          <p class="small muted">P2 不阻塞 v2.1 验收，建议与相邻改动合并实施，避免单独排期造成反复回归。</p>
+          <div class="tbl-wrap">
+            <table>
+              <colgroup>
+                <col style="width:58px"><col style="width:74px"><col style="width:190px"><col style="width:130px"><col style="width:150px"><col style="width:210px"><col style="width:48px"><col style="width:44px">
+              </colgroup>
+              <thead><tr><th>编号</th><th>领域</th><th>问题</th><th>位置</th><th>影响</th><th>建议</th><th>工作量</th><th>风险</th></tr></thead>
+              <tbody>
+                <tr data-prio="p2"><td><code>P2-36</code></td><td>性能</td><td>每次保存/操作 renderAll 全量重建 innerHTML，无缓存或虚拟化</td><td><code>L3060–3066</code><br><code>L3158</code></td><td>项目多时卡顿、输入抖动</td><td>按需渲染、DocumentFragment、搜索 debounce</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-37</code></td><td>可维护性</td><td>函数与常量全部挂全局；阶段顺序数组重复 4 处</td><td><code>L2819</code>、<code>L2890</code><br><code>L2980</code>、<code>L3117</code></td><td>命名冲突，改一处漏三处</td><td>IIFE/模块化 + 单一 STAGE_ORDER</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p2"><td><code>P2-38</code></td><td>可维护性</td><td>75 处内联 onclick、93 处内联 style，模板与逻辑耦合</td><td><code>L789+</code>、<code>L3203+</code><br><code>L3356+</code></td><td>难测试、难上 CSP、易注入</td><td>事件委托 + 类名 + data-id</td><td>M</td><td>中</td></tr>
+                <tr data-prio="p2"><td><code>P2-39</code></td><td>性能</td><td>calcReminders 在一次渲染中重复执行，日期对象大量创建</td><td><code>L3007</code>、<code>L3077</code><br><code>L3106</code></td><td>项目多时重复计算</td><td>单次计算并缓存</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-40</code></td><td>交互</td><td>折叠状态、滚动位置、筛选条件不持久</td><td><code>L3287–3301</code><br><code>L3510–3520</code></td><td>返回看板后丢失上下文</td><td>localStorage 记忆 + 恢复滚动</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-41</code></td><td>交互</td><td>“改期”仅悬停可见；触控目标偏小；弹窗无焦点管理/Esc</td><td><code>L1466</code>、<code>L76–87</code><br><code>L1019–1074</code></td><td>移动端难发现，键盘不可关闭</td><td>显式按钮、≥44px 触控、focus trap + Esc</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-42</code></td><td>视觉</td><td>状态/阶段/提醒三套色语义并行；断点 900/1100/768 顺序混乱</td><td><code>L21–36</code>、<code>L260</code><br><code>L422</code>、<code>L647</code></td><td>同色不同义，响应式互相覆盖</td><td>统一语义 token + 断点规范</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-43</code></td><td>视觉</td><td>Emoji 图标跨平台不一致；无 prefers-reduced-motion</td><td>全站<br><code>L11–661</code></td><td>观感不统一，动效不适应用户</td><td>SVG 图标 + 动效降级</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-44</code></td><td>供应链</td><td>CDN 仅锁版本号，无 SRI、无本地副本</td><td><code>L7–10</code></td><td>CDN 被篡改或不可达时无保护</td><td>SRI + 本地 fallback</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-45</code></td><td>后端</td><td>select('*') 全列拉取，无分页与索引说明</td><td><code>L2713</code>、<code>L2716</code><br><code>L2521</code>、<code>L3885</code></td><td>数据增长后拉取慢、流量大</td><td>显式列 + 分页 + 索引</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-46</code></td><td>数据</td><td>主键 <code>p_${Date.now()}</code> 可能碰撞；导入 ID 无长度/字符限制</td><td><code>L3650</code>、<code>L2861</code></td><td>主键冲突，注入面扩大</td><td>crypto.randomUUID + 白名单校验</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-47</code></td><td>UI</td><td>问题表窄屏横向溢出，表头不吸顶</td><td><code>L1562+</code><br><code>L707–718</code></td><td>手机端难读长表</td><td>卡片化或横向滚动 + sticky thead</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-48</code></td><td>配置</td><td>分享地址、物料说明、部署信息硬编码</td><td><code>L1059</code><br><code>L3696–3699</code></td><td>换域名/换模板需改代码</td><td>抽为配置项</td><td>S</td><td>低</td></tr>
+                <tr data-prio="p2"><td><code>P2-49</code></td><td>协同</td><td>无 Realtime 订阅，多人改动需手动刷新</td><td>全站无 channel</td><td>协同体验弱，易互相覆盖</td><td>订阅 projects/change_log 增量刷新</td><td>M</td><td>中</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== 三、版本路线 ========== -->
+      <section id="s3">
+        <h2 class="sec"><span class="num">三</span>版本路线</h2>
+        <p class="lead">建议按“可信 → 经营 → 决策”三段推进，每段有明确出口。v2.1 不新增业务功能，只解决“数据不丢、权限可信、对外可用”。</p>
+
+        <div class="ver v21">
+          <div class="ver-head">
+            <span class="vname">v2.1 可信版</span>
+            <span class="vtheme">主题：数据不丢 · 权限可信 · 可打印</span>
+            <span class="tag hi">建议优先批准</span>
+          </div>
+          <div class="ver-body">
+            <div>
+              <h5>范围（10 项 P0 + 11 项 P1）</h5>
+              <div class="scope-ids">
+                <span class="tag p0">P0-01</span><span class="tag p0">P0-02</span><span class="tag p0">P0-03</span><span class="tag p0">P0-04</span><span class="tag p0">P0-05</span><span class="tag p0">P0-06</span><span class="tag p0">P0-07</span><span class="tag p0">P0-08</span><span class="tag p0">P0-09</span><span class="tag p0">P0-10</span>
+                <span class="tag p1">P1-17</span><span class="tag p1">P1-18</span><span class="tag p1">P1-19</span><span class="tag p1">P1-20</span><span class="tag p1">P1-21</span><span class="tag p1">P1-23</span><span class="tag p1">P1-24</span><span class="tag p1">P1-26</span><span class="tag p1">P1-28</span><span class="tag p1">P1-32</span><span class="tag p1">P1-35</span>
+              </div>
+              <ul>
+                <li>数据库脚本、RLS、6 个 RPC 契约与迁移版本化。</li>
+                <li>Auth + 角色最小集（只读/编辑/管理员）；撤销匿名读写。</li>
+                <li>删除、编辑、周报、导入四条链路的防丢失改造。</li>
+                <li>字段级冲突统一、失败重试、加载合并不覆盖。</li>
+                <li>XSS 修复、本地日期、打印样式、去假数据、状态反馈。</li>
+              </ul>
+            </div>
+            <div>
+              <h5>验收口径（出口条件）</h5>
+              <ol>
+                <li>新环境按 <code>db/</code> 脚本部署成功，表/RLS/RPC 有版本号与回滚脚本，staging 全流程通过。</li>
+                <li>匿名用户无法读取三张表；未授权用户无法调用任何写 RPC；口令枚举用例失败。</li>
+                <li>删除后刷新、换设备、他人账号均不可见；审计可见删除人与时间；内置项目不复活。</li>
+                <li>编辑项目保存前后，问题闭环字段与周报条数一致，回归用例 100% 通过。</li>
+                <li>断网录入周报，恢复网络后自动同步并显示“已同步”；云端失败不显示“已保存”，不产生重复周报。</li>
+                <li>导入 100 行台账：先预览差异、可取消；确认前自动备份；导出→导入→导出字段一致率 100%。</li>
+                <li>XSS 用例（名称含引号、ID 含 <code>');alert(1)//</code>）不执行脚本。</li>
+                <li>A4 打印概览与问题表可读，无按钮/深色底；首屏无 test/示例数据。</li>
+                <li>东八区 00:00–08:00 录入日期与显示一致。</li>
+              </ol>
+            </div>
+          </div>
+          <div style="padding:0 16px 16px"><div class="notin"><strong>本版不做：</strong>经营金额/回款计划、角色细分、问题全字段编辑、移动端重构、预测分析。避免范围膨胀导致 P0 延期。</div></div>
+        </div>
+
+        <div class="ver v22">
+          <div class="ver-head">
+            <span class="vname">v2.2 经营版</span>
+            <span class="vtheme">主题：从“流程看板”升级为“经营看板”</span>
+          </div>
+          <div class="ver-body">
+            <div>
+              <h5>范围</h5>
+              <div class="scope-ids">
+                <span class="tag p1">P1-11</span><span class="tag p1">P1-12</span><span class="tag p1">P1-13</span><span class="tag p1">P1-14</span><span class="tag p1">P1-15</span><span class="tag p1">P1-16</span><span class="tag p1">P1-22</span><span class="tag p1">P1-25</span><span class="tag p1">P1-27</span><span class="tag p1">P1-29</span><span class="tag p1">P1-30</span><span class="tag p1">P1-31</span><span class="tag p1">P1-33</span><span class="tag p1">P1-34</span>
+              </div>
+              <ul>
+                <li>合同金额、DICT、税率、成本、毛利字段与录入表单。</li>
+                <li>4 期回款计划子表，逐期计划日/实收日/状态。</li>
+                <li>计划完成日与实际完成日拆分，阶段状态机约束。</li>
+                <li>指标字典与经营指标卡，统一统计口径。</li>
+                <li>角色权限细化、问题闭环全字段维护、物料版本与齐套。</li>
+                <li>顶栏信息架构、响应式与可读性、业务数据外置。</li>
+              </ul>
+            </div>
+            <div>
+              <h5>验收口径（出口条件）</h5>
+              <ol>
+                <li>合同金额、4 期回款计划、实收金额可对账，与财务台账差额为 0。</li>
+                <li>金额/回款/毛利可按项目、客户、行业汇总，每个指标有定义与分母。</li>
+                <li>角色矩阵（访客/成员/管理员）4 组用例全部通过，敏感字段按角色显隐。</li>
+                <li>阶段不可越过前置；例外需理由并留痕。</li>
+                <li>问题闭环全字段可在界面维护，节点可增删改，变更可在日志追溯。</li>
+                <li>375px 窄屏无横向滚动；正文≥12px；键盘可完成主要操作。</li>
+                <li>顶栏入口分级，移动端折叠；导入/导出统一到“数据”入口。</li>
+              </ol>
+            </div>
+          </div>
+          <div style="padding:0 16px 16px"><div class="notin"><strong>本版不做：</strong>预测模型、资源排产、跨部门审批流、与 BPM/财务的实时接口。</div></div>
+        </div>
+
+        <div class="ver v30">
+          <div class="ver-head">
+            <span class="vname">v3.0 决策版</span>
+            <span class="vtheme">主题：预测、组合分析与系统集成</span>
+          </div>
+          <div class="ver-body">
+            <div>
+              <h5>范围</h5>
+              <ul>
+                <li>回款预测、收入确认与现金流视图。</li>
+                <li>行业/区域/客户/阶段漏斗与项目组合分析。</li>
+                <li>风险评分、预警订阅与处置闭环。</li>
+                <li>BPM、财务、合同系统集成与对账。</li>
+                <li>只读数据仓/BI、审计合规报表、企业 SSO。</li>
+              </ul>
+            </div>
+            <div>
+              <h5>验收口径（出口条件）</h5>
+              <ol>
+                <li>回款预测可按月输出，偏差可回溯，MAPE 目标由业务确定。</li>
+                <li>漏斗与组合分析可下钻，数据与 v2.2 对账一致。</li>
+                <li>风险评分规则可配置，预警可订阅、可关闭。</li>
+                <li>外部系统接口有契约与失败重试，对账差异可定位。</li>
+                <li>审计报表可按人/项目/时间导出，满足内控检查。</li>
+                <li>SSO 接入，权限与组织架构同步。</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+
+        <div class="notice" style="margin-top:16px">
+          <strong>路线判断：</strong>v2.1 是“止血”，v2.2 是“增值”，v3.0 是“决策”。若跳过 v2.1 直接做经营字段，会把金额、回款建立在不可信的数据与权限之上，后续返工成本更高。
+        </div>
+      </section>
+
+      <!-- ========== 四、执行顺序与决策 ========== -->
+      <section id="s4">
+        <h2 class="sec"><span class="num">四</span>建议执行顺序与前置决策</h2>
+
+        <h3>4.1 里程碑顺序</h3>
+        <p class="small muted">建议 5 个里程碑，每个里程碑结束做一次只读验收；未通过不进入下一阶段。P0-09/10 可与其他里程碑并行。</p>
+        <div class="mile">
+          <div class="m-id">M0<span>决策与冻结</span></div>
+          <div>
+            <h4>拍板 D1–D7，冻结新功能</h4>
+            <p>确认权限体系、交付日/回款口径、删除策略、种子去留、部署网络、验收签字人；建立 staging 库与只读验收环境。</p>
+            <div class="out">产出：决策纪要、v2.1 范围确认单、staging 环境。</div>
+          </div>
+        </div>
+        <div class="mile">
+          <div class="m-id">M1<span>数据底座</span></div>
+          <div>
+            <h4>P0-01、P0-02、P0-03（服务端）、P0-04（表结构）、P1-23</h4>
+            <p>产出 <code>db/</code> 全套脚本；Auth + RLS；delete_project RPC；weekly_progress 唯一键；审计 actor 改为服务端取。</p>
+            <div class="out">出口：全新环境可部署；匿名读写用例全部失败；删除后云端不可见。</div>
+          </div>
+        </div>
+        <div class="mile">
+          <div class="m-id">M2<span>防丢失</span></div>
+          <div>
+            <h4>P0-05、P0-06、P0-07、P0-08、P1-17～21、P1-26、P1-35</h4>
+            <p>编辑合并、渲染去写入、XSS 修复、导入预览/备份、周报 upsert 与合并、统一冲突与重试、本地日期、错误可见。</p>
+            <div class="out">出口：编辑/删除/周报/导入四组回归通过；XSS 用例不执行；断网恢复后数据一致。</div>
+          </div>
+        </div>
+        <div class="mile">
+          <div class="m-id">M3<span>对外可用</span></div>
+          <div>
+            <h4>P0-09、P0-10、P1-24、P1-28、P1-32</h4>
+            <p>A4 打印、去假数据、离线/内网降级、版本号与 CHANGELOG、保存状态三态化。</p>
+            <div class="out">出口：A4 打印可读；断网首屏有明确离线态；版本号单一来源。</div>
+          </div>
+        </div>
+        <div class="mile">
+          <div class="m-id">M4<span>经营版</span></div>
+          <div>
+            <h4>v2.2 范围（P1-11～16、22、25、27、29～31、33、34）</h4>
+            <p>经营字段与回款计划、角色细化、口径统一、问题维护、信息架构与可读性、数据外置。</p>
+            <div class="out">出口：与财务台账对账差额为 0；角色矩阵与窄屏用例通过。</div>
+          </div>
+        </div>
+        <div class="mile">
+          <div class="m-id">M5<span>决策版</span></div>
+          <div>
+            <h4>v3.0 范围</h4>
+            <p>预测、组合分析、风险评分、系统集成、BI 与审计报表、SSO。</p>
+            <div class="out">出口：预测偏差可回溯；外部系统对账一致；内控审计通过。</div>
+          </div>
+        </div>
+
+        <h3>4.2 依赖与并行约束</h3>
+        <ul class="small">
+          <li><strong>P0-02 是总开关。</strong>未拍 D1，P0-03/04/08 的权限部分只能做半套；建议 M0 先定权限体系。</li>
+          <li><strong>P0-05 与 P0-06 同改 stages 结构。</strong>必须由同一负责人统筹，避免一个保留 issue、另一个重建 stages 造成互相覆盖。</li>
+          <li><strong>P0-08 依赖 P0-02 与备份机制。</strong>不能先上“导入预览”再补权限，否则只读绕过仍然存在。</li>
+          <li><strong>P1-18 依赖 P0-01 与 P0-04。</strong>冲突策略必须建立在稳定 RPC 契约与周报唯一键之上。</li>
+          <li><strong>P0-09/10 可立即并行。</strong>不依赖后端与权限决策，适合作为第一批可见成果。</li>
+        </ul>
+
+        <h3>4.3 需要用户拍板的事项</h3>
+        <div class="tbl-wrap">
+          <table class="dec">
+            <thead><tr><th style="width:48px">编号</th><th>决策事项</th><th>选项</th><th>影响</th><th style="width:210px">项目经理建议</th></tr></thead>
+            <tbody>
+              <tr><td>D1</td><td>权限体系</td><td>继续口令 / Supabase Auth / 企业 SSO</td><td>决定 P0-02、P1-22 的范围与登录体验，影响所有写路径</td><td>v2.1 先 Supabase Auth（邮箱+邀请），v3.0 接 SSO</td></tr>
+              <tr><td>D2</td><td>交付日期口径</td><td>合同交付日 / 最近节点到期日 / 两者并存</td><td>决定 P0-06、P1-11 的字段与提醒规则</td><td>两者并存：合同日只读，节点日用于提醒</td></tr>
+              <tr><td>D3</td><td>回款口径</td><td>单节点 / 4 期计划 / 按合同条款</td><td>决定 P1-13、P1-14 与 v2.2 经营模型</td><td>4 期计划，期次金额与计划日必填</td></tr>
+              <tr><td>D4</td><td>删除策略</td><td>硬删 / 软删 / 归档</td><td>决定 P0-03 的 RPC 与恢复能力</td><td>软删 + 管理员恢复窗口，保留审计</td></tr>
+              <tr><td>D5</td><td>种子数据去留</td><td>保留为正式数据 / 仅演示 / 全部移除</td><td>决定 P0-06、P1-34 的迁移方式</td><td>正式库不保留示例，种子脚本单独存放</td></tr>
+              <tr><td>D6</td><td>部署与网络</td><td>公网 Pages / 内网静态托管 / 两者</td><td>决定 P1-24、P2-44 的 CDN 与字体策略</td><td>内网优先，SDK 与字体本地化</td></tr>
+              <tr><td>D7</td><td>版本与冻结</td><td>v2.1 是否冻结新功能 / 验收签字人</td><td>决定范围控制与验收责任</td><td>冻结至 P0 全部关闭，项目经理组织验收</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="verdict" style="margin-top:16px;margin-bottom:0">
+          <div class="t">批准后的第一批任务（不依赖决策，可立即启动）</div>
+          <p>P0-05 编辑保存合并 → P0-06 渲染去写入 → P0-07 XSS 修复 → P0-09 打印样式 → P0-10 去假数据 → P1-26 本地日期 → P1-35 失败反馈。</p>
+          <p class="small">这 7 项合计工作量约 2 个 M + 5 个 S，能先消除最直观的“丢数据、被攻击、不能打印、假数据”四类问题，为后续权限与数据层改造争取时间。</p>
+        </div>
+      </section>
+
+      <!-- ========== 五、说明 ========== -->
+      <section id="s5">
+        <h2 class="sec"><span class="num">五</span>说明</h2>
+        <div class="notice">
+          <ul>
+            <li><strong>本轮仅只读检查。</strong>未修改 <code>index.html</code>，未改数据库，未提交、未推送；工作区无代码改动。</li>
+            <li><strong>依据。</strong>工作区 <code>index.html</code>（3986 行）与后端、产品、前端、UI 四份检查结论；行号对应当前版本，后续改动会产生漂移。</li>
+            <li><strong>限制。</strong>未连接 Supabase 实例，RLS、索引、触发器的实际情况未验证，相关判断基于前端调用与报错文案；未做真实浏览器回归与并发压测；工作量为单人估算，需交付经理校准。</li>
+            <li><strong>去重说明。</strong>原始约 97 条条目按“删除不同步、权限口令、统计口径、导入覆盖、周报丢失、XSS、打印/假数据”等主题合并为 49 条；同一根因只保留一个主条目，关联条目在建议中互相引用。</li>
+            <li><strong>后续。</strong>用户批准后，按 M0–M4 拆解任务；涉及库结构变更，由后端交付经理先出 SQL 并纳入版本管理；每项 P0 附回归用例，验收通过后关闭。</li>
+            <li><strong>报告性质。</strong>本报告为决策材料，不构成实施承诺；范围与优先级以用户批准为准。</li>
+          </ul>
+        </div>
+
+        <table class="sign">
+          <tr>
+            <td><b>编制</b>项目经理 · 2026-12-14</td>
+            <td><b>审核</b>产品经理 / 交付经理</td>
+            <td><b>批准</b>用户（待签字）</td>
+          </tr>
+        </table>
+      </section>
+
+      <footer>金融交通项目看板 · 统一优化报告 · 内部资料 · 2026-12-14</footer>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  var buttons = document.querySelectorAll('.filters button');
+  var blocks = {
+    p0: document.getElementById('block-p0'),
+    p1: document.getElementById('block-p1'),
+    p2: document.getElementById('block-p2')
+  };
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var f = btn.getAttribute('data-filter');
+      buttons.forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      Object.keys(blocks).forEach(function(k){
+        blocks[k].style.display = (f === 'all' || f === k) ? '' : 'none';
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
