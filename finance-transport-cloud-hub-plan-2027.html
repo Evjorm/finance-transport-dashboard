@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融交通小云中台建设规划（2027 试点）</title>
+<style>
+  :root{
+    --ink:#1a2332; --ink2:#2f3f55; --muted:#66707e;
+    --accent:#0b5f9e; --accent-l:#e8f1f8; --teal:#0d7d74; --teal-l:#e6f4f2;
+    --amber:#a8620a; --amber-l:#fdf3e3; --red:#b3261e; --red-l:#fbeae8;
+    --line:#d6d2c8; --line2:#e7e3da; --paper:#ffffff; --bg:#eeede8;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;
+    --sans:"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--sans); font-size:14px; line-height:1.75;
+  }
+  .page{
+    max-width:960px; margin:0 auto; background:var(--paper);
+    padding:52px 58px 64px; box-shadow:0 1px 18px rgba(0,0,0,.09);
+  }
+  /* ============ 封面 ============ */
+  .cover{border-bottom:3px double var(--ink); padding-bottom:26px; margin-bottom:8px;}
+  .cover-kicker{font-size:12px; letter-spacing:.28em; color:var(--accent); font-weight:700; margin-bottom:16px;}
+  .cover h1{
+    font-family:var(--serif); font-size:31px; line-height:1.4; margin:0 0 6px;
+    letter-spacing:.02em; font-weight:700;
+  }
+  .cover .sub{font-family:var(--serif); font-size:16px; color:var(--ink2); margin:0 0 20px;}
+  .cover-meta{display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid var(--line);}
+  .cover-meta div{padding:10px 12px; border-right:1px solid var(--line); border-bottom:1px solid var(--line);}
+  .cover-meta div:nth-child(4n){border-right:none;}
+  .cover-meta dt{font-size:10.5px; color:var(--muted); letter-spacing:.08em; margin-bottom:2px;}
+  .cover-meta dd{margin:0; font-size:13px; font-weight:600;}
+  /* ============ 排版 ============ */
+  h2{
+    font-family:var(--serif); font-size:21px; margin:44px 0 4px; padding-bottom:8px;
+    border-bottom:2px solid var(--ink); letter-spacing:.03em; font-weight:700;
+    break-after:avoid; page-break-after:avoid;
+  }
+  h2 .num{color:var(--accent); margin-right:10px; font-family:var(--serif);}
+  h3{
+    font-family:var(--serif); font-size:15.5px; margin:26px 0 8px; font-weight:700;
+    border-left:4px solid var(--accent); padding-left:10px; line-height:1.4;
+    break-after:avoid; page-break-after:avoid;
+  }
+  h4{font-size:13.5px; margin:18px 0 6px; color:var(--ink2); font-weight:700;}
+  p{margin:8px 0;}
+  ul,ol{margin:8px 0 8px 0; padding-left:22px;}
+  li{margin:3px 0;}
+  strong{font-weight:700; color:var(--ink);}
+  .lead{font-size:14.5px; color:var(--ink2);}
+  .muted{color:var(--muted);}
+  .small{font-size:12px;}
+  .mono{font-family:var(--mono); font-size:12px;}
+  /* ============ 表格 ============ */
+  table{width:100%; border-collapse:collapse; margin:12px 0 16px; font-size:12.5px; break-inside:auto;}
+  caption{caption-side:top; text-align:left; font-size:11.5px; color:var(--muted); padding-bottom:5px; letter-spacing:.05em;}
+  th,td{border:1px solid var(--line); padding:7px 9px; vertical-align:top; text-align:left; line-height:1.6;}
+  thead th{background:#eef1f4; font-weight:700; font-size:12px; color:var(--ink2); letter-spacing:.03em;}
+  tbody tr:nth-child(even){background:#fbfaf7;}
+  tr{break-inside:avoid; page-break-inside:avoid;}
+  td.c,th.c{text-align:center;}
+  td.nw,th.nw{white-space:nowrap;}
+  .tbl-tight td,.tbl-tight th{padding:5px 7px; font-size:12px;}
+  /* ============ 标签 ============ */
+  .tag{display:inline-block; padding:1px 7px; border-radius:2px; font-size:11px; font-weight:700; line-height:1.6; white-space:nowrap;}
+  .p0{background:var(--red-l); color:var(--red); border:1px solid #e8b8b3;}
+  .p1{background:var(--amber-l); color:var(--amber); border:1px solid #ecd3a8;}
+  .p2{background:#eef1f4; color:var(--muted); border:1px solid var(--line);}
+  .keep{background:var(--teal-l); color:var(--teal); border:1px solid #a9d7d1;}
+  .fix{background:var(--amber-l); color:var(--amber); border:1px solid #ecd3a8;}
+  .add{background:var(--accent-l); color:var(--accent); border:1px solid #b4cfe4;}
+  .new{background:var(--accent-l); color:var(--accent); border:1px solid #b4cfe4;}
+  .mod{background:var(--amber-l); color:var(--amber); border:1px solid #ecd3a8;}
+  .reuse{background:var(--teal-l); color:var(--teal); border:1px solid #a9d7d1;}
+  /* ============ 卡片 ============ */
+  .callout{
+    border-left:4px solid var(--accent); background:#f7f9fb; padding:12px 16px; margin:14px 0;
+    font-size:13px; break-inside:avoid; page-break-inside:avoid;
+  }
+  .callout.warn{border-left-color:var(--amber); background:#fdfaf4;}
+  .callout.risk{border-left-color:var(--red); background:#fdf6f5;}
+  .callout .ttl{font-weight:700; font-size:12.5px; letter-spacing:.06em; margin-bottom:4px; color:var(--accent);}
+  .callout.warn .ttl{color:var(--amber);}
+  .callout.risk .ttl{color:var(--red);}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px;}
+  .box{border:1px solid var(--line); padding:12px 14px; background:#fdfdfb; break-inside:avoid;}
+  .box .bh{font-weight:700; font-size:13px; margin-bottom:6px; color:var(--ink); border-bottom:1px solid var(--line2); padding-bottom:5px;}
+  .box p{margin:4px 0; font-size:12.5px;}
+  /* 结论摘要 */
+  .summary{border:1px solid var(--ink); padding:20px 24px; margin:24px 0 10px; background:#fcfcfa;}
+  .summary h3{border:none; padding:0; margin:0 0 10px; font-size:16px; letter-spacing:.1em;}
+  .summary ol{margin:0; padding-left:20px;}
+  .summary li{margin:7px 0; font-size:13px;}
+  /* 目录 */
+  .toc{border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:14px 0; margin:20px 0 6px; columns:2; column-gap:34px;}
+  .toc a{display:block; color:var(--ink2); text-decoration:none; font-size:12.5px; padding:3px 0; border-bottom:1px dotted var(--line2);}
+  .toc a:hover{color:var(--accent);}
+  .toc a span{color:var(--muted); font-family:var(--mono); font-size:11px; margin-right:8px;}
+  /* 架构层 */
+  .arch{border:1px solid var(--line); margin:14px 0 18px;}
+  .arch-row{display:grid; grid-template-columns:112px 1fr; border-bottom:1px solid var(--line);}
+  .arch-row:last-child{border-bottom:none;}
+  .arch-lbl{
+    background:#eef1f4; padding:11px 10px; font-weight:700; font-size:12.5px;
+    border-right:1px solid var(--line); display:flex; flex-direction:column; justify-content:center;
+  }
+  .arch-lbl small{font-weight:400; color:var(--muted); font-size:10.5px; letter-spacing:.04em;}
+  .arch-body{padding:9px 12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center;}
+  .chip{border:1px solid var(--line); background:#fff; padding:3px 9px; font-size:11.5px; border-radius:2px; white-space:nowrap;}
+  .chip.k{background:var(--teal-l); border-color:#a9d7d1; color:var(--teal); font-weight:600;}
+  .chip.n{background:var(--accent-l); border-color:#b4cfe4; color:var(--accent); font-weight:600;}
+  .chip.b{background:#f3f1ec; border-color:var(--line); color:var(--muted);}
+  /* 流程步骤 */
+  .flow{display:flex; flex-wrap:wrap; gap:0; margin:12px 0; align-items:stretch;}
+  .step{
+    flex:1 1 0; min-width:96px; border:1px solid var(--line); border-right:none;
+    padding:9px 10px; font-size:11.5px; position:relative; background:#fff;
+  }
+  .step:last-child{border-right:1px solid var(--line);}
+  .step b{display:block; font-size:12px; margin-bottom:3px; color:var(--accent);}
+  .step em{font-style:normal; color:var(--muted); font-size:10.5px; display:block; margin-top:3px;}
+  .step.hl{background:var(--accent-l);}
+  .step.gate{background:var(--amber-l);}
+  /* 甘特 */
+  .gantt{font-size:10.5px; table-layout:fixed;}
+  .gantt th,.gantt td{padding:3px 2px; text-align:center; border:1px solid var(--line2);}
+  .gantt th.mh{background:#eef1f4; font-size:9.5px; line-height:1.3; font-weight:600;}
+  .gantt td.lbl{text-align:left; padding-left:6px; font-size:11.5px; white-space:nowrap; background:#fbfaf7;}
+  .gantt .bar{background:var(--accent); color:#fff; font-size:10.5px; letter-spacing:.05em; font-weight:600;}
+  .gantt .bar.prep{background:#6b8ca8;}
+  .gantt .bar.pilot1{background:var(--accent);}
+  .gantt .bar.pilot2{background:var(--teal);}
+  .gantt .bar.roll{background:#8a7a5c;}
+  .gantt .ms{color:var(--red); font-weight:700; font-size:10.5px;}
+  /* 矩阵 */
+  .pm{display:grid; grid-template-columns:52px 1fr 1fr; grid-template-rows:26px 1fr 1fr; gap:2px; margin:14px 0 6px; font-size:11.5px;}
+  .pm .ax{background:#eef1f4; display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--ink2); font-size:11px;}
+  .pm .cell{border:1px solid var(--line); padding:7px 9px; background:#fff; min-height:74px;}
+  .pm .q1{background:#fdf6f5;} .pm .q2{background:#f7fbfa;} .pm .q3{background:#fbfaf7;} .pm .q4{background:#f4f6f8;}
+  .pm .cell b{display:block; font-size:10.5px; color:var(--muted); letter-spacing:.06em; margin-bottom:3px; font-weight:700;}
+  .pm .cell span{display:block; margin:1px 0; font-family:var(--mono); font-size:10.5px; line-height:1.5;}
+  /* 线框 */
+  .wire{border:1px solid var(--line); background:#fbfbf9; padding:10px; margin:12px 0;}
+  .wire-bar{background:var(--ink); color:#fff; font-size:10.5px; padding:5px 8px; margin-bottom:5px; display:flex; justify-content:space-between;}
+  .wire-row{display:grid; gap:5px; margin-bottom:5px;}
+  .wcell{border:1px dashed #b9b4a8; background:#fff; padding:7px 8px; font-size:10.5px; color:var(--ink2);}
+  .wcell b{display:block; font-size:11px; color:var(--ink);}
+  .wcell.mod{border:1px dashed var(--amber);} .wcell.new{border:1px dashed var(--accent);} .wcell.reuse{border:1px dashed var(--teal);}
+  /* 页脚 */
+  .doc-foot{margin-top:40px; border-top:1px solid var(--line); padding-top:10px; font-size:11px; color:var(--muted); display:flex; justify-content:space-between;}
+  .print-btn{
+    position:fixed; right:22px; bottom:22px; z-index:20; background:var(--ink); color:#fff;
+    border:none; padding:10px 16px; font-size:12.5px; cursor:pointer; letter-spacing:.08em;
+    font-family:var(--sans); box-shadow:0 2px 10px rgba(0,0,0,.25);
+  }
+  .print-btn:hover{background:var(--accent);}
+  /* ============ 打印 ============ */
+  @page{size:A4; margin:16mm 15mm 15mm;}
+  @media print{
+    body{background:#fff; font-size:10.5pt; line-height:1.62;}
+    .page{max-width:none; margin:0; padding:0; box-shadow:none;}
+    .print-btn{display:none;}
+    h2{font-size:15pt; margin:20pt 0 3pt;}
+    h3{font-size:11.5pt; margin:12pt 0 4pt;}
+    table{font-size:8.6pt;}
+    th,td{padding:3.4pt 4.5pt; line-height:1.5;}
+    .tag{font-size:8pt;}
+    .cover h1{font-size:22pt;}
+    .summary,.callout,.box,.arch,.wire{break-inside:avoid; page-break-inside:avoid;}
+    .page-break{break-before:page; page-break-before:always;}
+    .cover-meta{grid-template-columns:repeat(4,1fr);}
+    .cover-meta div:nth-child(2n){border-right:1px solid var(--line);}
+    .cover-meta div:nth-child(4n){border-right:none;}
+    .arch-row{grid-template-columns:100px 1fr;}
+    .toc{columns:2; column-gap:28px;}
+    .toc a{font-size:9.5pt;}
+    .pm .cell{min-height:56px;}
+    .wire-row{gap:3px;}
+    a{color:inherit; text-decoration:none;}
+  }
+  @media screen and (max-width:760px){
+    .page{padding:26px 18px;} .grid2,.grid3{grid-template-columns:1fr;}
+    .cover-meta{grid-template-columns:1fr 1fr;} .toc{columns:1;}
+    .arch-row{grid-template-columns:84px 1fr;}
+  }
+</style>
+</head>
+<body>
+<button class="print-btn" onclick="window.print()">打印 / 导出 PDF</button>
+<div class="page">
+
+<!-- ======================= 封面 ======================= -->
+<div class="cover">
+  <div class="cover-kicker">中国电信 · 政企事业群 · 金融交通事业部</div>
+  <h1>金融交通小云中台建设规划</h1>
+  <p class="sub">2027 年试点版 ｜ 定位、架构、原型与实施路径</p>
+  <dl class="cover-meta">
+    <div><dt>文档版本</dt><dd>V1.0（送审稿）</dd></div>
+    <div><dt>编制日期</dt><dd>2026-12-14</dd></div>
+    <div><dt>适用范围</dt><dd>事业部全部在建项目</dd></div>
+    <div><dt>文档状态</dt><dd>规划与原型方案，不含代码</dd></div>
+    <div><dt>编制</dt><dd>事业部产品经理</dd></div>
+    <div><dt>评审对象</dt><dd>事业部负责人 / 技术总监</dd></div>
+    <div><dt>关联系统</dt><dd>finance-transport-dashboard v2.0</dd></div>
+    <div><dt>密级</dt><dd>内部</dd></div>
+  </dl>
+</div>
+
+<!-- ======================= 结论摘要 ======================= -->
+<div class="summary">
+  <h3>结 论 摘 要</h3>
+  <ol>
+    <li><strong>研究稿是"机制与组织"方案，不是"系统"方案。</strong>其"总—分"结构、三端痛点与预审/预制菜/绿色通道、交付准入包、售后一点接应等机制，<strong>约半数可原样沿用</strong>，其余需按系统落地条件修正；但全文没有数据模型、权限模型、只读机制、审计留痕与数据质量设计，这恰是 2027 试点要补齐的部分，不能照搬。</li>
+    <li><strong>定位需收窄一级。</strong>研究稿的"行业级能力调度子枢纽"作为<em>组织与机制</em>定位成立；作为<em>系统</em>定位应改为"事业部项目管理与协同中枢"——只做记录、协同、留痕、统计，不设审批权、不替代大中台把关、不替代 BPM。</li>
+    <li><strong>四维检查暴露的真问题是"可信"，不是"功能"。</strong>49 条建议中 P0 10 条，从检查结论看集中于共享编辑口令、AnonKey 暴露、数据校验缺失、发布口径不明一类的可信问题；结论是当前适合内部演示、不宜直接作为经营依据。因此 2027 试点必须以 <strong>v2.1 可信版先止血</strong> 为前置条件，再谈能力扩展。</li>
+    <li><strong>"小"的三条硬约束：范围小、权限小、技术小。</strong>试点期只做"项目主数据 + 五阶段 + 问题闭环 + 周报 + 回款 + 物料索引 + 只读看板 + 审计 + 数据质量"九项，不做能力图谱全量运营、不做生态池、不做审批流引擎、不做 AI 生成方案。</li>
+    <li><strong>路径：准备 3 个月（2026-12 至 2027-02）＋ 试点 7 个月（2027-03 至 2027-09）＋ 推广 6 个月（2027-10 至 2028-03）。</strong>当前已至 2026 年 12 月中旬，2026 准备期实际仅剩半个月，建议将准备期定义为跨年三个月，否则 v2.1 止血无法完成，试点将带病启动（详见第九章待决策 D1）。</li>
+    <li><strong>投入量级约 25 人月、跨 14 个月；若外采参考区间 50–90 万元，基础设施年化万元级。</strong>效率收益集中在周报汇总（-85%）、月度经营出账准备（-80%）、状态查询（-90%）与审计可追溯（从不可行到 100%）。研究稿"一次过关率 85%、交付周期缩短 50%"因缺基线，本期不作为系统验收条款，改为过程指标。</li>
+  </ol>
+</div>
+
+<h3 class="page-break" style="margin-top:22px;">目 录</h3>
+<div class="toc" style="break-inside:avoid; page-break-inside:avoid;">
+  <a href="#s1"><span>01</span>研究内容提炼与研判</a>
+  <a href="#s2"><span>02</span>小云中台定位与边界</a>
+  <a href="#s3"><span>03</span>总体架构与演进关系</a>
+  <a href="#s4"><span>04</span>2027 试点功能蓝图</a>
+  <a href="#s5"><span>05</span>原型方案</a>
+  <a href="#s6"><span>06</span>实施路径</a>
+  <a href="#s7"><span>07</span>机制保障</a>
+  <a href="#s8"><span>08</span>投入产出</a>
+  <a href="#s9"><span>09</span>待决策事项</a>
+  <a href="#sa"><span>A</span>假设与待验证清单</a>
+  <a href="#sb"><span>B</span>依据与事实来源</a>
+  <a href="#sc"><span>C</span>术语与缩略语</a>
+</div>
+
+<!-- ======================= 一 ======================= -->
+<h2 id="s1"><span class="num">一</span>研究内容提炼与研判</h2>
+
+<h3>1.1 研究稿档案</h3>
+<table class="tbl-tight">
+  <caption>表 1-1　上传长图的元信息核对</caption>
+  <thead><tr><th style="width:110px;">项目</th><th>核对结果</th><th style="width:220px;">对本规划的意义</th></tr></thead>
+  <tbody>
+    <tr><td>材料形态</td><td>一次对话式研究记录（含 AI 生成说明、任务耗时、附件与成稿链接）</td><td>属<strong>思路探索稿</strong>，非经审定的正式文件，引用需注明来源性质</td></tr>
+    <tr><td>成稿时间</td><td>2026-10-08</td><td>早于四维优化检查，未反映"数据可信、权限可信"结论</td></tr>
+    <tr><td>提问设定</td><td>政企事业群已有云中台（融云、融AI、融安全、融数字平台融合的一体化政企项目综合能力调度枢纽，负责产数项目售前、售中、售后能力调度统筹）；事业部作为 10 个行业 BD 之一，拟建自有小云中台</td><td>确定"总—分"母体关系，是本规划不可更改的前提</td></tr>
+    <tr><td>交付物</td><td>Word 正式汇报稿、Word 商谈稿、PPT 商谈稿（14 页）；本次仅见长图记录，未见成稿原件</td><td>成稿细节<strong>待验证</strong>，本规划以长图可读内容为准</td></tr>
+    <tr><td>内容偏向</td><td>机制设计、组织设计、能力与生态、三阶段路线、预期成效</td><td>属<strong>管理与组织方案</strong>；系统与数据设计基本缺位</td></tr>
+  </tbody>
+</table>
+
+<h3>1.2 研究稿核心观点提炼</h3>
+<p class="lead">按六个主题归纳，保留原始表述口径，便于逐条对照研判。</p>
+<table>
+  <caption>表 1-2　研究稿核心观点（六组）</caption>
+  <thead><tr><th style="width:96px;">主题</th><th>观点要点（按原文口径归纳）</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>① 定位</strong></td>
+      <td>"大中台框架下的行业级能力调度子枢纽"，承担金融与交通两大垂直行业"接应前端、统筹后端"职责，实现"行业洞察更深、方案响应更快、能力调度更精准"。与大盘形成"总—分"：<strong>大中台提供通用能力</strong>（云、AI、安全、数字平台技术底座＋原子能力＋生态池），<strong>小中台负责行业纵深</strong>（行业方案库、行业专家圈、行业项目全流程管控、行业售后运营）。</td>
+    </tr>
+    <tr>
+      <td><strong>② 框架</strong></td>
+      <td>"1-2-3-4"体系：<strong>1 个枢纽</strong>（行业综合能力调度枢纽，事业部内设，非独立法人、非独立部门）；<strong>2 大行业</strong>（交通：公路、水运、综合交通、物流、民航、城市交通、铁路 7 个子行业；金融：银行、保险、证券、泛金融）；<strong>3 端贯通</strong>（售前快响应 → 售中快接入 → 售后快闭环）；<strong>4 支队伍 / 4 大体系</strong>（首版为"解决方案经理、项目经理、运维运营经理、生态发展经理"；修订版改为"行业方案能力体系＋项目交付调度体系＋售后运维运营体系＋生态能力输入体系"）。</td>
+    </tr>
+    <tr>
+      <td><strong>③ 痛点</strong></td>
+      <td>来自事业部反馈的三条：<strong>售前</strong>——大中台方案评审流程长、周期长，不符合要求需重走方案及标前评审流程，项目时效要求高；<strong>售中</strong>——签约后交付接入需准备众多材料，准备周期长，影响交付进度；<strong>售后</strong>——团队及沟通不通畅，前端到处找售后运维对接人，前后没有闭环协同。</td>
+    </tr>
+    <tr>
+      <td><strong>④ 机制</strong></td>
+      <td>售前：行业方案<strong>预审机制</strong>（技术总监牵头，提交大中台前完成初审、七融自检、解构预检，提升"一次过关率"）＋<strong>方案模板库/预制菜</strong>（9 大插旗平台方案、金融 5+1+1 方案标准化）＋<strong>绿色通道</strong>（低于金额阈值或标品复用项目，预审后直通、大中台事后备案）。<br>售中：<strong>交付准入标准化包</strong>（合同解析、业务解构、采购需求、实施计划，"填空式"完成）＋<strong>售前售中衔接</strong>（方案经理售前阶段完成业务解构与采购需求预填，签约一键转入）＋<strong>项目经理负责制</strong>（可由纵向组方案经理兼任，一窗对外）。<br>售后：<strong>行业售后统一接口人</strong>（一点接应）＋<strong>接维会＋交维对接会</strong>（借鉴陕西公司"1+N+X"）＋<strong>三级响应</strong>（L1 接口人 → L2 技术专家（点将台调度）→ L3 属地 ISOC/集成体系）。</td>
+    </tr>
+    <tr>
+      <td><strong>⑤ 能力生态</strong></td>
+      <td>能力魔方行业版（27 个领域能力图谱数字化，可检索，"一户一案"快速匹配）；行业专家圈（内部：技术总监＋纵向组方案经理＋大中台点将台专家；外部：中电鸿信、广东亿迅、中电福富等专业公司＋生态伙伴）；生态伙伴池（围绕"生态规模达 300 家"目标，建"引入—评估—使用—退出"全生命周期管理）；自研二开卡位（商机、方案、采购三环节）。</td>
+    </tr>
+    <tr>
+      <td><strong>⑥ 组织与节奏</strong></td>
+      <td>组织：不新增编制，<strong>轻量化实体小组</strong>——技术总监牵头＋1–2 人专岗＋纵向组/行业组方案经理矩阵式参与。现状规模：1 名总经理＋1 名技术总监，营销 3 个行业组（金融 7 人、交通 5 人、车辆物流 2 人）、纵向组 3 人、经分组 1 人，合计约 16–17 人。<br>节奏：三步走——<strong>机制跑通</strong>（1–2 月，跑通 1–2 个试点项目）→ <strong>能力沉淀</strong>（3–6 月，方案模板库、专家圈、生态池、BPM 适配）→ <strong>体系固化</strong>（6–12 月，岗位职责、考核激励、可复制模式）。<br>成效：一次过关率 85%＋、交付周期缩短 50%、7 子行业 27 领域全覆盖、支撑 ICT 签约 2.32 亿元目标。<br>用户现场确认四条：争取设立轻量化实体小组（抽调 1–2 人专岗）；<strong>不需要独立把关权</strong>，只是内部项目对外中枢，预审提高流程、能力供给、交付售后协同统筹；风格简要务实、可操作、含时间计划；项目清单、专业公司及生态能力图谱另行提供。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>1.3 研判：可沿用 / 需修正</h3>
+<p class="lead">判断标准有三条：是否与用户已确认的口径一致；是否能被现有单文件看板与 Supabase 承接；是否会在试点期造成范围失控。</p>
+<table>
+  <caption>表 1-3　逐条研判（<span class="tag keep">沿用</span> <span class="tag fix">修正</span>）</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:210px;">研究稿观点</th><th style="width:64px;" class="c">判断</th><th>理由与处理建议</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">1</td><td>"总—分"结构：大中台供给通用能力，小中台负责行业纵深</td>
+      <td class="c"><span class="tag keep">沿用</span></td>
+      <td>这是全篇最稳固的判断，也是不重复建设的前提。本规划将其落为架构原则：<strong>能力与工具向上取，业务与数据向下沉</strong>，系统不自建评审、不自建能力目录。</td>
+    </tr>
+    <tr>
+      <td class="c">2</td><td>定位为"行业级能力调度子枢纽"</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>作为<strong>组织与机制</strong>定位成立；作为<strong>系统</strong>定位不成立——一个看板无法"调度能力"。系统定位改为"项目管理与协同中枢"：记录状态、归集证据、驱动协同、输出口径、留下痕迹。避免领导按"调度平台"预期验收，造成预期错位。</td>
+    </tr>
+    <tr>
+      <td class="c">3</td><td>"1-2-3-4"框架（含"4 支队伍"）</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>骨架可用；"4 支队伍"与事业部实际 16–17 人、仅 1 名解决方案经理的配置不符，易被理解为增设岗位。修订为<strong>"4 类角色（可兼任）"</strong>，并在系统中以角色授权而非岗位编制体现。</td>
+    </tr>
+    <tr>
+      <td class="c">4</td><td>三大痛点：售前慢、售中慢、售后不通</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>沿用三条并<strong>补第四条</strong>：<strong>"看不清、管不住、追不回"</strong>——数据口径不一、状态靠问人、变更无痕迹。前三条是流程痛点，第四条是<strong>可信痛点</strong>，正是四维检查（P0 10 条）指向的问题，也是系统存在的首要理由。</td>
+    </tr>
+    <tr>
+      <td class="c">5</td><td>售前预审＋方案预制菜＋绿色通道</td>
+      <td class="c"><span class="tag keep">沿用</span></td>
+      <td>机制保留，系统<strong>只做三件轻事</strong>：预审记录（谁审、何时、结论）、材料完整性校验（对照标准物料 12 项自动勾稽）、预制菜索引（方案名、适用场景、复用次数）。<strong>不做</strong>审批流、不做评分模型，避免与 BPM 及大中台评审冲突。</td>
+    </tr>
+    <tr>
+      <td class="c">6</td><td>交付准入标准化包（合同解析、业务解构、采购需求、实施计划）</td>
+      <td class="c"><span class="tag keep">沿用</span></td>
+      <td>改为系统中的<strong>清单化 checklist＋签约后 30 天倒计时</strong>，与现有 STAGE_CONFIG 中"签约阶段：中标后 30 天内完成交付资料前置准备"完全对齐，无需新增流程定义。</td>
+    </tr>
+    <tr>
+      <td class="c">7</td><td>售后一点接应＋三级响应＋接维会</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>方向沿用，范围收敛：试点期<strong>只做"接口人字段＋问题闭环台账"</strong>；三级响应（L1/L2/L3）与接维会作为线下制度，系统仅记录升级次数与超时，不建工单引擎。</td>
+    </tr>
+    <tr>
+      <td class="c">8</td><td>能力魔方行业版、27 领域能力图谱、生态 300 家伙伴池</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>属<strong>大中台与事业群口径</strong>，超出小中台边界。试点期仅建"专家/伙伴最小目录"（联系人＋能力标签，约 30–50 条），不做全生命周期运营，避免"大而全"。</td>
+    </tr>
+    <tr>
+      <td class="c">9</td><td>轻量化实体小组，技术总监牵头＋1–2 人专岗，不新增编制</td>
+      <td class="c"><span class="tag keep">沿用</span></td>
+      <td>组织侧沿用。但需注意：<strong>系统建设与运维另需 1 名数据管理员</strong>（可由专岗兼任），否则账号、权限、数据体检、发布无人负责，机制会空转。</td>
+    </tr>
+    <tr>
+      <td class="c">10</td><td>三步走：1–2 月机制跑通 → 3–6 月能力沉淀 → 6–12 月体系固化</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>研究稿以"月"计的机制节奏，与系统建设节奏不同步。修订为<strong>双轨并行</strong>：机制三步走继续跑（线下），系统走"准备—试点—推广"三阶段（本规划第六章），二者以里程碑对齐，不互相等待。</td>
+    </tr>
+    <tr>
+      <td class="c">11</td><td>量化目标：一次过关率 85%＋、交付周期缩短 50%</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td><strong>缺基线、口径未定义</strong>，不宜写入系统验收。改为"试点期建立基线 + 达成过程指标"（周报及时率、台账一致率、字段完整率、问题闭环率），结果类指标待基线测算后再承诺。</td>
+    </tr>
+    <tr>
+      <td class="c">12</td><td>预期"7 子行业 27 领域全覆盖"</td>
+      <td class="c"><span class="tag fix">修正</span></td>
+      <td>试点期不做全覆盖。以<strong>在建项目所涉行业与产品</strong>为范围（金融：银行、保险为主；交通：公路、城市交通、物流为主），覆盖率作为推广期指标。</td>
+    </tr>
+    <tr>
+      <td class="c">13</td><td>组织架构图"技术总监←小云中台技术负责人"，售前/售中/售后职能由现有人员兼任</td>
+      <td class="c"><span class="tag keep">沿用</span></td>
+      <td>与现有看板中已内置的"小云中台流程及工作框架 v2（优化）"一致（代码 FRAMEWORK_NOTES 已写明"不替代大中台把关职能，仅做行业前置预审与协同统筹"）。<strong>说明系统侧已吸收该结论，无需重做。</strong></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>1.4 需补充：研究稿缺失的六项</h3>
+<p class="lead">以下六项在研究稿中<strong>完全没有出现</strong>，但恰是 2027 试点成败所在，属本规划的增量。</p>
+<table>
+  <caption>表 1-4　研究稿缺项与本规划的补齐方式</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:120px;">缺项</th><th style="width:230px;">缺失的具体表现</th><th>本规划补齐方式（章节）</th></tr></thead>
+  <tbody>
+    <tr><td class="c">A</td><td>数据可信</td><td>无唯一事实源、无编码规则、无完整率/一致率口径；研究稿只谈"沉淀方案库"，未谈项目数据本身是否可信</td><td>四率指标与质量看板（4.2、7.3）；数据模型与编码规则（5.4）</td></tr>
+    <tr><td class="c">B</td><td>权限与只读</td><td>全篇只有"接口人""一窗对外"等角色描述，无系统权限分级、无只读发布概念</td><td>L0–L4 五级权限、只读四层机制（3.2、7.1、7.2）</td></tr>
+    <tr><td class="c">C</td><td>审计与留痕</td><td>未提及"谁在何时改了什么""导出是否留痕""金额变更是否告警"</td><td>审计中心、异常变更告警、导出留痕（3.2、7.6）</td></tr>
+    <tr><td class="c">D</td><td>发布与变更管理</td><td>无版本策略、无灰度与回滚、无口径版本概念</td><td>版本语义化与四级发布流程（7.4）</td></tr>
+    <tr><td class="c">E</td><td>集成与降级</td><td>只把 BPM、点将台、原子能力平台列为"对接"，未讨论断网、CDN 依赖、接口不可用时的降级</td><td>集成方式与降级策略（3.5、3.4）</td></tr>
+    <tr><td class="c">F</td><td>运营与考核</td><td>有"考核激励"一句话，无指标、无周期、无责任主体</td><td>运营指标与考核办法（7.5）</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="ttl">研判结论</div>
+  <p><strong>一、机制可继承，系统须新建。</strong>研究稿解决"人怎么配合"，本规划解决"数据怎么可信、权限怎么收口、过程怎么留痕"。二者不是替代关系，是同一件事的两半。</p>
+  <p><strong>二、不做"调度平台"，做"项目中枢"。</strong>凡涉及"配置资源、调度专家、审批把关"的动作继续留在 BPM 与大中台；小云中台只保证"状态可见、证据可查、责任可追、口径可复算"。</p>
+  <p><strong>三、先止血，再扩展。</strong>v2.1 可信版是 2027 试点的入场券，不是可选项。跳过止血直接铺功能，等于把"内部演示品"放大到全部项目，风险不可接受。</p>
+</div>
+
+<!-- ======================= 二 ======================= -->
+<h2 id="s2" class="page-break"><span class="num">二</span>小云中台定位与边界</h2>
+
+<h3>2.1 一句话定位</h3>
+<div class="callout" style="border-left-width:6px;">
+  <p style="font-size:14.5px; margin:2px 0;"><strong>小云中台是金融交通事业部唯一的项目数据事实源与协同入口</strong>：把标前遴选到回款的五个阶段、问题闭环、周进度、回款节点与标准物料收在一处，向上为领导提供<strong>带口径、带时点、只读</strong>的经营视图，向下为行业组与纵向组提供<strong>一次录入、多处复用</strong>的填报入口，全程<strong>可追溯、可复算</strong>。</p>
+</div>
+<p>与研究稿的差别在于落点：研究稿回答"组织怎么搭、机制怎么转"，本定位回答"系统凭什么值得信、凭什么被用"。四个要素如下：</p>
+<table class="tbl-tight">
+  <caption>表 2-1　定位四要素</caption>
+  <thead><tr><th style="width:88px;">要素</th><th style="width:270px;">内容</th><th>判据（如何算达成）</th></tr></thead>
+  <tbody>
+    <tr><td><strong>服务对象</strong></td><td>事业部负责人、技术总监、3 个行业组（金融/交通/车辆物流）、纵向组、经分组；上级与大中台为只读外部视角</td><td>五类角色均能在 2 分钟内找到自己的待办与责任项目</td></tr>
+    <tr><td><strong>核心职责</strong></td><td>项目主数据维护、五阶段状态与节点证据、问题闭环、周进度归集、回款节点提醒、物料与方案索引、口径输出、审计留痕</td><td>九项 P0 能力全部上线并被全部在建项目使用</td></tr>
+    <tr><td><strong>明确不做</strong></td><td>不审批、不调度资源、不替代 BPM、不替代大中台评审、不做财务核算、不做 CRM 全量、不做能力图谱运营</td><td>系统内不出现"审批通过/驳回"按钮，不出现"派单/调度"动作</td></tr>
+    <tr><td><strong>成功标准</strong></td><td>月度经营数据以系统为准出账；领导看板不再要求"再核一遍"；任一字段变更可定位到人、时、前后值</td><td>连续 3 个月系统出账与人工台账差异为 0</td></tr>
+  </tbody>
+</table>
+
+<h3>2.2 与四个既有要素的关系</h3>
+<p class="lead">小云中台不是第五个系统，而是把已有四样东西重新分层：<strong>看板是界面、Supabase 是过渡后端、Excel 是出入口、管理流程是规则来源</strong>。</p>
+<table>
+  <caption>表 2-2　关系定性与 2027 处理方式</caption>
+  <thead><tr><th style="width:96px;">对象</th><th style="width:200px;">现状（已核实）</th><th style="width:130px;">关系定性</th><th>2027 处理方式</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>现有看板</strong><br><span class="small muted">index.html</span></td>
+      <td>单文件约 3986 行；五阶段、问题汇总、周进度、物料中心、Excel 导入导出、变更日志、分享均已具备；顶栏硬编码 <span class="mono">v2.0</span></td>
+      <td>界面层与交互层<br><span class="tag reuse">保留为主体</span></td>
+      <td>不重写。按"工作台"定位做三件事：① 补角色态与环境态；② 拆出数据适配层与视图层；③ 新增只读发布、质量看板、审计中心三个页面。版本按 v2.1 → v3.0 递进。</td>
+    </tr>
+    <tr>
+      <td><strong>Supabase</strong></td>
+      <td>已建 projects、weekly_progress、change_log 三表；写入走 RPC（save_project、save_project_issue、patch_project、patch_issue、save_weekly、edit_code_ok）；AnonKey 以明文形式写在 index.html 内</td>
+      <td>过渡期协同后端<br><span class="tag mod">收口但不更换</span></td>
+      <td>保留并加固：开 RLS、写权限全部走 RPC、口令校验升级为账号令牌、AnonKey 移出源码。同步做"可迁移"约束（表结构与字段语义标准化），2027-Q3 再评估是否迁至事业部云或大中台统一库。</td>
+    </tr>
+    <tr>
+      <td><strong>Excel 台账</strong></td>
+      <td>项目台账与问题汇总均支持导入导出；导入为整表覆盖式，缺校验与错误回执</td>
+      <td>入口与出口<br><span class="tag mod">降级为通道</span></td>
+      <td>明确"<strong>Excel 不再承担事实源角色</strong>"：导入即入库、逐行校验、错误行回执、导入动作留痕；导出为只读快照（带生成时点与口径版本）。双轨期最长 1 个季度，之后月度以系统为准。</td>
+    </tr>
+    <tr>
+      <td><strong>事业部管理流程</strong></td>
+      <td>BPM 01–07 节点、标前遴选会、方案/标前评审会、周例会、月度经营分析；代码内 STAGE_CONFIG 已按"小云中台流程及工作框架 v2（优化）"定义五阶段、周期、物料与对接人</td>
+      <td>规则来源<br><span class="tag reuse">照录不改</span></td>
+      <td>不新增审批环节，只把既有节点映射为"阶段—节点—证据—责任人—时限"，系统负责提醒与留痕，不负责决策。流程定义变更须走口径变更流程（7.4）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>2.3 权责边界：与"大中台"的分工</h3>
+<div class="arch" style="margin-top:12px;">
+  <div class="arch-row">
+    <div class="arch-lbl">大中台<small>政企事业群</small></div>
+    <div class="arch-body">
+      <span class="chip b">通用技术底座（云 / AI / 安全 / 数字平台）</span>
+      <span class="chip b">原子能力与生态池</span>
+      <span class="chip b">方案评审把关（最终决定权）</span>
+      <span class="chip b">点将台专家调度</span>
+      <span class="chip b">BPM 流程引擎</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">小云中台<small>事业部内设</small></div>
+    <div class="arch-body">
+      <span class="chip k">项目主数据与五阶段状态</span>
+      <span class="chip k">预审记录与材料完整性校验</span>
+      <span class="chip k">问题闭环 / 周报 / 回款节点</span>
+      <span class="chip k">物料与方案预制菜索引</span>
+      <span class="chip k">只读经营视图与口径输出</span>
+      <span class="chip k">审计留痕与数据质量</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">行业组/纵向组<small>执行侧</small></div>
+    <div class="arch-body">
+      <span class="chip">金融行业组</span><span class="chip">交通行业组</span><span class="chip">车辆物流组</span>
+      <span class="chip">纵向组（地市支撑）</span><span class="chip">经分组</span>
+    </div>
+  </div>
+</div>
+<table>
+  <caption>表 2-3　同一事项上的权责切分（避免重复建设与责任真空）</caption>
+  <thead><tr><th style="width:150px;">事项</th><th style="width:190px;">大中台 / BPM</th><th style="width:200px;">小云中台（机制）</th><th>小云中台（系统承载）</th></tr></thead>
+  <tbody>
+    <tr><td>方案评审</td><td>组织评审、出具结论、行使把关权</td><td>提交前预审、七融自检、解构预检，提升一次过关率</td><td>只记录"预审结论 + 材料完整性得分 + 送审时间"，<strong>不产生审批状态</strong></td></tr>
+    <tr><td>标前遴选</td><td>召开遴选会、确定合作伙伴</td><td>组织材料、跟踪排期</td><td>记录遴选日期、伙伴确定方式、纪要附件</td></tr>
+    <tr><td>项目立项/采购</td><td>BPM 06/07 节点完成立项与采购</td><td>提供标前评审结论作为直接采购依据</td><td>记录节点完成时间与凭证链接，不做金额计算</td></tr>
+    <tr><td>售后运维</td><td>属地 ISOC / 集成体系承接</td><td>一点接应、三级响应、接维会</td><td>记录接口人、问题升级次数、闭环天数</td></tr>
+    <tr><td>专家调度</td><td>点将台统一调度</td><td>提出需求、跟踪响应</td><td>仅建专家最小目录与调用记录，<strong>不派单</strong></td></tr>
+    <tr><td>经营口径</td><td>财务与经分口径为准</td><td>对齐口径、统一解释</td><td>固化口径版本，输出可复算的统计结果与差异说明</td></tr>
+  </tbody>
+</table>
+
+<h3>2.4 边界清单：做什么，不做什么</h3>
+<div class="grid2">
+  <div class="box">
+    <div class="bh">做（2027 试点范围内）</div>
+    <ul style="margin:4px 0 0 0; padding-left:18px; font-size:12.5px;">
+      <li>项目主数据与唯一编码，一项目一条记录</li>
+      <li>五阶段状态机、节点时间与证据附件</li>
+      <li>问题闭环台账（问题—路径—责任人—节点—到期）</li>
+      <li>周进度按 ISO 周归集、缺报提醒、汇总导出</li>
+      <li>回款节点提醒与到账登记、逾期分级</li>
+      <li>标准物料索引与方案预制菜复用登记</li>
+      <li>只读经营视图（快照、口径、时点）</li>
+      <li>实名账号、分级权限、字段级审计</li>
+      <li>数据质量规则与月度体检报告</li>
+    </ul>
+  </div>
+  <div class="box" style="background:#fdfaf4;">
+    <div class="bh">不做（明确排除，防止范围失控）</div>
+    <ul style="margin:4px 0 0 0; padding-left:18px; font-size:12.5px;">
+      <li>审批流引擎、会签、驳回、流转（BPM 职责）</li>
+      <li>方案评审打分与把关结论（大中台职责）</li>
+      <li>财务核算、开票、收入确认（财务系统职责）</li>
+      <li>客户与商机全量 CRM（仅保留项目级最小字段）</li>
+      <li>27 领域能力图谱、生态 300 家全生命周期运营</li>
+      <li>专家调度派单、工时与绩效核算</li>
+      <li>移动 App、独立 BI 平台、AI 生成方案</li>
+      <li>跨事业部多租户（推广期再议）</li>
+    </ul>
+  </div>
+</div>
+
+<h3>2.5 "小"的三条硬约束</h3>
+<table class="tbl-tight">
+  <caption>表 2-4　约束条件与越界信号</caption>
+  <thead><tr><th style="width:96px;">约束</th><th style="width:240px;">含义</th><th>越界信号（出现即需回到本表复核）</th></tr></thead>
+  <tbody>
+    <tr><td><strong>范围小</strong></td><td>只覆盖"在建项目的过程管理"，不覆盖商机前段、不覆盖运维后段</td><td>新需求开始讨论"商机池""客户画像""合同条款库"</td></tr>
+    <tr><td><strong>权限小</strong></td><td>最小权限、默认只读、写操作可收回；系统不授予任何人"代他人改数"的默认能力</td><td>出现"超级管理员可改所有字段且不留痕"的诉求</td></tr>
+    <tr><td><strong>技术小</strong></td><td>不新增中间件与自建服务；能静态托管就不上容器；能复用 Supabase 就不自研后端</td><td>开始引入消息队列、工作流引擎、独立鉴权中心</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 三 ======================= -->
+<h2 id="s3" class="page-break"><span class="num">三</span>总体架构与演进关系</h2>
+
+<h3>3.1 架构原则</h3>
+<table class="tbl-tight">
+  <caption>表 3-1　四条原则（也是争议裁决依据）</caption>
+  <thead><tr><th style="width:40px;" class="c">#</th><th style="width:150px;">原则</th><th>具体含义</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td><strong>单一事实源</strong></td><td>同一项目、同一字段只允许一处权威值。Excel、看板、Supabase 之间出现分歧时，以<strong>带审计痕迹的最新写入</strong>为准，其余降级为视图或快照。</td></tr>
+    <tr><td class="c">2</td><td><strong>不推倒重来</strong></td><td>沿用现有三表、沿用 RPC 写入路径、沿用看板交互。新增能力以"增列、增表、增视图"方式叠加，禁止整体重构。</td></tr>
+    <tr><td class="c">3</td><td><strong>读多写少、写要留痕</strong></td><td>系统 90% 的访问是看，10% 是改。因此优化重点是只读体验与口径准确；写路径一律记录操作人、时间、前后值。</td></tr>
+    <tr><td class="c">4</td><td><strong>可降级、可离线</strong></td><td>断网、CDN 不可用、后端不可达时，系统必须能以"本地只读 + 待同步队列"继续工作，并在恢复后自动补传，不允许白屏或数据丢失。</td></tr>
+  </tbody>
+</table>
+
+<h3>3.2 六层架构</h3>
+<p class="lead">分层只为划清责任，不引入新组件。每层均标注当前实现状态，<span class="chip k">已具备</span> <span class="chip n">需新建</span> <span class="chip b">需加固</span>。</p>
+<div class="arch">
+  <div class="arch-row">
+    <div class="arch-lbl">① 接入层<small>Access</small></div>
+    <div class="arch-body">
+      <span class="chip k">浏览器（静态托管）</span><span class="chip k">H5 只读</span>
+      <span class="chip n">打印友好视图</span><span class="chip b">企业微信/邮件提醒（外发）</span>
+      <span class="chip b">离线缓存（本地只读包）</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">② 权限与只读<small>Auth / Read-only</small></div>
+    <div class="arch-body">
+      <span class="chip n">实名账号（替代共享编辑口令）</span><span class="chip n">L0–L4 角色与范围</span>
+      <span class="chip n">行级过滤（行业组/本人）</span><span class="chip n">列级脱敏（金额/联系人）</span>
+      <span class="chip n">只读快照发布</span><span class="chip b">写操作二次确认</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">③ 业务层<small>Domain</small></div>
+    <div class="arch-body">
+      <span class="chip k">五阶段状态机</span><span class="chip k">问题闭环</span><span class="chip k">周进度</span>
+      <span class="chip k">回款提醒</span><span class="chip k">物料中心</span>
+      <span class="chip n">数据质量规则</span><span class="chip n">口径与统计中心</span><span class="chip n">健康度评分</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">④ 协同层<small>Collaboration</small></div>
+    <div class="arch-body">
+      <span class="chip k">字段级增量写入</span><span class="chip k">版本号乐观锁</span>
+      <span class="chip k">周报按周幂等</span><span class="chip b">冲突提示与人工裁决</span>
+      <span class="chip n">待同步队列与补传</span><span class="chip n">在线状态与占用提示</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">⑤ 数据层<small>Data</small></div>
+    <div class="arch-body">
+      <span class="chip k">projects</span><span class="chip k">weekly_progress</span><span class="chip k">change_log</span>
+      <span class="chip n">org_members / role_assignments</span><span class="chip n">project_issues</span><span class="chip n">payment_plans</span>
+      <span class="chip n">materials / material_usage</span><span class="chip n">dq_rules / dq_results</span><span class="chip n">published_snapshots</span>
+    </div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">⑥ 集成层<small>Integration</small></div>
+    <div class="arch-body">
+      <span class="chip k">Excel 台账双向</span><span class="chip k">物料文件下载</span>
+      <span class="chip b">BPM 节点状态导入（半自动）</span><span class="chip b">大中台方案库/能力目录只读引用</span>
+      <span class="chip n">统一身份 SSO（推广期）</span><span class="chip n">对象存储（物料版本化）</span>
+    </div>
+  </div>
+</div>
+
+<table>
+  <caption>表 3-2　分层职责、现状与 2027 动作</caption>
+  <thead><tr><th style="width:92px;">层</th><th style="width:230px;">职责</th><th style="width:170px;">现状（已核实）</th><th>2027 动作</th></tr></thead>
+  <tbody>
+    <tr><td><strong>接入</strong></td><td>呈现、交互、离线兜底</td><td>单页应用，桌面优先；断网后仅剩本地 localStorage 数据，无只读包</td><td>增加移动只读适配与打印视图；生成"离线只读包"（含数据时点水印）</td></tr>
+    <tr><td><strong>权限与只读</strong></td><td>决定谁能看什么、能改什么、何时冻结</td><td>仅有"编辑口令 + 记录人姓名"，存于 localStorage；无角色、无范围、无快照</td><td><strong>本层为 P0 主战场</strong>：实名账号、五级角色、行/列级控制、快照发布</td></tr>
+    <tr><td><strong>业务</strong></td><td>规则与计算</td><td>五阶段、问题闭环、周报、回款提醒、物料均已实现，规则分散在前端函数中</td><td>规则显式化（配置表/常量集中），新增质量规则与口径中心</td></tr>
+    <tr><td><strong>协同</strong></td><td>多端一致、冲突处理</td><td>已有字段级增量与版本号；周报按 weekKey 幂等；冲突以服务端基线对比</td><td>补待同步队列、冲突可视化裁决、在线占用提示</td></tr>
+    <tr><td><strong>数据</strong></td><td>持久化与结构</td><td>3 张表；问题闭环以 jsonb 嵌在 projects.issue；无组织、回款、质量、快照表</td><td>增 6 张表；问题闭环抽表（保留 jsonb 兼容双写）</td></tr>
+    <tr><td><strong>集成</strong></td><td>与外系统交换</td><td>Excel 双向、物料下载；BPM 靠人工对照</td><td>先固化 Excel 模板与校验，再评估 BPM 接口；SSO 放推广期</td></tr>
+  </tbody>
+</table>
+
+<h3>3.3 数据层对象设计</h3>
+<table>
+  <caption>表 3-3　数据对象清单（<span class="tag reuse">复用</span> <span class="tag mod">改造</span> <span class="tag new">新建</span>）</caption>
+  <thead><tr><th style="width:140px;">对象</th><th style="width:62px;" class="c">性质</th><th style="width:250px;">关键字段</th><th>说明与边界</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="mono">projects</td><td class="c"><span class="tag mod">改造</span></td>
+      <td>id、project_code、name、industry_group、account_manager、industry_director、status、contract_amount、dict_amount、owner_id、data_quality_flag、updated_by、updated_at、version</td>
+      <td>保留现有 15 个阶段列（*_date / *_completed / *_started）作<strong>读模型</strong>，新增字段以增列方式加入，不删旧列</td>
+    </tr>
+    <tr>
+      <td class="mono">stage_events</td><td class="c"><span class="tag new">新建</span></td>
+      <td>event_id、project_id、stage_key、event_type（start/complete/reschedule/reopen）、event_date、evidence_url、operator、reason</td>
+      <td>节点<strong>事件化</strong>，解决"改期无痕迹、回退无记录"。试点期与宽表双写，避免一次性迁移风险</td>
+    </tr>
+    <tr>
+      <td class="mono">project_issues</td><td class="c"><span class="tag new">新建</span></td>
+      <td>issue_id、project_id、stage_key、problem、solution、owners、due_date、status（open/doing/closed/overdue）、closed_at、closed_by、nodes(jsonb)</td>
+      <td>从 projects.issue（jsonb）抽出为独立表，便于统计闭环率与超期；保留 jsonb 兼容读取</td>
+    </tr>
+    <tr>
+      <td class="mono">weekly_progress</td><td class="c"><span class="tag mod">改造</span></td>
+      <td>record_id、project_id、stage_key、week_key、progress_date、note、problem、recorder、submit_status、on_time</td>
+      <td>增"提交状态/是否按时"以支撑及时率统计；唯一键（project_id, stage_key, week_key）保证幂等</td>
+    </tr>
+    <tr>
+      <td class="mono">payment_plans</td><td class="c"><span class="tag new">新建</span></td>
+      <td>plan_id、project_id、plan_date、plan_amount、actual_date、actual_amount、status、overdue_days</td>
+      <td>支持一个项目多个回款节点；金额仅作登记，不做账务处理</td>
+    </tr>
+    <tr>
+      <td class="mono">org_members / role_assignments</td><td class="c"><span class="tag new">新建</span></td>
+      <td>member_id、name、email、group_code、role_code、scope、effective_from、effective_to</td>
+      <td>权限的事实基础。角色与范围分离，"金融组总监"与"交通组总监"是同一角色不同范围</td>
+    </tr>
+    <tr>
+      <td class="mono">materials / material_usage</td><td class="c"><span class="tag new">新建</span></td>
+      <td>material_id、name、standard_no（①–⑫）、stage_key、version、url、usage_count、last_used_at</td>
+      <td>现有物料为前端常量，改为可维护的索引表，并记录复用次数以支撑"预制菜"成效度量</td>
+    </tr>
+    <tr>
+      <td class="mono">change_log</td><td class="c"><span class="tag mod">改造</span></td>
+      <td>log_id、project_id、table_name、field、old_value、new_value、operator、operator_id、source（web/excel/api）、created_at、ip_hash</td>
+      <td>补齐 operator_id 与 source 以便区分人工与批量导入；保留现有前端"变更日志"入口</td>
+    </tr>
+    <tr>
+      <td class="mono">dq_rules / dq_results</td><td class="c"><span class="tag new">新建</span></td>
+      <td>rule_id、name、target_field、rule_type（required/unique/range/cross/date_logic）、severity、result_json、checked_at</td>
+      <td>数据质量的"体检表"。规则可配置，结果按月留存，支撑质量看板与责任到组</td>
+    </tr>
+    <tr>
+      <td class="mono">published_snapshots</td><td class="c"><span class="tag new">新建</span></td>
+      <td>snapshot_id、period（YYYY-MM）、payload(jsonb)、caliber_version、published_by、published_at、note</td>
+      <td>只读发布的技术底座。领导视图读取快照而非实时表，保证"看到的数永远对得上当时的口径"</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>3.4 协同层：冲突与离线</h3>
+<div class="grid2">
+  <div class="box">
+    <div class="bh">在线协同（沿用现有机制）</div>
+    <p><strong>写入路径：</strong>前端 → RPC（服务端校验口令与字段）→ 落库 → 写 change_log → 返回新 version。</p>
+    <p><strong>冲突检测：</strong>以最近一次从服务端读到的行为基线，逐字段比较；仅提交差异字段，避免"整行覆盖"。</p>
+    <p><strong>周报幂等：</strong>（项目, 阶段, 周次）唯一，重复提交为更新而非新增。</p>
+    <p><strong>现状短板：</strong>冲突时仅提示，不展示"对方改了什么"，用户难以裁决。2027 需补<strong>差异对照卡</strong>。</p>
+  </div>
+  <div class="box">
+    <div class="bh">离线与降级（需新建）</div>
+    <p><strong>三类降级：</strong>① 后端不可达 → 本地读写 + 待同步队列；② CDN 不可达 → 本地化依赖包，保证 xlsx 与 supabase-js 可用；③ 权限服务不可达 → 降为只读，禁止写入。</p>
+    <p><strong>补传策略：</strong>恢复后按时间顺序补传，冲突则进入人工队列，<strong>不静默覆盖</strong>。</p>
+    <p><strong>离线只读包：</strong>每周自动生成一份含数据的静态包，供断网会议室与领导审阅使用，包内注明数据时点。</p>
+  </div>
+</div>
+
+<h3>3.5 集成方式</h3>
+<table class="tbl-tight">
+  <caption>表 3-4　集成清单与成熟度选择</caption>
+  <thead><tr><th style="width:120px;">集成对象</th><th style="width:110px;">方式</th><th style="width:80px;" class="c">时点</th><th>约束与说明</th></tr></thead>
+  <tbody>
+    <tr><td>Excel 项目台账 / 问题台账</td><td>文件导入导出</td><td class="c">2026-12</td><td>模板固化（列名、字典、必填）；导入逐行校验并回执错误行；导入动作记入审计</td></tr>
+    <tr><td>BPM 节点状态</td><td>导出文件 → 人工导入</td><td class="c">2027-Q2</td><td>不申请接口权限，避免依赖不可控；节点状态以"人工确认 + 凭证附件"为准</td></tr>
+    <tr><td>大中台方案库 / 能力目录</td><td>只读引用（链接与目录）</td><td class="c">2027-Q3</td><td>只做"索引与跳转"，不在本系统复制能力数据，避免二次维护</td></tr>
+    <tr><td>点将台专家</td><td>最小目录（人工维护）</td><td class="c">2027-Q2</td><td>仅姓名、专长标签、联系方式；调用记录手工登记</td></tr>
+    <tr><td>统一身份 SSO</td><td>OAuth / 企业身份</td><td class="c">推广期</td><td>试点期以"实名账号 + 口令 + 会话令牌"过渡，账号与 SSO 的映射字段预留</td></tr>
+    <tr><td>对象存储（物料）</td><td>文件服务</td><td class="c">2027-Q3</td><td>物料版本化，保留历史版本；单文件限额与格式白名单</td></tr>
+  </tbody>
+</table>
+
+<h3>3.6 与现有系统的演进关系</h3>
+<table>
+  <caption>表 3-5　四个版本的边界（不推倒重来，逐版叠加）</caption>
+  <thead><tr><th style="width:74px;">版本</th><th style="width:118px;">主题</th><th style="width:96px;">时间</th><th>核心变化</th><th style="width:150px;">不改动</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="mono">v2.0</td><td>功能完整版（现状）</td><td>至 2026-12</td>
+      <td>五阶段、问题闭环、周报、物料、Excel、变更日志齐备；共享口令 + 本地为主链路</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td class="mono">v2.1</td><td><strong>可信版（止血）</strong></td><td>2026-12 ~ 2027-02</td>
+      <td>① 实名账号替代共享口令；② AnonKey 移出源码、写权限全走 RPC；③ 关键字段校验与质量体检首版；④ 只读快照（月度）；⑤ 审计补 operator_id/source；⑥ CDN 本地化</td>
+      <td>五阶段定义、页面骨架、物料内容、Excel 模板<strong>均不改</strong></td>
+    </tr>
+    <tr>
+      <td class="mono">v3.0</td><td>小云中台试点版</td><td>2027-03 ~ 2027-09</td>
+      <td>① 九项 P0 能力全量；② 问题闭环抽表、回款与组织表上线；③ 只读发布 + 质量看板 + 审计中心三页；④ 移动只读；⑤ 待同步队列</td>
+      <td>交互主流程不变，仅在既有页面上增列、增页、增权限态</td>
+    </tr>
+    <tr>
+      <td class="mono">v3.x</td><td>推广与接口化</td><td>2027-10 起</td>
+      <td>① 模板化复制到其他行业 BD；② BPM/大中台接口化；③ SSO；④ 多租户隔离</td>
+      <td>数据模型与字段语义保持兼容，禁止破坏性变更</td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout">
+  <div class="ttl">三条"不动"原则（防止以演进之名重建）</div>
+  <p><strong>一不动数据模型语义：</strong>阶段键（preSelection/bidding/signing/delivery/payment）、周次格式（YYYY-Www）、问题字段名均保持不变，新表围绕其扩展。</p>
+  <p><strong>二不动交互主路径：</strong>统计卡 → 阶段条 → 问题汇总 → 项目卡片 → 详情，这一浏览路径已被用户熟悉，只允许增强，不允许替换。</p>
+  <p><strong>三不动托管形态：</strong>保持"静态文件 + 托管"的交付形态，不引入构建链与容器编排；拆分为多文件时仍以纯静态方式发布。</p>
+</div>
+
+<h3>3.7 技术债与处置时点</h3>
+<table class="tbl-tight">
+  <caption>表 3-6　已核实的技术债（含代码位置）</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:150px;">问题</th><th style="width:190px;">事实依据</th><th style="width:150px;">影响</th><th style="width:78px;" class="c">处置时点</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>AnonKey 明文写在页面源码</td><td><span class="mono">index.html</span> 第 2294 行，SUPABASE_CONFIG.anonKey 为完整 JWT</td><td>任何人查看源码即可直连数据库读写，权限形同虚设</td><td class="c"><span class="tag p0">P0</span> v2.1</td></tr>
+    <tr><td class="c">2</td><td>共享编辑口令代替账号</td><td>口令存 localStorage（<span class="mono">finance_transport_edit_code</span>），服务端以单一 code 校验</td><td>无法定位到人，责任不可追溯；口令外泄即全局可写</td><td class="c"><span class="tag p0">P0</span> v2.1</td></tr>
+    <tr><td class="c">3</td><td>记录人可任意填写</td><td>操作人取本地 <span class="mono">recorder</span> 字段，未与账号绑定</td><td>审计记录可被冒用，变更日志证明力弱</td><td class="c"><span class="tag p1">P1</span> v2.1</td></tr>
+    <tr><td class="c">4</td><td>本地为主、云端异步</td><td>localStorage 为主链路，Supabase 失败静默（<span class="mono">console.warn</span>），无待同步队列</td><td>多人环境下易出现"我看到的和别人不一样"</td><td class="c"><span class="tag p1">P1</span> v3.0</td></tr>
+    <tr><td class="c">5</td><td>单文件 3986 行</td><td>样式、常量、数据层、渲染、弹窗全在 <span class="mono">index.html</span></td><td>多人协作冲突、改动回归成本高</td><td class="c"><span class="tag p1">P1</span> v3.0</td></tr>
+    <tr><td class="c">6</td><td>外网 CDN 依赖</td><td>xlsx 0.18.5、supabase-js 2.45.4、Google Fonts 均走公网</td><td>断网或内网受限环境下导入导出与协同不可用</td><td class="c"><span class="tag p0">P0</span> v2.1</td></tr>
+    <tr><td class="c">7</td><td>问题闭环以 jsonb 内嵌</td><td><span class="mono">projects.issue</span> 存整块 JSON，含 progress/solution/owners/nodes</td><td>无法做闭环率、超期天数等聚合统计</td><td class="c"><span class="tag p1">P1</span> v3.0</td></tr>
+    <tr><td class="c">8</td><td>建表、RLS、RPC 脚本不在仓库</td><td>仓库无 SQL 与部署配置，错误提示指向外部升级脚本</td><td>环境不可重建，故障恢复依赖个人记忆</td><td class="c"><span class="tag p1">P1</span> v2.1</td></tr>
+    <tr><td class="c">9</td><td>金额字段无分级</td><td>contract_amount 对所有可见者一致展示</td><td>不满足"金额按角色可见"的管理要求</td><td class="c"><span class="tag p2">P2</span> v3.0</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 四 ======================= -->
+<h2 id="s4" class="page-break"><span class="num">四</span>2027 试点功能蓝图</h2>
+
+<p class="lead">按"是否为试点验收所必需"分三级：<span class="tag p0">P0</span> 试点必备、缺一不可；<span class="tag p1">P1</span> 试点期内尽力交付；<span class="tag p2">P2</span> 推广期再议。P0 共 10 项，与四维检查的 P0 建议逐条对应，不新增范围。</p>
+
+<h3>4.1 P0：试点必备（10 项）</h3>
+<table>
+  <caption>表 4-1　P0 能力清单与验收口径</caption>
+  <thead><tr><th style="width:30px;" class="c">#</th><th style="width:132px;">能力</th><th style="width:172px;">解决的问题</th><th>关键规则（系统怎么做）</th><th style="width:150px;">验收口径</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">1</td><td><strong>项目主数据与编码</strong></td>
+      <td>一项目多名、重复建档、口径不一</td>
+      <td>编码规则「年度-行业-序号」，如 <span class="mono">2027-JR-018</span>；项目名唯一性校验；合并重复记录须留痕并保留旧 ID 映射</td>
+      <td>编码覆盖率 100%，重复项目 0 条</td>
+    </tr>
+    <tr>
+      <td class="c">2</td><td><strong>五阶段状态机与节点时间轴</strong></td>
+      <td>阶段靠人问、改期无痕、回退说不清</td>
+      <td>五阶段（标前遴选/投标/签约/交付/回款）＋ 终止/暂停两态；每个节点记录计划日、实际日、证据附件；改期须填原因并留痕</td>
+      <td>节点完整率 ≥95%；改期记录可查 100%</td>
+    </tr>
+    <tr>
+      <td class="c">3</td><td><strong>问题闭环台账</strong></td>
+      <td>问题散落在会议纪要，闭环率无统计</td>
+      <td>问题→解决路径→责任人/单位→关键节点→到期日；超期自动分级（临期/逾期）；关闭须填闭环说明</td>
+      <td>闭环率 ≥80%；超期问题 100% 可见</td>
+    </tr>
+    <tr>
+      <td class="c">4</td><td><strong>周进度与缺报提醒</strong></td>
+      <td>周报靠催、汇总靠拼、时点不明</td>
+      <td>按 ISO 周（YYYY-Www）幂等归集；每周四 17:00 缺报清单推送；自动生成周汇总（按组/按阶段）</td>
+      <td>周报及时率 ≥90%；自动汇总可用</td>
+    </tr>
+    <tr>
+      <td class="c">5</td><td><strong>回款节点与到账登记</strong></td>
+      <td>逾期靠事后发现，催收被动</td>
+      <td>一项目多回款节点；到期前 15/7/3 天提醒；逾期按 30/60/90 天分级；到账登记需金额与凭证</td>
+      <td>逾期提前 15 天可预警；登记完整率 ≥95%</td>
+    </tr>
+    <tr>
+      <td class="c">6</td><td><strong>只读经营视图</strong></td>
+      <td>领导看到的数无法确认口径与时点</td>
+      <td>月度快照发布；视图含"数据截至 / 口径版本 / 发布人"；只读态无任何编辑入口；可打印</td>
+      <td>快照可按月追溯；只读态越权写入 0 次</td>
+    </tr>
+    <tr>
+      <td class="c">7</td><td><strong>实名账号与三级角色</strong></td>
+      <td>共享口令，责任不可追溯</td>
+      <td>账号绑定姓名与所属组；角色 L1 本人/L2 本组/L3 全局；默认只读；授权与回收均留痕</td>
+      <td>实名覆盖率 100%；共享口令下线</td>
+    </tr>
+    <tr>
+      <td class="c">8</td><td><strong>审计与导出留痕</strong></td>
+      <td>改了什么、谁改的、导出了什么，均不可查</td>
+      <td>字段级前后值、操作人、时间、来源（页面/Excel）；导出记录内容范围与操作人；日志保留 ≥3 年</td>
+      <td>字段级可追溯 100%；导出可查 100%</td>
+    </tr>
+    <tr>
+      <td class="c">9</td><td><strong>数据质量规则与体检</strong></td>
+      <td>数据看着全，实际不可用</td>
+      <td>四率计算（完整率/一致率/及时率/闭环率）＋ 规则库（必填、唯一、值域、跨字段逻辑、日期先后）；月度体检报告自动生成并责任到组</td>
+      <td>体检报告按月出具；完整率 ≥95%</td>
+    </tr>
+    <tr>
+      <td class="c">10</td><td><strong>Excel 台账双向</strong></td>
+      <td>导入覆盖式、错误无回执、双轨口径冲突</td>
+      <td>模板固化并版本化；逐行校验后入库；错误行生成回执文件；导入即进入审计；双轨期以系统为准</td>
+      <td>导入成功率 ≥98%；错误可定位到行与字段</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>4.2 P1：试点期内尽力交付（6 项）</h3>
+<table class="tbl-tight">
+  <caption>表 4-2　P1 能力清单</caption>
+  <thead><tr><th style="width:30px;" class="c">#</th><th style="width:140px;">能力</th><th style="width:200px;">价值</th><th>关键规则</th></tr></thead>
+  <tbody>
+    <tr><td class="c">11</td><td>物料中心与预制菜索引</td><td>减少重复编制，度量复用成效</td><td>标准物料 ①–⑫ 与阶段绑定；记录下载与复用人次；版本变更保留历史</td></tr>
+    <tr><td class="c">12</td><td>项目健康度评分</td><td>从"看状态"到"看风险"</td><td>由进度偏差、问题积压、回款逾期、数据完整度加权；规则公开可解释，不做黑箱</td></tr>
+    <tr><td class="c">13</td><td>统计口径中心</td><td>同一数字只有一种算法</td><td>口径版本化；每个统计项附计算说明与取数范围；口径变更须评审并留痕</td></tr>
+    <tr><td class="c">14</td><td>待办与提醒中心</td><td>把"催"变成系统动作</td><td>按角色生成待办；站内为主，企业微信/邮件为可选外发通道</td></tr>
+    <tr><td class="c">15</td><td>移动只读适配</td><td>会议与出差场景可用</td><td>仅只读；隐藏编辑入口；表格转卡片式布局</td></tr>
+    <tr><td class="c">16</td><td>交付准入清单化</td><td>签约后 30 天准备期可控</td><td>四项交付件 checklist＋倒计时；未完成在项目卡上显式告警</td></tr>
+  </tbody>
+</table>
+
+<h3>4.3 P2：推广期再议（5 项）</h3>
+<table class="tbl-tight">
+  <caption>表 4-3　P2 能力清单（本期不做，仅登记）</caption>
+  <thead><tr><th style="width:30px;" class="c">#</th><th style="width:160px;">能力</th><th>前置条件</th></tr></thead>
+  <tbody>
+    <tr><td class="c">17</td><td>BPM / 大中台接口化对接</td><td>对方提供稳定接口与授权；试点期以文件导入替代</td></tr>
+    <tr><td class="c">18</td><td>统一身份 SSO</td><td>事业部或事业群身份平台开放对接</td></tr>
+    <tr><td class="c">19</td><td>多事业部模板与租户隔离</td><td>试点验收通过、口径稳定、有第二个使用方</td></tr>
+    <tr><td class="c">20</td><td>能力图谱与生态池运营</td><td>大中台能力目录可机读；否则人工维护成本大于收益</td></tr>
+    <tr><td class="c">21</td><td>AI 辅助（方案复用推荐、周报摘要）</td><td>数据质量达标、口径稳定；否则"垃圾进垃圾出"</td></tr>
+  </tbody>
+</table>
+
+<h3>4.4 优先级矩阵</h3>
+<p class="lead">横轴为实施成本，纵轴为对"可信"的贡献。<strong>左上象限是本期的全部战场</strong>，右下象限一律推迟。</p>
+<div class="pm">
+  <div class="ax"></div>
+  <div class="ax">成本低</div>
+  <div class="ax">成本高</div>
+
+  <div class="ax" style="writing-mode:vertical-rl;">价值高</div>
+  <div class="cell q1">
+    <b>立即做（P0 主体）</b>
+    <span>01 主数据编码</span><span>03 问题闭环</span><span>04 周报提醒</span><span>05 回款提醒</span><span>08 审计留痕</span><span>10 Excel 校验</span><span>09 质量规则</span>
+  </div>
+  <div class="cell q2">
+    <b>规划做（P0 关键、需投入）</b>
+    <span>07 实名账号</span><span>06 只读快照</span><span>02 节点事件化</span>
+  </div>
+
+  <div class="ax" style="writing-mode:vertical-rl;">价值低</div>
+  <div class="cell q3">
+    <b>顺手做（P1 低优先）</b>
+    <span>11 物料索引</span><span>14 待办提醒</span><span>15 移动只读</span>
+  </div>
+  <div class="cell q4">
+    <b>本期不做（P2）</b>
+    <span>17 接口化</span><span>18 SSO</span><span>19 多租户</span><span>20 能力图谱</span><span>21 AI 辅助</span>
+  </div>
+</div>
+
+<div class="callout warn">
+  <div class="ttl">范围护栏</div>
+  <p>试点期若新增需求<strong>不属于上述 10 项 P0</strong>，一律进入"需求池"并在月度评审时统一裁决，不得由单个业务方口头插入。这一条写进项目管理规则，是控制"大而全"的唯一有效手段。</p>
+</div>
+
+<!-- ======================= 五 ======================= -->
+<h2 id="s5" class="page-break"><span class="num">五</span>原型方案</h2>
+
+<p class="lead">原型原则：<strong>在现有看板上"加页、加列、加权限态"，不换骨架</strong>。用户已熟悉的浏览顺序（统计 → 阶段 → 问题 → 项目 → 详情）完整保留，新增能力放在其后的独立页签中，避免打乱肌肉记忆。</p>
+
+<h3>5.1 页面与模块结构</h3>
+<div class="wire">
+  <div class="wire-bar"><span>金融交通项目看板 ｜ 金融交通小云中台 · 工作台</span><span>角色：交通组总监 · 可写 ｜ 数据截至 2027-03-31 18:00</span></div>
+
+  <div class="wire-row" style="grid-template-columns:repeat(4,1fr);">
+    <div class="wcell mod"><b>项目总数</b>改造：增"在用/暂停/终止"拆分</div>
+    <div class="wcell mod"><b>紧急（今日到期）</b>沿用</div>
+    <div class="wcell mod"><b>即将到期（3 天内）</b>沿用</div>
+    <div class="wcell mod"><b>已逾期</b>改造：增"回款逾期"独立计数</div>
+  </div>
+
+  <div class="wire-row" style="grid-template-columns:repeat(5,1fr);">
+    <div class="wcell reuse"><b>标前遴选</b>沿用</div>
+    <div class="wcell reuse"><b>投标</b>沿用</div>
+    <div class="wcell reuse"><b>签约</b>沿用</div>
+    <div class="wcell reuse"><b>交付</b>沿用</div>
+    <div class="wcell reuse"><b>回款</b>沿用</div>
+  </div>
+
+  <div class="wire-row" style="grid-template-columns:1fr;">
+    <div class="wcell mod"><b>⚠ 问题汇总（可折叠表）</b>改造：增"闭环状态 / 超期天数 / 责任单位筛选 / 闭环率小计"，保留原"问题—路径—周进展—节点勾选—完成时间点"五列</div>
+  </div>
+
+  <div class="wire-row" style="grid-template-columns:1fr;">
+    <div class="wcell reuse"><b>🏛 小云中台流程总览（v2）</b>沿用：五阶段 BPM 节点、周期、对接人、标准物料入口，作为流程说明与培训载体</div>
+  </div>
+
+  <div class="wire-row" style="grid-template-columns:repeat(3,1fr);">
+    <div class="wcell mod"><b>项目卡片 A</b>改造：增健康度角标、数据完整度、最后更新人/时间</div>
+    <div class="wcell mod"><b>项目卡片 B</b>同上</div>
+    <div class="wcell mod"><b>项目卡片 C</b>同上</div>
+  </div>
+
+  <div class="wire-row" style="grid-template-columns:repeat(3,1fr);">
+    <div class="wcell new"><b>＋ 数据质量看板</b>新建：四率、Top 异常、责任到组</div>
+    <div class="wcell new"><b>＋ 领导只读视图</b>新建：快照、口径、时点，无编辑入口</div>
+    <div class="wcell new"><b>＋ 审计中心</b>新建：字段级检索、导出留痕、异常变更告警</div>
+  </div>
+
+  <div class="wire-row" style="grid-template-columns:1fr;">
+    <div class="wcell new"><b>＋ 项目详情抽屉</b>新建：单页聚合"时间轴 · 证据 · 周报 · 问题 · 回款 · 变更"，替代当前多弹窗跳转</div>
+  </div>
+  <div style="font-size:10.5px; color:var(--muted); margin-top:6px;">
+    图例：<span style="border-bottom:1px dashed var(--teal);">绿框=复用</span>　<span style="border-bottom:1px dashed var(--amber);">橙框=改造</span>　<span style="border-bottom:1px dashed var(--accent);">蓝框=新建</span>
+  </div>
+</div>
+
+<table>
+  <caption>表 5-1　页面与模块清单（含工作量估算，单位：人日）</caption>
+  <thead><tr><th style="width:132px;">页面 / 模块</th><th style="width:56px;" class="c">性质</th><th>变化说明</th><th style="width:56px;" class="c">人日</th></tr></thead>
+  <tbody>
+    <tr><td>顶栏（身份与环境）</td><td class="c"><span class="tag mod">改造</span></td><td>显示当前角色、可写/只读态、数据时点；"后端"按钮改为"账号与权限"；保留版本徽标与变更日志入口</td><td class="c">3</td></tr>
+    <tr><td>统计概览</td><td class="c"><span class="tag mod">改造</span></td><td>增"在用/暂停/终止""回款逾期""本周缺报"三项；保留下钻弹窗</td><td class="c">3</td></tr>
+    <tr><td>五阶段进展条</td><td class="c"><span class="tag reuse">复用</span></td><td>不改结构，仅在只读态隐藏点击跳转提示</td><td class="c">1</td></tr>
+    <tr><td>问题汇总表</td><td class="c"><span class="tag mod">改造</span></td><td>增闭环状态、超期天数、责任单位筛选、闭环率小计；节点勾选与改期逻辑保留</td><td class="c">6</td></tr>
+    <tr><td>流程总览（v2）</td><td class="c"><span class="tag reuse">复用</span></td><td>内容不改，物料入口接物料索引表</td><td class="c">1</td></tr>
+    <tr><td>项目卡片网格</td><td class="c"><span class="tag mod">改造</span></td><td>增健康度角标、完整度徽标、更新人/时间；卡片内问题与周报区块保留</td><td class="c">5</td></tr>
+    <tr><td>项目详情抽屉</td><td class="c"><span class="tag new">新建</span></td><td>单页聚合时间轴、证据附件、周报、问题、回款、变更记录；抽屉替代弹窗，减少跳转</td><td class="c">8</td></tr>
+    <tr><td>数据质量看板</td><td class="c"><span class="tag new">新建</span></td><td>四率趋势、规则命中 Top10、按组排名、一键生成整改清单</td><td class="c">6</td></tr>
+    <tr><td>领导只读视图</td><td class="c"><span class="tag new">新建</span></td><td>读取快照；含口径说明、时点、发布人；隐藏全部编辑入口；支持打印与导出 PDF</td><td class="c">5</td></tr>
+    <tr><td>审计中心</td><td class="c"><span class="tag new">新建</span></td><td>在现有"变更日志"基础上升级：按项目/人/字段/时间检索，导出留痕，异常变更（金额变动&gt;10%、节点回退）高亮</td><td class="c">6</td></tr>
+    <tr><td>账号与权限</td><td class="c"><span class="tag new">新建</span></td><td>成员管理、角色分配、范围授权、季度复核提醒</td><td class="c">7</td></tr>
+    <tr><td>回款计划页</td><td class="c"><span class="tag new">新建</span></td><td>多节点回款计划、到账登记、逾期分级视图</td><td class="c">5</td></tr>
+    <tr><td>Excel 导入向导</td><td class="c"><span class="tag mod">改造</span></td><td>模板下载、逐行校验、错误回执、导入确认（显示将影响的行数）</td><td class="c">6</td></tr>
+    <tr><td>移动只读适配</td><td class="c"><span class="tag new">新建</span></td><td>断点适配，表格转卡片，隐藏编辑</td><td class="c">4</td></tr>
+    <tr><td colspan="3" style="text-align:right; font-weight:700;">前端合计（不含数据层与联调）</td><td class="c" style="font-weight:700;">66</td></tr>
+  </tbody>
+</table>
+
+<h3>5.2 角色与权限矩阵</h3>
+<p class="lead">六个角色、九项能力。图例：<strong>●</strong> 全权　<strong>◐</strong> 受限（限本人/本组或需二次确认）　<strong>○</strong> 只读　<strong>—</strong> 无权。</p>
+<table class="tbl-tight" style="font-size:11.5px;">
+  <caption>表 5-2　角色权限矩阵（R0–R5 为角色编码）</caption>
+  <thead>
+    <tr>
+      <th style="width:150px;">能力 / 角色</th>
+      <th class="c">R0<br>领导·外部</th>
+      <th class="c">R1<br>事业部负责人</th>
+      <th class="c">R2<br>行业总监</th>
+      <th class="c">R3<br>客户经理</th>
+      <th class="c">R4<br>方案/项目经理</th>
+      <th class="c">R5<br>中台专岗</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>查看实时项目数据</td><td class="c">—</td><td class="c">●</td><td class="c">◐ 本行业</td><td class="c">◐ 本人</td><td class="c">◐ 参与项目</td><td class="c">●</td></tr>
+    <tr><td>查看只读快照</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td><td class="c">●</td></tr>
+    <tr><td>编辑项目与阶段</td><td class="c">—</td><td class="c">—</td><td class="c">◐ 本行业</td><td class="c">◐ 本人</td><td class="c">◐ 参与项目</td><td class="c">●</td></tr>
+    <tr><td>录入周报 / 问题</td><td class="c">—</td><td class="c">—</td><td class="c">◐ 本行业</td><td class="c">◐ 本人</td><td class="c">◐ 参与项目</td><td class="c">●</td></tr>
+    <tr><td>修改合同金额</td><td class="c">—</td><td class="c">○</td><td class="c">◐ 需二次确认</td><td class="c">—</td><td class="c">—</td><td class="c">◐ 需二次确认</td></tr>
+    <tr><td>发布月度快照</td><td class="c">—</td><td class="c">◐ 审批</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">● 执行</td></tr>
+    <tr><td>账号与权限管理</td><td class="c">—</td><td class="c">◐ 审批</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
+    <tr><td>查看审计日志</td><td class="c">—</td><td class="c">●</td><td class="c">◐ 本行业</td><td class="c">—</td><td class="c">—</td><td class="c">●</td></tr>
+    <tr><td>导出明细数据</td><td class="c">—</td><td class="c">●</td><td class="c">◐ 本行业</td><td class="c">◐ 本人</td><td class="c">◐ 参与项目</td><td class="c">●</td></tr>
+    <tr><td>质量整改处置</td><td class="c">—</td><td class="c">○</td><td class="c">◐ 本行业</td><td class="c">◐ 本人</td><td class="c">◐ 参与项目</td><td class="c">●</td></tr>
+  </tbody>
+</table>
+<div class="callout">
+  <div class="ttl">三条权限设计要点</div>
+  <p><strong>一是"默认只读"。</strong>新账号默认 R0 只读快照，需申请开通写权限，与现状"有口令即可写"相反。</p>
+  <p><strong>二是"范围与角色分离"。</strong>"行业总监"是角色，"金融组"是范围，同一人可拥有跨组只读＋本组可写。</p>
+  <p><strong>三是"敏感字段单独授权"。</strong>合同金额、客户联系人默认脱敏，需单独授予，且每次查看记入审计。</p>
+</div>
+
+<h3>5.3 关键流程</h3>
+
+<h4>流程一：项目建档与五阶段推进</h4>
+<div class="flow">
+  <div class="step"><b>① 建档</b>录入名称、客户、行业组、金额<br><em>编码自动生成</em></div>
+  <div class="step"><b>② 标前遴选</b>商机、团队、需求、遴选会<br><em>证据：遴选纪要</em></div>
+  <div class="step"><b>③ 投标</b>方案、业财解析、标前评审<br><em>预审结论登记</em></div>
+  <div class="step gate"><b>④ 评审门（外部）</b>大中台评审会<br><em>系统只记录结论</em></div>
+  <div class="step"><b>⑤ 签约</b>合同、30 天交付准备<br><em>倒计时启动</em></div>
+  <div class="step"><b>⑥ 交付</b>业务解构、立项、采购<br><em>问题闭环并行</em></div>
+  <div class="step"><b>⑦ 回款</b>多节点计划、到账登记<br><em>提前 15 天提醒</em></div>
+</div>
+<p class="small muted">说明：④ 为外部环节，系统<strong>不产生审批状态</strong>，仅登记"送审时间—结论—纪要"，用于计算预审到评审的周期与一次通过情况。</p>
+
+<h4>流程二：问题提出到闭环</h4>
+<div class="flow">
+  <div class="step"><b>提出</b>绑定项目与阶段<br><em>必填：问题描述</em></div>
+  <div class="step"><b>定责</b>责任人/单位 + 到期日<br><em>可拆关键节点</em></div>
+  <div class="step"><b>推进</b>周进展同步更新<br><em>节点勾选完成</em></div>
+  <div class="step"><b>改期</b>须填原因与新日期<br><em>原日期保留</em></div>
+  <div class="step"><b>超期</b>临期/逾期分级<br><em>进入统计卡</em></div>
+  <div class="step hl"><b>闭环</b>填写闭环说明<br><em>计算闭环天数</em></div>
+  <div class="step"><b>复盘</b>月度闭环率<br><em>责任到组</em></div>
+</div>
+
+<h4>流程三：周报提交与缺报催办</h4>
+<div class="flow">
+  <div class="step"><b>周一</b>系统生成本周待填清单</div>
+  <div class="step"><b>周三</b>站内提醒（仅未填者）</div>
+  <div class="step"><b>周四 17:00</b>缺报清单推送至组长</div>
+  <div class="step hl"><b>周五</b>自动汇总（按组/阶段）</div>
+  <div class="step"><b>周五</b>周例会使用汇总页</div>
+  <div class="step"><b>月末</b>及时率计入质量评分</div>
+</div>
+
+<h4>流程四：月度出账与只读发布</h4>
+<div class="flow">
+  <div class="step"><b>D-3</b>冻结：停止批量导入</div>
+  <div class="step"><b>D-2</b>体检：四率 + 异常清单</div>
+  <div class="step"><b>D-1</b>核对：业务与中台专岗对账</div>
+  <div class="step gate"><b>D 日</b>发布：生成快照<br><em>记录口径版本</em></div>
+  <div class="step"><b>D+1</b>领导视图切换至新快照</div>
+  <div class="step"><b>留痕</b>发布人、时点、差异说明</div>
+</div>
+<p class="small muted">"冻结—体检—核对—发布—留痕"五步是本规划对"只读机制"的核心落地：<strong>快照一旦发布即不可改</strong>，如需修正必须发布新版本并注明差异原因。</p>
+
+<h3>5.4 数据模型建议</h3>
+<table class="tbl-tight">
+  <caption>表 5-3　实体关系（主键 → 外键）</caption>
+  <thead><tr><th style="width:170px;">关系</th><th style="width:110px;">基数</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">projects → stage_events</td><td>1 : N</td><td>一个项目多次节点事件（启动/完成/改期/回退）</td></tr>
+    <tr><td class="mono">projects → project_issues</td><td>1 : N</td><td>问题独立成表，支持闭环率聚合</td></tr>
+    <tr><td class="mono">projects → weekly_progress</td><td>1 : N</td><td>按（项目, 阶段, 周次）唯一</td></tr>
+    <tr><td class="mono">projects → payment_plans</td><td>1 : N</td><td>一项目多回款节点</td></tr>
+    <tr><td class="mono">projects → change_log</td><td>1 : N</td><td>字段级变更流水</td></tr>
+    <tr><td class="mono">org_members → role_assignments</td><td>1 : N</td><td>一人可多角色、多范围</td></tr>
+    <tr><td class="mono">role_assignments → projects（范围过滤）</td><td>N : N</td><td>通过 group_code / owner_id 实现行级过滤</td></tr>
+    <tr><td class="mono">materials → material_usage</td><td>1 : N</td><td>记录复用，度量预制菜成效</td></tr>
+    <tr><td class="mono">dq_rules → dq_results</td><td>1 : N</td><td>规则与体检结果</td></tr>
+    <tr><td class="mono">published_snapshots</td><td>独立</td><td>按期间存储整包快照（jsonb），与实时表解耦</td></tr>
+  </tbody>
+</table>
+
+<div class="grid2">
+  <div class="box">
+    <div class="bh">编码与命名规则</div>
+    <p><strong>项目编码：</strong><span class="mono">YYYY-行业-序号</span>，行业取 JR（金融）/ JT（交通）/ CL（车辆物流）/ ZX（纵向）。</p>
+    <p><strong>阶段键：</strong>沿用 <span class="mono">preSelection / bidding / signing / delivery / payment</span>，不重命名。</p>
+    <p><strong>周次：</strong>沿用 <span class="mono">YYYY-Www</span>（ISO 周），跨年周按 ISO 规则归属。</p>
+    <p><strong>口径版本：</strong><span class="mono">CAL-YYYY.MM-vN</span>，与快照绑定。</p>
+  </div>
+  <div class="box">
+    <div class="bh">状态机与不变量</div>
+    <p><strong>项目状态：</strong>active / paused / terminated（沿用现有 status 语义并补齐 paused）。</p>
+    <p><strong>不变量：</strong>① 后阶段开始前，前阶段须有完成或明确跳过记录；② 签约完成必须有合同金额与签约日；③ 交付完成必须有业务解构凭证；④ 回款完成必须有到账金额。</p>
+    <p><strong>约束方式：</strong>在 RPC 内校验，不依赖前端。</p>
+  </div>
+</div>
+
+<h3>5.5 复用 / 改造 / 新建汇总</h3>
+<table>
+  <caption>表 5-4　三类工作量拆分（人日，含数据层与联调）</caption>
+  <thead><tr><th style="width:96px;" class="c">类别</th><th style="width:250px;">主要对象</th><th style="width:64px;" class="c">人日</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c"><span class="tag reuse">复用</span></td>
+      <td>五阶段定义与进展条、流程总览、物料内容、变更日志读取、分享、统计下钻弹窗</td>
+      <td class="c">8</td>
+      <td>仅做接口适配与样式微调，<strong>逻辑与文案不动</strong></td>
+    </tr>
+    <tr>
+      <td class="c"><span class="tag mod">改造</span></td>
+      <td>顶栏身份态、统计卡、问题汇总表、项目卡片、Excel 导入向导、change_log 字段</td>
+      <td class="c">46</td>
+      <td>在原有实现上增列、增校验、增权限判断</td>
+    </tr>
+    <tr>
+      <td class="c"><span class="tag new">新建</span></td>
+      <td>详情抽屉、质量看板、只读视图、审计中心、账号权限、回款页、移动适配、6 张新表、RPC 与 RLS</td>
+      <td class="c">102</td>
+      <td>含后端脚本、权限策略、快照生成与联调</td>
+    </tr>
+    <tr>
+      <td class="c" style="font-weight:700;">合计</td>
+      <td>—</td>
+      <td class="c" style="font-weight:700;">156</td>
+      <td>含 20% 联调与回归余量；不含测试与培训（见第八章）</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 六 ======================= -->
+<h2 id="s6" class="page-break"><span class="num">六</span>实施路径</h2>
+
+<div class="callout warn">
+  <div class="ttl">关于时间口径的重要提示</div>
+  <p>本报告编制日为 <strong>2026-12-14</strong>。若严格按自然年划分，2026 年准备期仅剩约半个月，无法完成 v2.1 止血与基线测算。因此本规划建议将准备期定义为 <strong>2026-12 至 2027-02 的跨年三个月</strong>，试点期自 2027-03 起算。该口径需用户确认（见第九章 D1）；若坚持"2026 年内完成准备"，则试点启动需顺延至 2027-04，且止血质量存在风险。</p>
+</div>
+
+<h3>6.1 三阶段路线图</h3>
+<table class="gantt">
+  <caption>表 6-1　阶段甘特（2026-12 至 2028-03，按自然月）</caption>
+  <thead>
+    <tr>
+      <th style="width:86px;">阶段 / 月份</th>
+      <th class="mh">26<br>12</th>
+      <th class="mh">27<br>01</th><th class="mh">27<br>02</th>
+      <th class="mh">27<br>03</th><th class="mh">27<br>04</th><th class="mh">27<br>05</th>
+      <th class="mh">27<br>06</th><th class="mh">27<br>07</th><th class="mh">27<br>08</th><th class="mh">27<br>09</th>
+      <th class="mh">27<br>10</th><th class="mh">27<br>11</th><th class="mh">27<br>12</th>
+      <th class="mh">28<br>01</th><th class="mh">28<br>02</th><th class="mh">28<br>03</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="lbl">准备期<br><span style="font-size:9.5px;color:#66707e;">v2.1 止血 · 基线 · 口径</span></td>
+      <td class="bar prep" colspan="3">准备</td>
+      <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+    </tr>
+    <tr>
+      <td class="lbl">试点一期<br><span style="font-size:9.5px;color:#66707e;">主数据 · 五阶段 · 问题 · 周报</span></td>
+      <td></td><td></td><td></td>
+      <td class="bar pilot1" colspan="3">一期</td>
+      <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+    </tr>
+    <tr>
+      <td class="lbl">试点二期<br><span style="font-size:9.5px;color:#66707e;">权限 · 只读 · 审计 · 质量</span></td>
+      <td></td><td></td><td></td><td></td><td></td><td></td>
+      <td class="bar pilot2" colspan="4">二期</td>
+      <td></td><td></td><td></td><td></td><td></td><td></td>
+    </tr>
+    <tr>
+      <td class="lbl">推广期<br><span style="font-size:9.5px;color:#66707e;">全量 · 接口 · 模板化</span></td>
+      <td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+      <td class="bar roll" colspan="6">推广</td>
+    </tr>
+    <tr>
+      <td class="lbl">里程碑</td>
+      <td class="ms">M1</td><td></td><td class="ms">M2</td>
+      <td class="ms">M3</td><td></td><td class="ms">M4</td>
+      <td></td><td class="ms">M5</td><td></td><td class="ms">M6</td>
+      <td></td><td></td><td class="ms">M7</td>
+      <td></td><td></td><td></td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>6.2 里程碑与可验收节点</h3>
+<table>
+  <caption>表 6-2　七个里程碑（每个节点均给出可核验的量化标准）</caption>
+  <thead><tr><th style="width:40px;" class="c">编号</th><th style="width:74px;">时间</th><th style="width:150px;">里程碑</th><th>验收标准（可核验）</th><th style="width:74px;">责任</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">M1</td><td class="nw">2026-12 底</td><td><strong>v2.1 可信版上线</strong></td>
+      <td>① 共享编辑口令停用，实名账号覆盖 100%；② AnonKey 从页面源码移除；③ 前端与后端依赖本地化，断网可只读；④ 数据体检报告首版出具；⑤ P0 级缺陷清零（以验收清单逐条签字为准）</td>
+      <td>技术总监 / 产品经理</td>
+    </tr>
+    <tr>
+      <td class="c">M2</td><td class="nw">2027-02 底</td><td><strong>方案与基线确认</strong></td>
+      <td>① 统计口径文档签署（收入、签约额、回款额、在建数四项）；② 四率基线测算完成并书面确认；③ 试点项目清单确认（覆盖三个行业组）；④ 权限矩阵与账号清单确认</td>
+      <td>事业部负责人 / 产品经理</td>
+    </tr>
+    <tr>
+      <td class="c">M3</td><td class="nw">2027-03 底</td><td><strong>主数据与五阶段上线</strong></td>
+      <td>① 项目编码覆盖率 100%，重复项目 0；② 必填字段完整率 ≥95%；③ 阶段时间轴与证据附件可用；④ Excel 导入校验与错误回执通过验收</td>
+      <td>后端 / 产品经理</td>
+    </tr>
+    <tr>
+      <td class="c">M4</td><td class="nw">2027-05 底</td><td><strong>过程管理闭环</strong></td>
+      <td>① 周报及时率 ≥90%（连续 4 周）；② 问题闭环率 ≥80%；③ 回款逾期可提前 15 天预警；④ 周汇总自动生成并被周例会实际使用</td>
+      <td>中台专岗 / 行业总监</td>
+    </tr>
+    <tr>
+      <td class="c">M5</td><td class="nw">2027-07 底</td><td><strong>权限与只读发布</strong></td>
+      <td>① 六角色权限按矩阵生效，越权测试用例 100% 拦截；② 月度快照可发布、可追溯；③ 审计日志字段级可查 100%；④ 导出留痕 100%</td>
+      <td>后端 / 技术总监</td>
+    </tr>
+    <tr>
+      <td class="c">M6</td><td class="nw">2027-09 底</td><td><strong>试点验收</strong></td>
+      <td>① 台账与系统一致率 ≥98%（抽样 30 个项目）；② 连续 2 个月以系统数据出账且差异为 0；③ 数据质量四率达到目标值；④ 用户满意度 ≥80%（问卷）；⑤ 形成问题清单与整改闭环</td>
+      <td>事业部负责人</td>
+    </tr>
+    <tr>
+      <td class="c">M7</td><td class="nw">2027-12 底</td><td><strong>推广就绪</strong></td>
+      <td>① 运维手册、账号与权限管理办法、数据质量考核办法三项制度发布；② 模板化配置支持新行业组 1 天内开通；③ 至少 1 次故障恢复演练通过（RTO ≤4 小时）</td>
+      <td>技术总监 / 项目经理</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>6.3 任务分解（WBS）</h3>
+<table class="tbl-tight">
+  <caption>表 6-3　三级任务分解与责任角色</caption>
+  <thead><tr><th style="width:58px;">阶段</th><th style="width:186px;">任务</th><th style="width:190px;">产出物</th><th style="width:96px;">责任角色</th><th style="width:46px;" class="c">人日</th></tr></thead>
+  <tbody>
+    <tr><td rowspan="5" style="vertical-align:middle;"><strong>准备期</strong></td>
+      <td>权限收口：实名账号、会话令牌、RPC 校验改造</td><td>账号表、鉴权 RPC、迁移脚本</td><td>后端</td><td class="c">10</td></tr>
+    <tr><td>AnonKey 与密钥治理、CDN 本地化、离线只读包</td><td>配置说明、本地依赖包</td><td>前端</td><td class="c">6</td></tr>
+    <tr><td>数据体检规则首版与历史数据清洗</td><td>规则清单、清洗记录</td><td>中台专岗</td><td class="c">8</td></tr>
+    <tr><td>统计口径文档与四率基线测算</td><td>口径文档 V1、基线报告</td><td>产品经理</td><td class="c">6</td></tr>
+    <tr><td>试点方案、账号清单、验收标准确认</td><td>试点方案、验收清单</td><td>项目经理</td><td class="c">4</td></tr>
+
+    <tr><td rowspan="7" style="vertical-align:middle;"><strong>试点一期</strong></td>
+      <td>项目主数据与编码规则、去重合并工具</td><td>编码规则、合并脚本</td><td>后端</td><td class="c">6</td></tr>
+    <tr><td>节点事件化（stage_events）与宽表双写</td><td>事件表、RPC 改造</td><td>后端</td><td class="c">10</td></tr>
+    <tr><td>问题闭环抽表与迁移</td><td>project_issues 表、迁移脚本</td><td>后端</td><td class="c">8</td></tr>
+    <tr><td>问题汇总表改造（闭环状态、超期、筛选）</td><td>页面改造</td><td>前端</td><td class="c">6</td></tr>
+    <tr><td>周报幂等、缺报提醒与自动汇总</td><td>提醒任务、汇总页</td><td>前端 / 后端</td><td class="c">6</td></tr>
+    <tr><td>回款计划与到账登记</td><td>payment_plans、回款页</td><td>前端 / 后端</td><td class="c">6</td></tr>
+    <tr><td>Excel 导入向导与错误回执</td><td>模板、校验器</td><td>前端</td><td class="c">6</td></tr>
+
+    <tr><td rowspan="6" style="vertical-align:middle;"><strong>试点二期</strong></td>
+      <td>角色与范围模型、RLS 策略、敏感字段脱敏</td><td>org/role 表、策略脚本</td><td>后端</td><td class="c">12</td></tr>
+    <tr><td>账号与权限管理页、季度复核提醒</td><td>管理页</td><td>前端</td><td class="c">7</td></tr>
+    <tr><td>只读快照生成与领导视图</td><td>快照表、视图页</td><td>前端 / 后端</td><td class="c">8</td></tr>
+    <tr><td>审计中心升级与异常变更告警</td><td>审计页、告警规则</td><td>前端 / 后端</td><td class="c">8</td></tr>
+    <tr><td>数据质量看板与整改清单</td><td>质量页、规则引擎</td><td>前端 / 后端</td><td class="c">8</td></tr>
+    <tr><td>移动只读适配、打印视图</td><td>响应式改造</td><td>前端</td><td class="c">5</td></tr>
+
+    <tr><td rowspan="3" style="vertical-align:middle;"><strong>推广期</strong></td>
+      <td>模板化配置与新组开通流程</td><td>配置手册</td><td>后端</td><td class="c">8</td></tr>
+    <tr><td>BPM / 大中台接口预研与试点对接</td><td>接口方案、联调记录</td><td>后端</td><td class="c">12</td></tr>
+    <tr><td>制度文件、培训与考核办法</td><td>三项制度、培训材料</td><td>产品经理 / 项目经理</td><td class="c">10</td></tr>
+  </tbody>
+</table>
+
+<h3>6.4 资源与角色</h3>
+<table class="tbl-tight">
+  <caption>表 6-4　人力投入（FTE 为平均投入，非峰值）</caption>
+  <thead><tr><th style="width:130px;">角色</th><th style="width:64px;" class="c">FTE</th><th style="width:170px;">主要职责</th><th>来源建议</th></tr></thead>
+  <tbody>
+    <tr><td>产品经理（本人）</td><td class="c">0.6</td><td>PRD、口径、验收标准、需求裁决</td><td>现有</td></tr>
+    <tr><td>项目经理</td><td class="c">0.6</td><td>计划、进度、质量、风险、验收组织</td><td>现有</td></tr>
+    <tr><td>前端工程师</td><td class="c">0.8</td><td>页面改造与新建、适配、联调</td><td>现有或内部调配</td></tr>
+    <tr><td>后端 / 数据工程师</td><td class="c">0.8</td><td>表结构、RPC、RLS、迁移、快照</td><td>现有或内部调配</td></tr>
+    <tr><td>测试</td><td class="c">0.3</td><td>权限越权测试、回归、验收支持</td><td>兼职</td></tr>
+    <tr><td>中台专岗 / 数据管理员</td><td class="c">0.5</td><td>数据体检、账号维护、发布执行、培训</td><td><strong>建议设 1 名专岗</strong>（研究稿已提"1–2 人专岗"）</td></tr>
+    <tr><td>业务接口人（3 组各 1 人）</td><td class="c">0.3</td><td>口径确认、数据核对、试点反馈</td><td>行业组内指定</td></tr>
+    <tr><td colspan="3" style="text-align:right; font-weight:700;">合计（平均）</td><td style="font-weight:700;">约 4.0 FTE，峰值约 5.5 FTE</td></tr>
+  </tbody>
+</table>
+
+<h3>6.5 关键依赖</h3>
+<table class="tbl-tight">
+  <caption>表 6-5　外部依赖与不可控因素</caption>
+  <thead><tr><th style="width:30px;" class="c">#</th><th style="width:150px;">依赖项</th><th style="width:100px;">需求时点</th><th style="width:200px;">不可用时的替代方案</th><th style="width:64px;" class="c">风险度</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>领导对"系统=中枢非平台"的定位认可</td><td>2026-12</td><td>以"v2.1 止血"先行，用可信度换认可</td><td class="c"><span class="tag p0">高</span></td></tr>
+    <tr><td class="c">2</td><td>统计口径确认（收入/签约/回款/在建）</td><td>2027-01</td><td>沿用财务与经分口径，系统只做映射</td><td class="c"><span class="tag p0">高</span></td></tr>
+    <tr><td class="c">3</td><td>账号体系与人员名册</td><td>2026-12</td><td>先以花名册 Excel 导入，后接 SSO</td><td class="c"><span class="tag p1">中</span></td></tr>
+    <tr><td class="c">4</td><td>Supabase 或替代库可用（含内网访问）</td><td>2026-12</td><td>本地库 + 定时导出，降级为单机协同</td><td class="c"><span class="tag p1">中</span></td></tr>
+    <tr><td class="c">5</td><td>BPM 节点数据可导出</td><td>2027-02</td><td>人工登记 + 凭证附件</td><td class="c"><span class="tag p2">低</span></td></tr>
+    <tr><td class="c">6</td><td>大中台方案库地址与访问方式</td><td>2027-03</td><td>仅做超链接，不复制内容</td><td class="c"><span class="tag p2">低</span></td></tr>
+    <tr><td class="c">7</td><td>法务与数据合规意见（客户信息、金额）</td><td>2027-01</td><td>脱敏展示 + 访问审计，先小范围开放</td><td class="c"><span class="tag p1">中</span></td></tr>
+  </tbody>
+</table>
+
+<h3>6.6 风险与应对</h3>
+<table>
+  <caption>表 6-6　风险登记册（概率×影响，含责任人与触发信号）</caption>
+  <thead><tr><th style="width:30px;" class="c">#</th><th style="width:150px;">风险</th><th style="width:56px;" class="c">概率</th><th style="width:56px;" class="c">影响</th><th style="width:230px;">应对措施</th><th style="width:60px;">责任</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">R1</td><td><strong>准备期过短</strong>，v2.1 止血不彻底即启动试点</td><td class="c">高</td><td class="c">高</td>
+      <td>将准备期跨年至 2027-02；设"止血未达标不开试点"硬门槛；止血范围只保 5 项（账号、密钥、校验、快照、审计）</td><td>技术总监</td>
+    </tr>
+    <tr>
+      <td class="c">R2</td><td><strong>共享口令惯性</strong>，业务为省事继续共用账号</td><td class="c">高</td><td class="c">高</td>
+      <td>技术上禁止同账号多地登录；每月出"账号使用异常清单"；将"实名率"纳入 M1 验收，不达标不开下一阶段</td><td>产品经理</td>
+    </tr>
+    <tr>
+      <td class="c">R3</td><td><strong>历史数据脏</strong>，清洗成本被低估</td><td class="c">高</td><td class="c">中</td>
+      <td>只清洗"在建项目"（约数十条），历史结项项目冻结为只读；清洗规则先行、工具后置；接受"历史不完美、增量必须对"</td><td>中台专岗</td>
+    </tr>
+    <tr>
+      <td class="c">R4</td><td><strong>双轨期口径冲突</strong>，Excel 与系统数不一致</td><td class="c">中</td><td class="c">高</td>
+      <td>设定唯一切换月份（建议 2027-07）；切换前每周对账并公示差异；差异超过 1% 不得出账</td><td>项目经理</td>
+    </tr>
+    <tr>
+      <td class="c">R5</td><td><strong>"全部项目试用"导致质量失控</strong></td><td class="c">中</td><td class="c">高</td>
+      <td>P0 功能全量、功能分批；试点期设"红黄绿"项目状态，红色项目由中台专岗一对一陪跑</td><td>事业部负责人</td>
+    </tr>
+    <tr>
+      <td class="c">R6</td><td><strong>单文件架构</strong>制约多人协作与发布</td><td class="c">中</td><td class="c">中</td>
+      <td>v3.0 拆分前端为 4 个文件（样式/常量/数据/视图），保持纯静态；建立最小发布检查清单</td><td>前端</td>
+    </tr>
+    <tr>
+      <td class="c">R7</td><td><strong>外网依赖</strong>导致断网不可用</td><td class="c">中</td><td class="c">中</td>
+      <td>依赖本地化并纳入发布包；离线只读包每周生成；断网时强制只读，避免数据分叉</td><td>前端</td>
+    </tr>
+    <tr>
+      <td class="c">R8</td><td><strong>范围蔓延</strong>，试点变成"要什么加什么"</td><td class="c">高</td><td class="c">中</td>
+      <td>需求池 + 月度裁决；新增需求须说明"替代哪一项 P0"或顺延至推广期；变更留书面记录</td><td>产品经理</td>
+    </tr>
+    <tr>
+      <td class="c">R9</td><td><strong>关键人依赖</strong>，仅一人懂数据层</td><td class="c">中</td><td class="c">高</td>
+      <td>建表与 RPC 脚本入库纳管；每季度一次交接演练；文档与代码同仓维护</td><td>技术总监</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 七 ======================= -->
+<h2 id="s7" class="page-break"><span class="num">七</span>机制保障</h2>
+
+<p class="lead">机制解决"系统能不能长期被信任"。六项机制中，<strong>只读机制与权限分级是骨架，数据治理是血肉，发布变更与考核是肌肉，安全合规是底线</strong>。</p>
+
+<h3>7.1 只读机制（四层防护）</h3>
+<div class="arch">
+  <div class="arch-row">
+    <div class="arch-lbl">第 1 层<small>角色</small></div>
+    <div class="arch-body"><span class="chip k">默认只读（新账号即 R0）</span><span class="chip k">写权限单独申请、单独开通、按时失效</span><span class="chip k">可写范围与项目绑定，不随人漂移</span></div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">第 2 层<small>数据</small></div>
+    <div class="arch-body"><span class="chip k">行级过滤（本人 / 本组 / 全量）</span><span class="chip k">列级脱敏（合同金额、客户联系人）</span><span class="chip k">写操作在服务端二次校验，前端隐藏不算数</span></div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">第 3 层<small>发布</small></div>
+    <div class="arch-body"><span class="chip n">月度只读快照，发布后不可修改</span><span class="chip n">快照带"数据截至 / 口径版本 / 发布人"</span><span class="chip n">领导视图只读快照，不读实时表</span></div>
+  </div>
+  <div class="arch-row">
+    <div class="arch-lbl">第 4 层<small>操作</small></div>
+    <div class="arch-body"><span class="chip n">敏感操作二次确认</span><span class="chip n">批量操作限额（单次 ≤50 行）</span><span class="chip n">导出留痕、异常变更告警</span></div>
+  </div>
+</div>
+
+<table class="tbl-tight">
+  <caption>表 7-1　只读机制的设计要点与反例</caption>
+  <thead><tr><th style="width:110px;">层级</th><th style="width:250px;">设计要点</th><th>反例（现状中已存在的问题，须避免重演）</th></tr></thead>
+  <tbody>
+    <tr><td><strong>角色层</strong></td><td>授权与项目绑定，人员调岗需重新授权；授权记录本身可审计</td><td>现状以单一"编辑口令"区分可写/只读，任何拿到口令的人都可改全部项目</td></tr>
+    <tr><td><strong>数据层</strong></td><td>过滤在服务端完成，前端仅做展示裁剪</td><td>现状前端用 <span class="mono">canWrite()</span> 与提示拦截，属"界面礼貌"，非安全边界</td></tr>
+    <tr><td><strong>发布层</strong></td><td>快照是"合同"，一旦发布只可新增版本，不可回改</td><td>现状无快照，领导看到的是实时数据，事后无法证明"当时是多少"</td></tr>
+    <tr><td><strong>操作层</strong></td><td>异常变更（金额变动 &gt;10%、节点回退、批量删除）自动告警至技术总监</td><td>现状有变更日志，但无阈值告警，需人工翻查</td></tr>
+  </tbody>
+</table>
+
+<h3>7.2 权限分级</h3>
+<table>
+  <caption>表 7-2　五级权限（L0–L4）与典型人员</caption>
+  <thead><tr><th style="width:60px;" class="c">级别</th><th style="width:130px;">名称</th><th style="width:270px;">权限内容</th><th style="width:150px;">典型人员</th><th>开通方式</th></tr></thead>
+  <tbody>
+    <tr><td class="c"><strong>L0</strong></td><td>只读快照</td><td>仅查看已发布快照与聚合指标，无明细导出</td><td>公司领导、外部汇报对象</td><td>由中台专岗开通，默认级别</td></tr>
+    <tr><td class="c"><strong>L1</strong></td><td>本人项目录入</td><td>本人负责项目的字段编辑、周报、问题录入</td><td>客户经理、方案经理</td><td>行业总监申请，技术总监确认</td></tr>
+    <tr><td class="c"><strong>L2</strong></td><td>本组读写</td><td>本行业组全部项目的读写与审核，可查看本组审计</td><td>行业总监、纵向组负责人</td><td>事业部负责人审批</td></tr>
+    <tr><td class="c"><strong>L3</strong></td><td>全局管理</td><td>全量数据读写、质量处置、快照发布、账号维护</td><td>技术总监、中台专岗</td><td>事业部负责人审批，报备</td></tr>
+    <tr><td class="c"><strong>L4</strong></td><td>系统管理</td><td>配置、字典、接口与运维；<strong>默认不可查看业务明细</strong></td><td>系统管理员</td><td>双人复核</td></tr>
+  </tbody>
+</table>
+<div class="callout">
+  <div class="ttl">L4 的特殊约束</div>
+  <p>系统管理员"能配不能看"：可管理账号、字典、接口，但默认不授予业务明细查看权。确需查看时走临时授权（最长 7 天，到期自动失效，全程留痕）。这是防止"技术权限变成数据特权"的关键设计。</p>
+</div>
+
+<h3>7.3 数据治理</h3>
+<h4>（1）四个核心指标</h4>
+<table class="tbl-tight">
+  <caption>表 7-3　四率定义与目标值</caption>
+  <thead><tr><th style="width:84px;">指标</th><th style="width:230px;">定义</th><th style="width:64px;" class="c">基线</th><th style="width:64px;" class="c">目标</th><th>责任主体</th></tr></thead>
+  <tbody>
+    <tr><td><strong>完整率</strong></td><td>必填字段已填的项目数 ÷ 在建项目总数（按字段加权）</td><td class="c">待测</td><td class="c">≥95%</td><td>项目责任人填报，行业总监负责</td></tr>
+    <tr><td><strong>一致率</strong></td><td>抽样项目中，系统值与台账/合同/财务一致的项目数占比</td><td class="c">&lt;70%<span class="small">（假设）</span></td><td class="c">≥98%</td><td>中台专岗月度抽检</td></tr>
+    <tr><td><strong>及时率</strong></td><td>按时提交周报的记录数 ÷ 应提交记录数</td><td class="c">待测</td><td class="c">≥90%</td><td>行业组组长</td></tr>
+    <tr><td><strong>闭环率</strong></td><td>已关闭问题数 ÷ 问题总数（按到期口径另算超期率）</td><td class="c">无统计</td><td class="c">≥80%</td><td>问题责任人</td></tr>
+  </tbody>
+</table>
+
+<h4>（2）规则库（首批 12 条）</h4>
+<table class="tbl-tight">
+  <caption>表 7-4　数据质量规则示例（可配置，不写死在代码里）</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:170px;">规则</th><th style="width:96px;">类型</th><th>判定逻辑</th><th style="width:52px;" class="c">级别</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>项目名唯一</td><td>唯一性</td><td>同名同客户视为重复，阻断提交</td><td class="c">阻断</td></tr>
+    <tr><td class="c">2</td><td>编码格式合法</td><td>格式</td><td>符合 YYYY-行业-序号，且不与既有冲突</td><td class="c">阻断</td></tr>
+    <tr><td class="c">3</td><td>合同金额必填</td><td>必填</td><td>签约完成时 contract_amount 不可为空且 &gt;0</td><td class="c">阻断</td></tr>
+    <tr><td class="c">4</td><td>签约日不早于投标日</td><td>跨字段</td><td>sign_date ≥ bid_date</td><td class="c">阻断</td></tr>
+    <tr><td class="c">5</td><td>交付日不早于签约日</td><td>跨字段</td><td>deliver_date ≥ sign_date</td><td class="c">阻断</td></tr>
+    <tr><td class="c">6</td><td>回款额不超合同额</td><td>跨字段</td><td>Σ 到账金额 ≤ 合同金额（含税）</td><td class="c">告警</td></tr>
+    <tr><td class="c">7</td><td>周报不早于项目创建</td><td>逻辑</td><td>week_key 对应周不得早于建档周</td><td class="c">告警</td></tr>
+    <tr><td class="c">8</td><td>问题必须有责任人</td><td>必填</td><td>project_issues.owners 非空</td><td class="c">阻断</td></tr>
+    <tr><td class="c">9</td><td>金额异常变动</td><td>阈值</td><td>单次变动幅度 &gt;10% 触发复核标记</td><td class="c">告警</td></tr>
+    <tr><td class="c">10</td><td>阶段跳变</td><td>逻辑</td><td>未完成前一阶段即进入后一阶段须填说明</td><td class="c">告警</td></tr>
+    <tr><td class="c">11</td><td>长期未更新</td><td>阈值</td><td>在建项目连续 14 天无任何更新即标记</td><td class="c">提示</td></tr>
+    <tr><td class="c">12</td><td>责任人已离职/停用</td><td>引用完整性</td><td>owner_id 存在于 org_members 且状态有效</td><td class="c">告警</td></tr>
+  </tbody>
+</table>
+
+<h4>（3）治理节奏</h4>
+<div class="flow">
+  <div class="step"><b>日</b>增量校验<br><em>提交即校验</em></div>
+  <div class="step"><b>周</b>缺报与超期清单<br><em>推送给组长</em></div>
+  <div class="step"><b>月</b>体检报告<br><em>四率 + Top 异常</em></div>
+  <div class="step hl"><b>月</b>整改清单<br><em>责任到组、限时关闭</em></div>
+  <div class="step"><b>季</b>规则复盘<br><em>规则增删须评审</em></div>
+</div>
+
+<h3>7.4 发布与变更管理</h3>
+<table class="tbl-tight">
+  <caption>表 7-5　四级发布流程（按影响面分级，避免小改动走重流程）</caption>
+  <thead><tr><th style="width:64px;" class="c">级别</th><th style="width:150px;">适用</th><th style="width:210px;">流程</th><th>要求</th></tr></thead>
+  <tbody>
+    <tr><td class="c">A 类</td><td>表结构、权限策略、RPC 逻辑</td><td>申请 → 影响评估 → 测试环境验证 → 灰度 → 全量 → 观察 48h</td><td>须有回滚脚本；须在非工作时段发布；须通知全部用户</td></tr>
+    <tr><td class="c">B 类</td><td>页面功能、统计口径</td><td>申请 → 口径评审 → 验证 → 发布 → 公告</td><td>口径变更须同步更新口径文档版本号</td></tr>
+    <tr><td class="c">C 类</td><td>文案、样式、无逻辑调整</td><td>自查 → 发布</td><td>当日内可完成，不需审批</td></tr>
+    <tr><td class="c">D 类</td><td>线上故障修复</td><td>先修后补 → 24h 内补记录</td><td>须写明故障现象、原因、影响范围与后续措施</td></tr>
+  </tbody>
+</table>
+<p><strong>版本规则：</strong>主版本（能力级变化，如 v2 → v3）、次版本（功能新增）、修订号（缺陷修复）。<strong>口径版本独立编号</strong>（CAL-YYYY.MM-vN），与系统版本解耦——这是保证"数字可复算"的关键。</p>
+
+<h3>7.5 运营与考核</h3>
+<table>
+  <caption>表 7-6　运营指标与考核（试点期以通报为主，推广期纳入考核）</caption>
+  <thead><tr><th style="width:130px;">指标</th><th style="width:74px;" class="c">周期</th><th style="width:64px;" class="c">目标</th><th style="width:120px;">考核对象</th><th>试点期处理方式</th></tr></thead>
+  <tbody>
+    <tr><td>周报及时率</td><td class="c">周</td><td class="c">≥90%</td><td>行业组 / 项目责任人</td><td>周例会通报，不扣分</td></tr>
+    <tr><td>问题闭环率</td><td class="c">月</td><td class="c">≥80%</td><td>问题责任人</td><td>月度通报，红黑榜</td></tr>
+    <tr><td>数据完整率</td><td class="c">月</td><td class="c">≥95%</td><td>行业组</td><td>体检报告公开</td></tr>
+    <tr><td>台账一致率</td><td class="c">月</td><td class="c">≥98%</td><td>中台专岗 / 行业组</td><td>差异清单当面核对</td></tr>
+    <tr><td>回款逾期率</td><td class="c">月</td><td class="c">下降</td><td>客户经理</td><td>纳入经营分析会议题</td></tr>
+    <tr><td>系统使用率</td><td class="c">月</td><td class="c">≥90%</td><td>全部用户</td><td>以"月度活跃账号 ÷ 应使用账号"计</td></tr>
+    <tr><td>账号实名率</td><td class="c">月</td><td class="c">100%</td><td>中台专岗</td><td>硬指标，不达标暂停发布</td></tr>
+  </tbody>
+</table>
+<div class="callout">
+  <div class="ttl">考核设计的一条原则</div>
+  <p>试点期<strong>只通报、不处罚</strong>。原因很实际：系统上线初期数据不准是常态，此时处罚会直接导致"少填、晚填、填假"，反而摧毁数据质量。待 M6 验收、四率稳定后，再纳入部门考核，且指标只考"过程行为"（是否按时填、是否如实填），不考"结果数字"（签约额、回款额），避免数据造假动机。</p>
+</div>
+
+<h3>7.6 安全与合规</h3>
+<table class="tbl-tight">
+  <caption>表 7-7　安全合规清单（含现状整改项）</caption>
+  <thead><tr><th style="width:30px;" class="c">#</th><th style="width:132px;">事项</th><th style="width:210px;">要求</th><th style="width:80px;" class="c">现状</th><th>整改时点</th></tr></thead>
+  <tbody>
+    <tr><td class="c">1</td><td>密钥管理</td><td>密钥不入源码、不入文档、不入对话；前端只持有受限的公开键，写权限由服务端校验</td><td class="c"><span class="tag p0">不达标</span></td><td>v2.1（AnonKey 移出 index.html）</td></tr>
+    <tr><td class="c">2</td><td>身份认证</td><td>一人一账号，禁止共用；异地/多端登录告警</td><td class="c"><span class="tag p0">不达标</span></td><td>v2.1</td></tr>
+    <tr><td class="c">3</td><td>访问控制</td><td>服务端行/列级控制，最小权限，定期复核</td><td class="c"><span class="tag p1">部分</span></td><td>v3.0</td></tr>
+    <tr><td class="c">4</td><td>传输安全</td><td>全站 HTTPS，禁止明文传输</td><td class="c"><span class="tag p2">达标</span></td><td>—</td></tr>
+    <tr><td class="c">5</td><td>数据分级</td><td>合同金额、客户联系人列为敏感，按角色可见</td><td class="c"><span class="tag p1">不达标</span></td><td>v3.0</td></tr>
+    <tr><td class="c">6</td><td>导出管控</td><td>导出留痕（人、时、范围、行数）；敏感字段导出需审批</td><td class="c"><span class="tag p1">不达标</span></td><td>v3.0</td></tr>
+    <tr><td class="c">7</td><td>日志留存</td><td>审计日志留存 ≥3 年，不可篡改</td><td class="c"><span class="tag p1">部分</span></td><td>v3.0</td></tr>
+    <tr><td class="c">8</td><td>备份恢复</td><td>每日自动备份，季度恢复演练，RTO ≤4 小时</td><td class="c"><span class="tag p1">待建</span></td><td>v3.0</td></tr>
+    <tr><td class="c">9</td><td>合规审查</td><td>客户信息与合同金额的使用范围经法务确认</td><td class="c"><span class="tag p2">待办</span></td><td>2027-01</td></tr>
+    <tr><td class="c">10</td><td>第三方依赖</td><td>CDN 与 npm 包版本锁定、来源可核、离线可用</td><td class="c"><span class="tag p0">不达标</span></td><td>v2.1（本地化）</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 八 ======================= -->
+<h2 id="s8" class="page-break"><span class="num">八</span>投入产出</h2>
+
+<h3>8.1 人力投入</h3>
+<table class="tbl-tight">
+  <caption>表 8-1　分阶段人力（人月，1 人月按 21 人日折算）</caption>
+  <thead><tr><th style="width:120px;">角色</th><th class="c">准备期<br><span class="small">3 个月</span></th><th class="c">试点一期<br><span class="small">3 个月</span></th><th class="c">试点二期<br><span class="small">4 个月</span></th><th class="c">推广期<br><span class="small">6 个月</span></th><th class="c">合计</th></tr></thead>
+  <tbody>
+    <tr><td>产品经理</td><td class="c">1.8</td><td class="c">1.8</td><td class="c">2.4</td><td class="c">2.4</td><td class="c"><strong>8.4</strong></td></tr>
+    <tr><td>项目经理</td><td class="c">1.8</td><td class="c">1.8</td><td class="c">2.4</td><td class="c">2.4</td><td class="c"><strong>8.4</strong></td></tr>
+    <tr><td>前端工程师</td><td class="c">1.8</td><td class="c">2.4</td><td class="c">3.2</td><td class="c">2.4</td><td class="c"><strong>9.8</strong></td></tr>
+    <tr><td>后端 / 数据工程师</td><td class="c">2.1</td><td class="c">2.4</td><td class="c">3.2</td><td class="c">2.4</td><td class="c"><strong>10.1</strong></td></tr>
+    <tr><td>测试</td><td class="c">0.6</td><td class="c">0.9</td><td class="c">1.2</td><td class="c">0.6</td><td class="c"><strong>3.3</strong></td></tr>
+    <tr><td>中台专岗 / 数据管理员</td><td class="c">1.5</td><td class="c">1.5</td><td class="c">2.0</td><td class="c">3.0</td><td class="c"><strong>8.0</strong></td></tr>
+    <tr><td>业务接口人（3 人兼职）</td><td class="c">0.9</td><td class="c">0.9</td><td class="c">1.2</td><td class="c">0.9</td><td class="c"><strong>3.9</strong></td></tr>
+    <tr style="background:#eef1f4;">
+      <td style="font-weight:700;">合计</td>
+      <td class="c" style="font-weight:700;">10.5</td><td class="c" style="font-weight:700;">11.7</td><td class="c" style="font-weight:700;">15.6</td><td class="c" style="font-weight:700;">14.1</td><td class="c" style="font-weight:700;">52.0</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small muted">注：上表为<strong>按投入比例折算的全量人月</strong>（如产品经理 0.6 FTE × 14 个月 ≈ 8.4 人月）。若按"纯开发工作量"计，前端与后端合计约 20 人月，其余为管理、测试、业务与运维投入。</p>
+
+<h3>8.2 周期</h3>
+<table class="tbl-tight">
+  <caption>表 8-2　周期构成</caption>
+  <thead><tr><th style="width:110px;">阶段</th><th style="width:150px;">起止</th><th style="width:56px;" class="c">月数</th><th>关键约束</th></tr></thead>
+  <tbody>
+    <tr><td>准备期</td><td>2026-12 ~ 2027-02</td><td class="c">3</td><td>受"止血"质量约束，不建议压缩至 1 个月</td></tr>
+    <tr><td>试点一期</td><td>2027-03 ~ 2027-05</td><td class="c">3</td><td>受口径确认与历史数据清洗进度约束</td></tr>
+    <tr><td>试点二期</td><td>2027-06 ~ 2027-09</td><td class="c">4</td><td>受权限策略联调与越权测试约束</td></tr>
+    <tr><td>推广期</td><td>2027-10 ~ 2028-03</td><td class="c">6</td><td>受接口可用性与制度发布进度约束</td></tr>
+    <tr style="background:#eef1f4;"><td style="font-weight:700;">总计</td><td>2026-12 ~ 2028-03</td><td class="c" style="font-weight:700;">16</td><td>首个可用版本（v2.1）在 <strong>1 个月内</strong>交付</td></tr>
+  </tbody>
+</table>
+
+<h3>8.3 成本量级</h3>
+<table>
+  <caption>表 8-3　成本构成（量级估算，仅供预算讨论，非报价）</caption>
+  <thead><tr><th style="width:126px;">科目</th><th style="width:210px;">测算口径</th><th style="width:130px;">量级</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><strong>内部人力</strong></td>
+      <td>约 42 人月（不含业务兼职）× 内部结算单价</td>
+      <td>按内部结算，不折算现金</td>
+      <td>建议以"抽调 + 部分投入"方式解决，不新增编制；中台专岗 1 名为关键</td>
+    </tr>
+    <tr>
+      <td><strong>外采开发（备选）</strong></td>
+      <td>20–25 人月 × 2.5–3.5 万元/人月</td>
+      <td><strong>50–90 万元</strong></td>
+      <td>参考区间，须以实际询价为准；外采需额外增加交接与文档成本</td>
+    </tr>
+    <tr>
+      <td><strong>数据库与托管</strong></td>
+      <td>托管数据库（Pro 档）+ 存储 + 带宽</td>
+      <td><strong>年化 &lt;1 万元</strong></td>
+      <td>若迁至事业部云资源，按内部资源结算，量级 1–3 万元/年</td>
+    </tr>
+    <tr>
+      <td><strong>物料与文件存储</strong></td>
+      <td>标准物料 ①–⑫ 及项目附件，按 &lt;100GB 估</td>
+      <td><strong>年化 &lt;0.5 万元</strong></td>
+      <td>含版本保留；不含视频类大文件</td>
+    </tr>
+    <tr>
+      <td><strong>培训与推广</strong></td>
+      <td>3 场集中培训 + 陪跑</td>
+      <td><strong>1–3 万元</strong></td>
+      <td>以内部讲师为主，主要为场地与材料成本</td>
+    </tr>
+    <tr style="background:#eef1f4;">
+      <td style="font-weight:700;">合计（外采情形）</td>
+      <td>—</td>
+      <td style="font-weight:700;">一次性 50–95 万元<br>年化 2–4 万元</td>
+      <td><strong>内部实施情形下，现金支出可控制在年化 5 万元以内</strong></td>
+    </tr>
+  </tbody>
+</table>
+<div class="callout warn">
+  <div class="ttl">成本判断</div>
+  <p>本项目<strong>不是重资产投入</strong>：无新增软硬件采购、无新建机房、无新增编制。真正的成本是<strong>人力机会成本</strong>与<strong>业务侧填报负担</strong>。因此预算讨论的重点不应是"花多少钱"，而是"抽哪几个人、抽多久"，以及"如何把填报负担压到每项目每周 5 分钟以内"。</p>
+</div>
+
+<h3>8.4 效率提升指标</h3>
+<p class="lead">下表"现状"列<strong>除标注外均为假设值</strong>，需在准备期（M2 前）完成基线实测并替换，否则不得作为验收依据。</p>
+<table>
+  <caption>表 8-4　效率指标（可量化，含测算方式）</caption>
+  <thead><tr><th style="width:132px;">指标</th><th style="width:90px;" class="c">现状<span class="small">（假设）</span></th><th style="width:84px;" class="c">试点目标</th><th style="width:62px;" class="c">变化</th><th>测算方式</th></tr></thead>
+  <tbody>
+    <tr><td>周报汇总耗时</td><td class="c">2.5 小时/周</td><td class="c">≤20 分钟/周</td><td class="c">-85%</td><td>连续 4 周记录从"收齐"到"发出汇总"的实际工时</td></tr>
+    <tr><td>月度经营数据准备</td><td class="c">2.5 人日/月</td><td class="c">≤0.5 人日/月</td><td class="c">-80%</td><td>从"开始拉数"到"口径确认完成"的人日数</td></tr>
+    <tr><td>单个项目状态查询</td><td class="c">20 分钟/次</td><td class="c">≤2 分钟/次</td><td class="c">-90%</td><td>随机 10 次查询任务的平均耗时（含找人问的时间）</td></tr>
+    <tr><td>字段完整率</td><td class="c">60–70%</td><td class="c">≥95%</td><td class="c">+25pt</td><td>按必填字段加权计算，月度体检</td></tr>
+    <tr><td>台账一致率</td><td class="c">&lt;70%</td><td class="c">≥98%</td><td class="c">+28pt</td><td>随机抽 30 个项目与合同/财务核对</td></tr>
+    <tr><td>问题闭环率</td><td class="c">无统计</td><td class="c">≥80%</td><td class="c">新建</td><td>已关闭 ÷ 问题总数，按月</td></tr>
+    <tr><td>周报及时率</td><td class="c">无统计</td><td class="c">≥90%</td><td class="c">新建</td><td>按时提交记录 ÷ 应提交记录</td></tr>
+    <tr><td>回款逾期发现时点</td><td class="c">逾期后</td><td class="c">提前 15 天</td><td class="c">前置</td><td>预警日期与合同约定日之差</td></tr>
+    <tr><td>变更可追溯性</td><td class="c">不可行</td><td class="c">100%</td><td class="c">从 0 到 1</td><td>随机抽 20 条变更，能否定位到人、时、前后值</td></tr>
+    <tr><td>填报负担（每项目每周）</td><td class="c">约 15 分钟</td><td class="c">≤5 分钟</td><td class="c">-67%</td><td>问卷 + 抽样计时；这是系统能否被长期使用的<strong>决定性指标</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="ttl">投入产出的核心判断</div>
+  <p>本项目的收益<strong>不以"省了多少钱"衡量，而以"决策依据是否可信"衡量</strong>。一次基于错误数据的经营决策，代价远高于本项目的全部投入。因此建议在汇报中以"<strong>数据可信度</strong>"为主指标、"<strong>工时节约</strong>"为辅助指标，而不是反过来——后者容易被质疑测算口径，前者可通过审计与抽检直接证明。</p>
+</div>
+
+<!-- ======================= 九 ======================= -->
+<h2 id="s9" class="page-break"><span class="num">九</span>待决策事项</h2>
+<p class="lead">以下 11 项需用户拍板，其中 D1–D4 影响 2027 试点能否按期启动，建议 2026 年 12 月底前明确。</p>
+<table>
+  <caption>表 9-1　决策清单（含建议方案与不决策的后果）</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:170px;">决策事项</th><th style="width:190px;">可选方案</th><th style="width:158px;">建议</th><th>不决策的后果</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">D1</td><td><strong>准备期口径</strong>：2026 年是否单列</td>
+      <td>A. 2026 年 12 月单月完成准备<br>B. 跨年至 2027-02，共 3 个月</td>
+      <td><strong>B</strong>。1 个月无法完成账号改造 + 数据清洗 + 基线测算</td>
+      <td>止血不彻底即铺开，等同于把演示品放大到全部项目，返工成本更高</td>
+    </tr>
+    <tr>
+      <td class="c">D2</td><td><strong>"全部项目试用"口径</strong></td>
+      <td>A. 全部项目、全部功能同时上线<br>B. 全部项目上线，P0 功能分批（建议）<br>C. 先 1 个行业组试点</td>
+      <td><strong>B</strong>。全量覆盖满足管理诉求，分批上线控制质量风险</td>
+      <td>选 A 将出现"功能未稳、数据已乱"，试点结论不可信</td>
+    </tr>
+    <tr>
+      <td class="c">D3</td><td><strong>账号体系切换节奏</strong></td>
+      <td>A. 立即停用共享口令，全面实名<br>B. 并行 1 个月后停用</td>
+      <td><strong>A</strong>，但保留技术总监一个应急账号（留痕）</td>
+      <td>并行期越长，共用账号惯性越强，后期纠正成本越高</td>
+    </tr>
+    <tr>
+      <td class="c">D4</td><td><strong>后端选型</strong></td>
+      <td>A. 继续 Supabase 并加固<br>B. 迁至事业部云数据库<br>C. 迁至大中台统一库</td>
+      <td><strong>A（试点期）</strong>，2027-Q3 再评估 B/C；以"可迁移"为设计约束</td>
+      <td>选型悬空会导致表结构反复，迁移成本翻倍</td>
+    </tr>
+    <tr>
+      <td class="c">D5</td><td><strong>是否设 1 名专岗</strong>（数据管理员）</td>
+      <td>A. 设 1 名专岗<br>B. 完全兼任</td>
+      <td><strong>A</strong>。与"轻量化实体小组 1–2 人专岗"提法一致</td>
+      <td>无专岗则账号、体检、发布无人负责，机制空转</td>
+    </tr>
+    <tr>
+      <td class="c">D6</td><td><strong>只读视图的发布节奏与金额粒度</strong></td>
+      <td>A. 月度快照，金额全量可见<br>B. 月度快照，金额按角色分级<br>C. 实时视图</td>
+      <td><strong>B</strong>。C 无法保证口径与时点一致</td>
+      <td>选 C 则"看到的数永远在变"，领导无法据此判断</td>
+    </tr>
+    <tr>
+      <td class="c">D7</td><td><strong>与 BPM 的对接方式</strong></td>
+      <td>A. 文件导入（人工）<br>B. 申请接口对接</td>
+      <td><strong>A（试点期）</strong>，B 放推广期</td>
+      <td>接口依赖不可控，可能拖慢整体进度</td>
+    </tr>
+    <tr>
+      <td class="c">D8</td><td><strong>考核纳入时点</strong></td>
+      <td>A. 试点期即纳入<br>B. 试点期通报、推广期纳入</td>
+      <td><strong>B</strong>。早期处罚会诱发瞒报</td>
+      <td>选 A 可能导致数据质量"表面达标、实际失真"</td>
+    </tr>
+    <tr>
+      <td class="c">D9</td><td><strong>实施方式</strong></td>
+      <td>A. 内部人力为主<br>B. 外采开发<br>C. 混合</td>
+      <td><strong>A 或 C</strong>。内部更懂业务，外采可补峰值</td>
+      <td>方式不定则预算无法申报，也无法锁定人员</td>
+    </tr>
+    <tr>
+      <td class="c">D10</td><td><strong>系统口径切换月份</strong></td>
+      <td>A. 2027-07<br>B. 2027-10<br>C. 试点验收后</td>
+      <td><strong>A</strong>。留 2 个月缓冲供对账</td>
+      <td>双轨期过长，两套数字并存，会议无法形成结论</td>
+    </tr>
+    <tr>
+      <td class="c">D11</td><td><strong>试点项目范围与业务接口人</strong></td>
+      <td>需提供：在建项目清单、三组各 1 名接口人</td>
+      <td>在 M2 前确认</td>
+      <td>无清单则无法测算基线，M2 无法验收</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ======================= 附录 A ======================= -->
+<h2 id="sa" class="page-break"><span class="num">A</span>附录：假设与待验证清单</h2>
+<p class="lead">本报告凡涉"现状数值""外部条件""预期效果"者，均在此列明。标注为假设的内容<strong>不得直接用于对外汇报</strong>，须经验证后引用。</p>
+<table class="tbl-tight">
+  <caption>表 A-1　假设清单（H＝假设，V＝待验证）</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:56px;" class="c">类型</th><th style="width:230px;">假设内容</th><th style="width:190px;">验证方式</th><th>影响</th></tr></thead>
+  <tbody>
+    <tr><td class="c">A1</td><td class="c">H</td><td>在建项目数量约数十个，历史结项项目不纳入清洗</td><td>导出项目清单核对</td><td>影响清洗工作量与周期</td></tr>
+    <tr><td class="c">A2</td><td class="c">H</td><td>周报汇总现状耗时约 2.5 小时/周</td><td>连续 4 周实测</td><td>影响"效率提升"结论强度</td></tr>
+    <tr><td class="c">A3</td><td class="c">H</td><td>月度经营数据准备约 2.5 人日/月</td><td>与经分组共同计时</td><td>同上</td></tr>
+    <tr><td class="c">A4</td><td class="c">H</td><td>台账一致率现状低于 70%</td><td>抽样 30 个项目与合同核对</td><td>若实际较高，则"止血"紧迫性下降</td></tr>
+    <tr><td class="c">A5</td><td class="c">H</td><td>字段完整率现状 60–70%</td><td>按必填字段跑一次统计</td><td>影响 M3 目标设定</td></tr>
+    <tr><td class="c">A6</td><td class="c">V</td><td>Supabase 在事业部内网可正常访问</td><td>内网实测（含代理环境）</td><td>若不可达，需改本地库方案，架构调整</td></tr>
+    <tr><td class="c">A7</td><td class="c">V</td><td>BPM 节点状态可导出为文件</td><td>向 BPM 管理方确认</td><td>影响集成方式与人工负担</td></tr>
+    <tr><td class="c">A8</td><td class="c">V</td><td>大中台方案库与能力目录可提供访问入口</td><td>向大中台接口人确认</td><td>影响"预制菜索引"能否落地</td></tr>
+    <tr><td class="c">A9</td><td class="c">V</td><td>事业部可提供人员名册与所属组信息</td><td>向人力/综合确认</td><td>账号体系与权限范围的前提</td></tr>
+    <tr><td class="c">A10</td><td class="c">H</td><td>研究稿所述"一次过关率 85%""交付周期缩短 50%"尚无基线</td><td>向研究稿作者确认测算口径</td><td>决定是否可作为对外承诺</td></tr>
+    <tr><td class="c">A11</td><td class="c">H</td><td>试点期业务侧可接受"每项目每周 5 分钟"的填报负担</td><td>试点首月问卷与访谈</td><td>若不可接受，需精简字段，直接影响 P0 范围</td></tr>
+    <tr><td class="c">A12</td><td class="c">V</td><td>2027 年事业部无并行的大型系统建设任务挤占人力</td><td>年度工作计划确认</td><td>影响资源到位与里程碑达成</td></tr>
+    <tr><td class="c">A13</td><td class="c">H</td><td>四维检查的 49 条建议（P0 10/P1 25/P2 14）为本规划的范围基线</td><td>与检查报告原文核对</td><td>若条目有出入，P0 清单需同步调整</td></tr>
+  </tbody>
+</table>
+
+<!-- ======================= 附录 B ======================= -->
+<h2 id="sb"><span class="num">B</span>附录：依据与事实来源</h2>
+<table class="tbl-tight">
+  <caption>表 B-1　本报告的事实依据</caption>
+  <thead><tr><th style="width:34px;" class="c">#</th><th style="width:150px;">来源</th><th>引用内容</th></tr></thead>
+  <tbody>
+    <tr>
+      <td class="c">1</td><td>用户上传研究长图<br><span class="small muted">2026-10-08</span></td>
+      <td>"1-2-3-4"框架、总—分关系、三端痛点与对应方案、能力与生态四项、组织设想、三步走节奏、预期成效、七章汇报结构、用户对四个关键问题的口头确认。属<strong>思路探索稿</strong>，非正式审定文件。</td>
+    </tr>
+    <tr>
+      <td class="c">2</td><td>现有系统源码<br><span class="mono small">index.html</span></td>
+      <td>
+        五阶段定义与 BPM 节点、周期、标准物料：第 1171–1286 行；<br>
+        小云中台流程口径说明（含"不替代大中台把关"）：第 1162–1168 行；<br>
+        Supabase 连接与 AnonKey 明文：第 2290–2295 行；<br>
+        编辑口令与只读拦截（getEditCode / canWrite / requireWrite）：第 2322–2332 行；<br>
+        项目行映射（15 个阶段列）：第 2364–2389 行；<br>
+        RPC 写入路径（save_project / save_project_issue / patch_project / patch_issue / save_weekly）：第 2434–2659 行；<br>
+        本地为主、云端异步（STORAGE_KEY 与 localStorage 读写）：第 2661–2791 行；<br>
+        变更日志与字段标签：第 3844–3953 行；<br>
+        版本徽标 v2.0：第 676 行。
+      </td>
+    </tr>
+    <tr>
+      <td class="c">3</td><td>四维优化检查结论<br><span class="small muted">用户提供</span></td>
+      <td>约 97 条建议去重为 49 条（P0 10 条、P1 25 条、P2 14 条）；结论为"功能覆盖完整，但数据可信、权限可信尚未达标，当前适合内部演示，不宜直接作为经营依据"；建议 v2.1 可信版先行止血。<strong>原报告未纳入本仓库，条目明细待核对（见 A13）。</strong></td>
+    </tr>
+    <tr>
+      <td class="c">4</td><td>用户任务说明</td>
+      <td>2027 年优化并启用云中台、先在事业部全部项目试用、建立只读机制与机制保障；本轮只做规划与原型，不改代码、不提交。</td>
+    </tr>
+  </tbody>
+</table>
+<p class="small muted">说明：本报告为<strong>规划与原型方案</strong>，未修改任何业务代码，未向仓库提交任何变更；报告文件本身为新增的规划文档，不属于代码交付物。</p>
+
+<!-- ======================= 附录 C ======================= -->
+<h2 id="sc"><span class="num">C</span>附录：术语与缩略语</h2>
+<table class="tbl-tight">
+  <caption>表 C-1　术语表</caption>
+  <thead><tr><th style="width:150px;">术语</th><th>释义</th></tr></thead>
+  <tbody>
+    <tr><td><strong>小云中台</strong></td><td>金融交通事业部内设的项目管理与协同中枢，在政企事业群大中台框架下承担行业纵深职责；本规划中特指"机制 + 系统"的整体，系统部分即现有看板的演进形态。</td></tr>
+    <tr><td><strong>大中台</strong></td><td>政企事业群云中台，提供云、AI、安全、数字平台等通用能力与技术底座，并行使方案评审把关与专家调度职能。</td></tr>
+    <tr><td><strong>BPM</strong></td><td>业务流程管理系统。本系统不自建流程引擎，仅映射其 01–07 节点并记录状态与凭证。</td></tr>
+    <tr><td><strong>五阶段</strong></td><td>标前遴选 → 投标 → 签约 → 交付 → 回款，对应系统内 preSelection / bidding / signing / delivery / payment 五个阶段键。</td></tr>
+    <tr><td><strong>只读快照</strong></td><td>在指定时点对全部项目数据生成的不可变副本，附带口径版本与发布人，供领导与外部查看，可与实时数据分离。</td></tr>
+    <tr><td><strong>四率</strong></td><td>数据完整率、台账一致率、周报及时率、问题闭环率，本规划的核心数据质量指标。</td></tr>
+    <tr><td><strong>口径版本</strong></td><td>统计口径的独立版本号（CAL-YYYY.MM-vN），与系统版本解耦，保证历史数字可复算。</td></tr>
+    <tr><td><strong>预制菜</strong></td><td>标准化、可直接复用的行业方案模板与投标材料，源自研究稿，本规划落为"方案索引 + 复用登记"。</td></tr>
+    <tr><td><strong>一点接应</strong></td><td>售后由统一接口人受理全部需求，再向内分发，避免"前端到处找人"。</td></tr>
+    <tr><td><strong>止血版（v2.1）</strong></td><td>不新增功能，仅修复可信类缺陷（账号、密钥、校验、快照、审计）的版本，是试点的前置条件。</td></tr>
+  </tbody>
+</table>
+
+<div class="doc-foot">
+  <span>金融交通小云中台建设规划（2027 试点）· V1.0 送审稿</span>
+  <span>编制日期 2026-12-14 · 内部资料</span>
+</div>
+
+</div>
+</body>
+</html>
