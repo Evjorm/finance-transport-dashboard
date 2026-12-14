@@ -658,6 +658,41 @@ body {
   .bpm-flow-arrow { display: none; }
   .bpm-flow-card { flex: 1 1 40%; }
 }
+/* ===== 打印（v2.1）：白底黑字，隐藏操作区，卡片与问题行避免跨页 ===== */
+@media print {
+  @page { margin: 12mm; }
+  /* 打印时切换为浅色变量，保证正文黑字可读 */
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f6f6f6;
+    --border: #cccccc;
+    --border-light: #999999;
+    --text-primary: #000000;
+    --text-secondary: #222222;
+    --text-muted: #555555;
+  }
+  body { background: #ffffff !important; color: #000000 !important; }
+  /* 顶栏只保留标题与日期，隐藏操作区（变更日志/后端/分享/物料/导入导出/新增） */
+  .topbar { position: static; background: #ffffff; border-bottom: 1px solid #999999; }
+  .topbar-right, .save-indicator, .version-badge,
+  .filter-bar, .issue-board-head .ib-btn, .bpm-flow-toggle, .issue-board-sub,
+  .detail-back, .detail-actions, .stage-actions, .progress-input-row,
+  .materials-block, .due-edit-btn, .node-check, .issue-board-arrow,
+  .modal-overlay, .toast { display: none !important; }
+  /* 卡片纵向排列，避免网格压缩导致的截断 */
+  .project-grid { display: block !important; }
+  /* 卡片、问题行、阶段块不跨页断开 */
+  .project-card, .stat-card, .sp-card, .issue-table tr, .timeline-stage,
+  .card-issue, .card-weekly, .bpm-flow { break-inside: avoid; page-break-inside: avoid; }
+  /* 禁用入场动画，避免打印快照停在 opacity:0 的初始帧导致卡片空白 */
+  .project-card, .detail-view, .modal { animation: none !important; opacity: 1 !important; }
+  .project-card { margin-bottom: 10px; box-shadow: none !important; transform: none !important; }
+  .issue-table th, .issue-table td { border: 1px solid #999999; }
+  .issue-board-body { overflow: visible; }
+  /* 流程总览打印时展开，便于纸质存档 */
+  .bpm-flow-body { display: block !important; }
+}
 </style>
 </head>
 <body>
@@ -673,7 +708,7 @@ body {
   </div>
   <div class="topbar-right">
     <div class="topbar-date" id="topbarClock">14:03:05</div>
-    <div class="version-badge" title="版本标记，不可更改">v2.0 · <span class="vb-owner">金融交通事业部</span></div>
+    <div class="version-badge" title="版本标记，不可更改">v2.1 · <span class="vb-owner">金融交通事业部</span></div>
     <div class="save-indicator" id="saveIndicator">已就绪</div>
     <button class="btn btn-sm" onclick="openChangeLog()" title="查看每次改动的操作人、时间与字段前后值">🗒 变更日志</button>
     <button class="btn btn-sm" onclick="openBackendModal()" id="backendBtn" title="配置云端后端，实现多人实时协同">🔌 后端 只读</button>
@@ -686,21 +721,21 @@ body {
   </div>
 </div>
 
-<!-- 统计概览 -->
+<!-- 统计概览（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stats-row" id="statsRow">
-  <div class="stat-card total"><span class="stat-label">项目总数</span><span class="stat-value" id="statTotal">6</span></div>
-  <div class="stat-card clickable urgent" onclick="openStatDetail('urgent')"><span class="stat-label">紧急（今日到期）</span><span class="stat-value" id="statUrgent">0</span></div>
-  <div class="stat-card clickable upcoming" onclick="openStatDetail('upcoming')"><span class="stat-label">即将到期（3天内）</span><span class="stat-value" id="statUpcoming">0</span></div>
-  <div class="stat-card clickable overdue" onclick="openStatDetail('overdue')"><span class="stat-label">已逾期</span><span class="stat-value" id="statOverdue">5</span></div>
+  <div class="stat-card total"><span class="stat-label">项目总数</span><span class="stat-value" id="statTotal">—</span></div>
+  <div class="stat-card clickable urgent" data-action="stat-detail" data-stat-type="urgent"><span class="stat-label">紧急（今日到期）</span><span class="stat-value" id="statUrgent">—</span></div>
+  <div class="stat-card clickable upcoming" data-action="stat-detail" data-stat-type="upcoming"><span class="stat-label">即将到期（3天内）</span><span class="stat-value" id="statUpcoming">—</span></div>
+  <div class="stat-card clickable overdue" data-action="stat-detail" data-stat-type="overdue"><span class="stat-label">已逾期</span><span class="stat-value" id="statOverdue">—</span></div>
 </div>
 
-<!-- 阶段进展展示 -->
+<!-- 阶段进展展示（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stage-progress-row">
-  <div class="sp-card sp-pre" data-stage="preSelection" onclick="filterByStage('preSelection')"><span class="sp-dot"></span><span class="sp-label">标前遴选</span><span class="sp-value" id="spPre">0</span></div>
-  <div class="sp-card sp-bid" data-stage="bidding" onclick="filterByStage('bidding')"><span class="sp-dot"></span><span class="sp-label">投标</span><span class="sp-value" id="spBid">0</span></div>
-  <div class="sp-card sp-sign" data-stage="signing" onclick="filterByStage('signing')"><span class="sp-dot"></span><span class="sp-label">签约</span><span class="sp-value" id="spSign">5</span></div>
-  <div class="sp-card sp-deliver" data-stage="delivery" onclick="filterByStage('delivery')"><span class="sp-dot"></span><span class="sp-label">交付</span><span class="sp-value" id="spDeliver">0</span></div>
-  <div class="sp-card sp-pay" data-stage="payment" onclick="filterByStage('payment')"><span class="sp-dot"></span><span class="sp-label">回款</span><span class="sp-value" id="spPay">0</span></div>
+  <div class="sp-card sp-pre" data-stage="preSelection" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">标前遴选</span><span class="sp-value" id="spPre">—</span></div>
+  <div class="sp-card sp-bid" data-stage="bidding" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">投标</span><span class="sp-value" id="spBid">—</span></div>
+  <div class="sp-card sp-sign" data-stage="signing" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">签约</span><span class="sp-value" id="spSign">—</span></div>
+  <div class="sp-card sp-deliver" data-stage="delivery" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">交付</span><span class="sp-value" id="spDeliver">—</span></div>
+  <div class="sp-card sp-pay" data-stage="payment" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">回款</span><span class="sp-value" id="spPay">—</span></div>
 </div>
 
 <!-- 问题汇总（重点项目问题闭环） -->
@@ -787,229 +822,7 @@ body {
 
 <!-- 看板视图 -->
 <div class="dashboard-view" id="dashboardView">
-  <div class="project-grid" id="projectGrid" style="display: grid;">
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('_smoke')">
-        <div class="card-header">
-          <div class="card-title">test</div>
-          <div class="card-desc"></div>
-        </div>
-        <div class="card-persons">
-          <span>👤 未指派</span>
-          <span>👔 未指派</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label " data-stage="bidding">投标</div><div class="stage-label " data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg terminated"></div><div class="stage-seg progress"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">标前遴选</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">—</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row terminated">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status terminated">已终止</span>
-            <span class="si-date">—</span>
-            <span class="si-days normal"></span>
-          </div>
-          
-          <div class="stage-info-row progress">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status progress">进行中</span>
-            <span class="si-date">—</span>
-            <span class="si-days progress"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260102')">
-        <div class="card-header">
-          <div class="card-title">西安高铁东站智慧交通设备采购</div>
-          <div class="card-desc">西安高铁东站智慧交通相关硬件设备采购</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 张涛</span>
-          <span>👔 李明</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/01/20</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/10</span>
-            <span class="si-days overdue">逾期234天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260201')">
-        <div class="card-header">
-          <div class="card-title">省级视频云联网监测云网资源</div>
-          <div class="card-desc">省级视频云联网监测平台云网资源建设</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 王芳</span>
-          <span>👔 张伟</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/02/25</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/04/01</span>
-            <span class="si-days overdue">逾期212天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260202')">
-        <div class="card-header">
-          <div class="card-title">大模型平台建设</div>
-          <div class="card-desc">交通行业大模型训练与推理平台建设</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 王芳</span>
-          <span>👔 张伟</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/01</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/04/15</span>
-            <span class="si-days overdue">逾期198天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260301')">
-        <div class="card-header">
-          <div class="card-title">高速公路联网收费运维</div>
-          <div class="card-desc">陕西省高速公路联网收费系统年度运维服务</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 刘强</span>
-          <span>👔 赵军</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/15</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/04/20</span>
-            <span class="si-days overdue">逾期193天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260101')">
-        <div class="card-header">
-          <div class="card-title">西安高铁东站智慧交通软件开发</div>
-          <div class="card-desc">西安高铁东站智慧交通平台软件开发与系统集成</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 张涛</span>
-          <span>👔 李明</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/01/20</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/10</span>
-            <span class="si-days overdue">逾期234天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div></div>
+  <div class="project-grid" id="projectGrid" style="display: grid;"></div>
 </div>
 
 <!-- 详情视图 -->
@@ -1410,7 +1223,13 @@ const FOCUS_PROJECTS = [
   }
 ];
 
-// 把重点项目并入 projects：无则新建，有则更新其交付阶段的问题闭环信息
+// 深拷贝内置数据，避免业务侧改动反向污染常量（改期/节点完成只作用于项目副本）
+function cloneData(v) {
+  return typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
+}
+
+// 把重点项目并入 projects：仅在首次播种时调用（不在 renderAll 中执行），
+// 无则新建，有则只补交付阶段的问题闭环信息（深拷贝），不覆盖已有业务数据
 function ensureFocusProjects() {
   FOCUS_PROJECTS.forEach(fp => {
     const targetId = fp.matchId || fp.id;
@@ -1419,7 +1238,7 @@ function ensureFocusProjects() {
       exist.stages = exist.stages || {};
       const d = exist.stages.delivery = exist.stages.delivery || {};
       d.started = true;
-      if (!d.issue) d.issue = fp.issue;         // 仅首次播种：已有问题数据（改期/节点状态）不覆盖
+      if (!d.issue) d.issue = cloneData(fp.issue);   // 仅首次播种：已有问题数据（改期/节点状态）不覆盖
       if (!d.deliverDate) d.deliverDate = fp.issue.dueDate;
       return;
     }
@@ -1431,7 +1250,7 @@ function ensureFocusProjects() {
         preSelection: { preSelectionDone: '2026-01-01', completed: true, started: true },
         bidding: { bidDate: '2026-02-01', bidResult: 'won', completed: true, started: true },
         signing: { signDate: '2026-06-30', completed: true, started: true },
-        delivery: { deliverDate: fp.issue.dueDate, started: true, completed: false, issue: fp.issue },
+        delivery: { deliverDate: fp.issue.dueDate, started: true, completed: false, issue: cloneData(fp.issue) },
         payment: { started: false }
       }
     });
@@ -1463,7 +1282,7 @@ function dueCell(x, pid, idx) {
     return `<div class="due-main">${due ? formatDate(due) : '—'}</div>
       <span class="due-tag done">已完成${/^\d{4}-\d{2}-\d{2}$/.test(x.doneDate || '') ? ' ' + formatDate(x.doneDate).slice(5) : ''}</span>`;
   }
-  const btn = `<button class="due-edit-btn" title="修改完成时间点" onclick="event.stopPropagation();editIssueDue('${pid}',${idx})">改期</button>`;
+  const btn = `<button class="due-edit-btn" title="修改完成时间点" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">改期</button>`;
   if (!due) return `<span>未设定</span>${btn}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return `<span>${esc(due)}</span>${btn}`;  // 文本型时间点不参与逾期计算
   const tag = dueTag(due);
@@ -1504,10 +1323,10 @@ function editIssueDue(pid, idx) {
   if (!cell || !item) return;
   const val = /^\d{4}-\d{2}-\d{2}$/.test(item.due || '') ? item.due : todayStr();
   cell.innerHTML = `
-    <input type="date" class="due-edit-input" value="${val}">
+    <input type="date" class="due-edit-input" value="${escAttr(val)}">
     <div class="due-edit-actions">
-      <button class="due-edit-ok" onclick="saveIssueDue('${pid}',${idx},this.closest('td').querySelector('input').value)">保存</button>
-      <button onclick="renderIssueBoard()">取消</button>
+      <button class="due-edit-ok" data-action="save-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">保存</button>
+      <button data-action="cancel-due">取消</button>
     </div>`;
   const inp = cell.querySelector('input');
   inp.focus();
@@ -1530,9 +1349,7 @@ function saveIssueDue(pid, idx, val) {
     it.dueDate = dates[0];
     if (p.stages.delivery) p.stages.delivery.deliverDate = dates[0];
   }
-  // 同步常量，避免 renderAll 时被 ensureFocusProjects 覆盖
-  const fp = FOCUS_PROJECTS.find(f => (f.matchId || f.id) === p.id);
-  if (fp) fp.issue = it;
+  // 种子常量不再参与渲染同步（播种已完成，FOCUS_PROJECTS 保持原始模板）
   touchIssue(it);            // 打上修改时间，用于和云端比较新旧
   saveIssueData(p.id, { op: '节点改期', summary: `完成时间点改期：${item.origDue || '未设定'} → ${val}` }); renderAll();
   const delay = /^\d{4}-\d{2}-\d{2}$/.test(item.origDue || '') ? daysBetween(item.origDue, val) : 0;
@@ -1549,9 +1366,6 @@ function toggleIssueNode(pid, idx) {
   item.done = !item.done;
   if (item.done) item.doneDate = todayStr();
   else delete item.doneDate;
-  // 同步常量，保持同一会话内数据一致
-  const fp = FOCUS_PROJECTS.find(f => (f.matchId || f.id) === p.id);
-  if (fp) fp.issue = it;
   touchIssue(it);            // 打上修改时间，用于和云端比较新旧
   saveIssueData(p.id, { op: item.done ? '节点完成' : '取消节点完成', summary: `${item.node || ('节点' + (idx + 1))}：${item.done ? '标记完成' : '取消完成'}` }); renderAll();
   showToast(item.done ? '节点已标记完成' : '已取消完成标记');
@@ -1586,15 +1400,15 @@ function renderIssueBoard() {
         const span = items.length;
         return `<tbody>
           ${items.map((x, i) => `
-          <tr onclick="openDetail('${p.id}')">
+          <tr data-action="open-detail" data-project-id="${escAttr(p.id)}">
             ${i === 0 ? `
             <td rowspan="${span}"><div class="it-name">${esc(p.name)}<span class="it-stage">交付阶段</span></div></td>
             <td rowspan="${span}" class="it-problem">${esc(it.problem || '—')}</td>
             <td rowspan="${span}" class="it-solution">${esc(it.solution || '—')}</td>
             <td rowspan="${span}" class="it-week">${weeklyCell(p, it)}</td>` : ''}
-            <td class="it-node ${x.done ? 'node-done' : ''}"><button class="node-check ${x.done ? 'checked' : ''}" title="${x.done ? '取消完成标记' : '标记节点完成'}" onclick="event.stopPropagation();toggleIssueNode('${p.id}',${i})">${x.done ? '✓' : ''}</button><span class="node-text">${esc(x.node || '—')}</span></td>
+            <td class="it-node ${x.done ? 'node-done' : ''}"><button class="node-check ${x.done ? 'checked' : ''}" title="${x.done ? '取消完成标记' : '标记节点完成'}" data-action="toggle-node" data-project-id="${escAttr(p.id)}" data-node-index="${i}">${x.done ? '✓' : ''}</button><span class="node-text">${esc(x.node || '—')}</span></td>
             <td class="it-owners">${esc(x.owner || '—')}</td>
-            <td class="it-due" id="dueCell_${p.id}_${i}">${dueCell(x, p.id, i)}</td>
+            <td class="it-due" id="dueCell_${escAttr(p.id)}_${i}">${dueCell(x, p.id, i)}</td>
           </tr>`).join('')}
         </tbody>`;
       }).join('')}
@@ -1698,9 +1512,6 @@ function importIssueBoard(e) {
           nodes: g.nodes || old.nodes || '',
           items: g.items.length ? g.items : (old.items || [])
         };
-        // 同步常量，避免 renderAll 时被 ensureFocusProjects 覆盖
-        const fp = FOCUS_PROJECTS.find(f => (f.matchId || f.id) === p.id);
-        if (fp) fp.issue = { ...fp.issue, ...d.issue };
         touchIssue(d.issue);
         updatedIds.push(p.id);
         updated++;
@@ -2659,13 +2470,20 @@ async function sbUpsertWeekly(pid, stageKey, weekKey, progress, problem, recorde
 
 // ===== 状态变量 =====
 const STORAGE_KEY = 'finance_transport_dashboard';
+const SEED_FLAG_KEY = STORAGE_KEY + '_seeded';   // 内置数据是否已播种（只播一次，删除后不复活）
 let projects = [];
 let editingId = null;
 let currentDetailId = null;
 let deleteTargetId = null;
 
 // ===== 工具函数 =====
-function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+// 统一转义：同时转义引号，避免拼接到属性位时被截断注入（持久化 XSS）
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// 属性位（value / title / data-* 等）统一走 escAttr
+function escAttr(s) { return esc(s); }
 function openDetail(id) { renderDetail(id); }
 function formatDate(d) { return d ? d.replace(/-/g, '/') : '—'; }
 function addDays(dateStr, days) { const d = new Date(dateStr); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
@@ -2740,14 +2558,14 @@ function loadData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     projects = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(projects)) projects = [];
-    // 补齐缺失的头部项目（按 ID 去重，不管有没有残留数据都生效）
-    const seeds = seedHeadProjects();
-    const existingIds = new Set(projects.map(p => p.id));
-    const missing = seeds.filter(s => !existingIds.has(s.id));
-    if (missing.length > 0) {
-      projects.push(...missing);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-      localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
+    // 内置数据只在首次（从未写过本地数据）播种一次；之后删除的内置项目不再插回
+    if (!localStorage.getItem(SEED_FLAG_KEY)) {
+      if (raw === null) {
+        projects = [...seedHeadProjects()];
+        ensureFocusProjects();
+        persistLocal();
+      }
+      localStorage.setItem(SEED_FLAG_KEY, '1');   // 已有数据的老用户同样打标记，避免升级时复活已删项目
     }
   } catch (e) { projects = []; }
   // 如果 Supabase 可用，异步拉取并覆盖 localStorage（冲突时 Supabase 为准）
@@ -3058,7 +2876,7 @@ function calcReminders() {
 
 // ===== 渲染 =====
 function renderAll() {
-  ensureFocusProjects();   // 重点项目数据并入（新建或更新交付问题）
+  // 内置种子只在 loadData 首次播种，渲染阶段不再改写业务数据
   renderReminder();
   renderDashboard();
   renderBpmFlow();
@@ -3093,7 +2911,7 @@ function openStatDetail(type) {
   document.getElementById('statDetailTitle').textContent = `${meta.label} · ${countText}`;
   document.getElementById('statDetailBody').innerHTML = groups.length
     ? groups.map(g => `
-        <div class="stat-detail-item ${meta.cls}" onclick="openDetailFromStat('${g.id}')">
+        <div class="stat-detail-item ${meta.cls}" data-action="open-detail-from-stat" data-project-id="${escAttr(g.id)}">
           <div class="sd-name"><span class="sd-dot"></span>${esc(g.name)}<span class="sd-go">查看 ›</span></div>
           <div class="sd-items">${g.details.map(d => `· ${esc(d)}`).join('<br>')}</div>
         </div>`).join('')
@@ -3201,7 +3019,7 @@ function renderDashboard() {
     // 当前阶段处于进行中、但本周还没提交 → 卡片上提示待更新
     const weeklyPending = currentStatus === 'progress' && (!latestWeekly || latestWeekly.weekKey !== getISOWeek());
     return `
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('${p.id}')">
+      <div class="project-card" style="animation:fadeIn 0.3s ease" data-action="open-detail" data-project-id="${escAttr(p.id)}">
         <div class="card-header">
           <div class="card-title">${esc(p.name)}</div>
           <div class="card-desc">${esc(p.description)}</div>
@@ -3273,7 +3091,7 @@ function renderBpmFlow() {
       <div class="bpm-flow-strip">
         ${STAGE_CONFIG.map((s, i) => `
           ${i > 0 ? '<div class="bpm-flow-arrow">→</div>' : ''}
-          <div class="bpm-flow-card" onclick="openMaterialsHub()" title="${esc(s.bpm)}">
+          <div class="bpm-flow-card" onclick="openMaterialsHub()" title="${escAttr(s.bpm)}">
             <div class="bpm-flow-name">${esc(s.name)}</div>
             <div class="bpm-flow-bpm">${esc(BPM_SHORT[s.key] || s.bpm)}</div>
             <div class="bpm-flow-meta"><span class="bpm-chip">⏱ ${esc(s.cycle)}</span></div>
@@ -3353,24 +3171,24 @@ function renderDetail(id) {
     } else if (!cw) {
       actionBtns = `<span class="stage-action-hint" style="color:var(--text-muted);font-size:12px;">🔒 只读模式：输入编辑口令后可修改阶段状态</span>`;
     } else if (status === 'done') {
-      actionBtns = `<button class="btn btn-sm stage-action-btn" onclick="revertStage('${pid}','${sk}')">回退至进行中</button>`;
+      actionBtns = `<button class="btn btn-sm stage-action-btn" data-action="revert-stage" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">回退至进行中</button>`;
     } else if (status === 'pending') {
       if (sk === 'bidding') {
         actionBtns = `
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','won')">标记中标</button>
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','lost')">标记未中标</button>`;
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="won">标记中标</button>
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="lost">标记未中标</button>`;
       } else {
-        actionBtns = `<button class="btn btn-sm stage-action-btn" onclick="markStageProgress('${pid}','${sk}')">启动此阶段</button>`;
+        actionBtns = `<button class="btn btn-sm stage-action-btn" data-action="stage-progress" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">启动此阶段</button>`;
       }
     } else if (status === 'progress') {
       if (sk === 'bidding') {
         actionBtns = `
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','won')">标记中标</button>
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','lost')">标记未中标</button>`;
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="won">标记中标</button>
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="lost">标记未中标</button>`;
       } else {
         actionBtns = `
-          <button class="btn btn-sm stage-action-btn" onclick="markStageDone('${pid}','${sk}')">标记完成</button>
-          <button class="btn btn-sm stage-action-btn" onclick="markStagePending('${pid}','${sk}')">回退至待启动</button>`;
+          <button class="btn btn-sm stage-action-btn" data-action="stage-done" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">标记完成</button>
+          <button class="btn btn-sm stage-action-btn" data-action="stage-pending" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">回退至待启动</button>`;
       }
     }
     // v2 升级：BPM 流程信息块
@@ -3422,7 +3240,7 @@ function renderDetail(id) {
                   <div class="material-name">${esc(m.name)}<span class="material-fmt">${(MATERIAL_TEMPLATES[m.name] || {}).fmt || ''}</span></div>
                   <div class="material-desc">${esc(m.desc)}</div>
                 </div>
-                <button class="material-dl" onclick="downloadMaterial('${stage.key}','${m.name}')">下载</button>
+                <button class="material-dl" data-action="download-material" data-stage-key="${escAttr(stage.key)}" data-material-name="${escAttr(m.name)}">下载</button>
               </div>`).join('')}
           </div>
         </div>
@@ -3447,9 +3265,9 @@ function renderDetail(id) {
       // 只读模式下去掉输入框和保存按钮，只留展示
       const inputRow = cw ? `
         <div class="progress-input-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <textarea id="progProgress_${pid}_${sk}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
-          <textarea id="progProblem_${pid}_${sk}" placeholder="遇到的问题（可选）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
-          <button class="btn btn-sm" onclick="saveWeeklyProgress('${pid}','${sk}', document.getElementById('progProgress_${pid}_${sk}').value, document.getElementById('progProblem_${pid}_${sk}').value)">保存本周</button>
+          <textarea id="progProgress_${escAttr(pid)}_${escAttr(sk)}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
+          <textarea id="progProblem_${escAttr(pid)}_${escAttr(sk)}" placeholder="遇到的问题（可选）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
+          <button class="btn btn-sm" data-action="save-weekly" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">保存本周</button>
         </div>` : `
         <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">🔒 只读模式：输入编辑口令后可录入本周进度</div>`;
       progressBlock = `
@@ -3484,8 +3302,8 @@ function renderDetail(id) {
         <p>${esc(proj.description)}</p>
       </div>
       <div class="detail-actions">
-        ${cw ? `<button class="btn btn-sm" onclick="openModal('${proj.id}')">编辑</button>
-        <button class="btn btn-danger btn-sm" onclick="confirmDelete('${proj.id}')">删除</button>` : '<span style="font-size:11px;color:var(--text-muted);align-self:center;">🔒 只读模式</span>'}
+        ${cw ? `<button class="btn btn-sm" data-action="edit-project" data-project-id="${escAttr(proj.id)}">编辑</button>
+        <button class="btn btn-danger btn-sm" data-action="delete-project" data-project-id="${escAttr(proj.id)}">删除</button>` : '<span style="font-size:11px;color:var(--text-muted);align-self:center;">🔒 只读模式</span>'}
       </div>
     </div>
     <div class="detail-persons">
@@ -3576,25 +3394,25 @@ function openModal(id) {
       <div class="form-section-title">项目基本信息</div>
       <div class="form-group" style="margin-bottom:14px">
         <label>项目名称 *</label>
-        <input type="text" id="f_name" value="${esc(proj?.name || '')}" placeholder="输入项目名称">
+        <input type="text" id="f_name" value="${escAttr(proj?.name || '')}" placeholder="输入项目名称">
       </div>
       <div class="form-group">
         <label>项目简介</label>
         <textarea id="f_desc" placeholder="输入项目简介">${esc(proj?.description || '')}</textarea>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>客户经理</label><input type="text" id="f_am" value="${esc(proj?.accountManager || '')}"></div>
-        <div class="form-group"><label>行业总监</label><input type="text" id="f_id" value="${esc(proj?.industryDirector || '')}"></div>
+        <div class="form-group"><label>客户经理</label><input type="text" id="f_am" value="${escAttr(proj?.accountManager || '')}"></div>
+        <div class="form-group"><label>行业总监</label><input type="text" id="f_id" value="${escAttr(proj?.industryDirector || '')}"></div>
       </div>
     </div>
     <div class="form-section">
       <div class="form-section-title">标前遴选阶段</div>
-      <div class="form-group"><label>标前遴选完成日期</label><input type="date" id="f_preDate" value="${s.preSelection?.preSelectionDone || ''}"></div>
+      <div class="form-group"><label>标前遴选完成日期</label><input type="date" id="f_preDate" value="${escAttr(s.preSelection?.preSelectionDone || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_preDone" ${s.preSelection?.completed ? 'checked' : ''}><label for="f_preDone">标记此阶段已完成</label></div>
     </div>
     <div class="form-section">
       <div class="form-section-title">投标阶段</div>
-      <div class="form-group"><label>投标日期</label><input type="date" id="f_bidDate" value="${s.bidding?.bidDate || ''}"></div>
+      <div class="form-group"><label>投标日期</label><input type="date" id="f_bidDate" value="${escAttr(s.bidding?.bidDate || '')}"></div>
       <div class="form-group"><label>投标结果</label>
         <select id="f_bidResult">
           <option value="">未出结果</option>
@@ -3605,23 +3423,29 @@ function openModal(id) {
     </div>
     <div class="form-section">
       <div class="form-section-title">签约阶段</div>
-      <div class="form-group"><label>签约日期</label><input type="date" id="f_signDate" value="${s.signing?.signDate || ''}"></div>
+      <div class="form-group"><label>签约日期</label><input type="date" id="f_signDate" value="${escAttr(s.signing?.signDate || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_signDone" ${s.signing?.completed ? 'checked' : ''}><label for="f_signDone">标记此阶段已完成</label></div>
     </div>
     <div class="form-section">
       <div class="form-section-title">交付阶段</div>
-      <div class="form-group"><label>交付日期（按合同约定）</label><input type="date" id="f_deliverDate" value="${s.delivery?.deliverDate || ''}"></div>
+      <div class="form-group"><label>交付日期（按合同约定）</label><input type="date" id="f_deliverDate" value="${escAttr(s.delivery?.deliverDate || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_deliverDone" ${s.delivery?.completed ? 'checked' : ''}><label for="f_deliverDone">标记此阶段已完成</label></div>
     </div>
     <div class="form-section">
       <div class="form-section-title">回款阶段</div>
-      <div class="form-group"><label>回款日期（按合同约定）</label><input type="date" id="f_payDate" value="${s.payment?.paymentDate || ''}"></div>
+      <div class="form-group"><label>回款日期（按合同约定）</label><input type="date" id="f_payDate" value="${escAttr(s.payment?.paymentDate || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_payDone" ${s.payment?.completed ? 'checked' : ''}><label for="f_payDone">标记此阶段已完成</label></div>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('active');
 }
 function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); editingId = null; }
+// 表单只重建五阶段骨架：按阶段浅合并，保留 delivery.issue 与各阶段 weeklyProgress
+function mergeStageSkeleton(baseStages, patchStages) {
+  const out = { ...(baseStages || {}) };
+  Object.keys(patchStages || {}).forEach(k => { out[k] = { ...(out[k] || {}), ...patchStages[k] }; });
+  return out;
+}
 function saveProject() {
   if (!requireWrite('保存项目')) return;
   const name = document.getElementById('f_name').value.trim();
@@ -3644,7 +3468,11 @@ function saveProject() {
   else if (bidResult === 'won') data.status = 'active';
   if (editingId) {
     const idx = projects.findIndex(p => p.id === editingId);
-    if (idx >= 0) projects[idx] = { ...projects[idx], ...data };
+    if (idx >= 0) {
+      const prev = projects[idx];
+      // 阶段内只覆盖表单字段（日期/状态），issue、weeklyProgress 等其他字段原样保留
+      projects[idx] = { ...prev, ...data, stages: mergeStageSkeleton(prev.stages, data.stages) };
+    }
     showToast('项目已更新');
   } else {
     data.id = 'p_' + Date.now();
@@ -3713,7 +3541,7 @@ function openMaterialsHub() {
                     <div class="material-name">${esc(m.name)}<span class="material-fmt">${(MATERIAL_TEMPLATES[m.name] || {}).fmt || ''}</span></div>
                     <div class="material-desc">${esc(m.desc)}</div>
                   </div>
-                  <button class="material-dl" onclick="downloadMaterial('${s.key}','${m.name}')">下载</button>
+                  <button class="material-dl" data-action="download-material" data-stage-key="${escAttr(s.key)}" data-material-name="${escAttr(m.name)}">下载</button>
                 </div>`).join('')}
             </div>
           </div>
@@ -3868,7 +3696,7 @@ function fieldLabel(k) {
 function openChangeLog() {
   const sel = document.getElementById('clProject');
   sel.innerHTML = '<option value="">全部项目</option>' +
-    projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    projects.map(p => `<option value="${escAttr(p.id)}">${esc(p.name)}</option>`).join('');
   document.getElementById('changeLogOverlay').classList.add('active');
   loadChangeLog();
 }
@@ -3970,10 +3798,51 @@ function updateClock() {
   document.getElementById('topbarClock').textContent = `${h}:${m}:${s}`;
 }
 
+// ===== 事件委托：动态内容统一用 data-* 传参，不再拼接 inline onclick =====
+// 避免项目 id / 名称 / 物料名中的引号截断属性并注入脚本（持久化 XSS）
+const DELEGATED_ACTIONS = {
+  'open-detail': el => openDetail(el.dataset.projectId),
+  'open-detail-from-stat': el => openDetailFromStat(el.dataset.projectId),
+  'edit-project': el => openModal(el.dataset.projectId),
+  'delete-project': el => confirmDelete(el.dataset.projectId),
+  'stat-detail': el => openStatDetail(el.dataset.statType),
+  'filter-stage': el => filterByStage(el.dataset.stage),
+  'toggle-node': el => toggleIssueNode(el.dataset.projectId, Number(el.dataset.nodeIndex)),
+  'edit-due': el => editIssueDue(el.dataset.projectId, Number(el.dataset.nodeIndex)),
+  'save-due': el => saveIssueDue(el.dataset.projectId, Number(el.dataset.nodeIndex), el.closest('td').querySelector('input').value),
+  'cancel-due': () => renderIssueBoard(),
+  'download-material': el => downloadMaterial(el.dataset.stageKey, el.dataset.materialName),
+  'quick-update': el => quickUpdate(el.dataset.projectId, el.dataset.stageKey, el.dataset.field, el.dataset.value),
+  'stage-done': el => markStageDone(el.dataset.projectId, el.dataset.stageKey),
+  'stage-progress': el => markStageProgress(el.dataset.projectId, el.dataset.stageKey),
+  'stage-pending': el => markStagePending(el.dataset.projectId, el.dataset.stageKey),
+  'revert-stage': el => revertStage(el.dataset.projectId, el.dataset.stageKey),
+  'save-weekly': el => {
+    const pid = el.dataset.projectId, sk = el.dataset.stageKey;
+    const prog = document.getElementById(`progProgress_${pid}_${sk}`);
+    const prob = document.getElementById(`progProblem_${pid}_${sk}`);
+    if (prog && prob) saveWeeklyProgress(pid, sk, prog.value, prob.value);
+  }
+};
+let _delegationBound = false;
+function bindEventDelegation() {
+  if (_delegationBound) return;
+  _delegationBound = true;
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    // 编辑态表单控件内的点击不触发行级跳转（否则日期输入框一点就跳详情）
+    if (e.target.closest('input, textarea, select')) return;
+    const fn = DELEGATED_ACTIONS[el.dataset.action];
+    if (fn) fn(el);
+  });
+}
+
 // ===== 初始化 =====
 function init() {
   updateClock();
   setInterval(updateClock, 1000);
+  bindEventDelegation();
   initSupabase();          // 用 localStorage 里的 key 尝试连接云端
   refreshBackendBadge();
   loadData();
