@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金融交通项目看板 · 统一优化报告（精简版）</title>
+<style>
+  :root{
+    --ink:#17212b; --ink2:#344054; --muted:#5b6b7c;
+    --line:#d9e1ea; --line2:#e9eef4; --bg:#f3f5f8; --card:#fff;
+    --brand:#0d5c56; --gold:#9a6b12;
+    --p0:#b42318; --p0bg:#fef3f2; --p0line:#f2b8b5;
+    --p1:#9a5b00; --p1bg:#fff8ec; --p1line:#f0d3a0;
+    --p2:#475467; --p2bg:#f5f7fa;
+    --ok:#067647;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans SC","Source Han Sans SC","Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+    font-size:14px;line-height:1.75;-webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1120px;margin:0 auto;padding:26px 26px 56px}
+  p{margin:0 0 10px}
+  ul,ol{margin:0 0 12px;padding-left:22px}
+  li{margin:4px 0}
+  h1,h2,h3{margin:0;line-height:1.35}
+
+  /* 封面 */
+  .cover{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:28px 32px 24px;position:relative;overflow:hidden}
+  .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--brand),#b98a2e)}
+  .cover-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;color:var(--muted)}
+  .cover h1{font-size:29px;margin:13px 0 7px;font-weight:700}
+  .cover .sub{font-size:13.5px;color:var(--ink2);margin-bottom:18px}
+  .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line2);border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+  .meta div{background:#fbfcfe;padding:8px 12px;font-size:12px;color:var(--muted)}
+  .meta b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin-top:2px}
+  .badge{display:inline-flex;align-items:center;border:1px solid #e7c9a0;background:#fffaf2;color:#8a5a00;border-radius:999px;padding:2px 10px;font-size:11px;font-weight:600}
+
+  /* KPI */
+  .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:13px 16px}
+  .kpi .n{font-size:25px;font-weight:700;line-height:1.2;font-family:"JetBrains Mono",Consolas,monospace}
+  .kpi .l{font-size:12px;color:var(--muted);margin-top:2px}
+  .kpi.p0 .n{color:var(--p0)} .kpi.p1 .n{color:var(--p1)} .kpi.p2 .n{color:var(--p2)} .kpi.ok .n{color:var(--brand);font-size:21px;white-space:nowrap}
+
+  .verdict{background:linear-gradient(180deg,#f7fbfa,#fff);border:1px solid #cfe3df;border-left:5px solid var(--brand);border-radius:8px;padding:16px 20px;margin-bottom:18px}
+  .verdict .t{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:.1em;margin-bottom:5px}
+  .verdict p{margin:0;font-size:15px;font-weight:500}
+  .verdict .small{font-size:12.5px;color:var(--muted);font-weight:400;margin-top:7px}
+
+  /* 四段 */
+  section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:24px 28px 26px;margin-bottom:18px}
+  h2.sec{font-size:21px;font-weight:700;padding-bottom:11px;border-bottom:2px solid var(--line2);margin-bottom:15px;display:flex;align-items:center;gap:10px}
+  h2.sec .num{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;background:var(--brand);color:#fff;font-size:13px;font-weight:700;flex:none}
+  h3{font-size:15px;font-weight:700;margin:18px 0 8px;color:var(--ink)}
+  .lead{font-size:13.5px;color:var(--ink2)}
+  .small{font-size:12px}
+  .muted{color:var(--muted)}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line2);line-height:1.6}
+  th{background:#f4f7fa;color:var(--ink2);font-size:11.5px;font-weight:700;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:7px;margin:6px 0 4px}
+  .tbl-wrap table{min-width:640px}
+  td.id,th.id{white-space:nowrap;font-family:"JetBrains Mono",Consolas,monospace;font-size:11.5px;font-weight:700}
+  td.p0id{color:var(--p0)} td.p1id{color:var(--p1)} td.p2id{color:var(--p2)}
+  .batch{white-space:nowrap;font-size:11px;font-weight:700}
+  .batch.now{color:var(--p0)} .batch.v21{color:var(--brand)} .batch.v22{color:var(--gold)} .batch.v30{color:var(--p2)}
+
+  .tag{display:inline-flex;align-items:center;justify-content:center;padding:1px 7px;border-radius:3px;font-size:10.5px;font-weight:700;white-space:nowrap;line-height:1.7}
+  .tag.p0{background:var(--p0bg);color:var(--p0);border:1px solid var(--p0line)}
+  .tag.p1{background:var(--p1bg);color:var(--p1);border:1px solid var(--p1line)}
+  .tag.p2{background:var(--p2bg);color:var(--p2);border:1px solid #d6dde6}
+  .tag.now{background:#fef3f2;color:var(--p0);border:1px solid var(--p0line)}
+  .tag.ok{background:#eaf7ef;color:var(--ok);border:1px solid #b7e0c6}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .box{border:1px solid var(--line);border-radius:7px;padding:13px 15px;background:#fcfdfe}
+  .box h4{margin:0 0 5px;font-size:13px;font-weight:700}
+  .box p{margin:0;font-size:12.5px;color:var(--ink2)}
+  .box.warn{background:#fffdfc;border-color:#f0d9d5}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+  .dot.r{background:var(--p0)} .dot.a{background:var(--p1)} .dot.b{background:var(--brand)}
+
+  .notice{background:#fbfcfd;border:1px dashed var(--line);border-radius:7px;padding:13px 16px;font-size:12.5px;color:var(--ink2)}
+  .notice ul{margin:6px 0 0}
+  .notice strong{color:var(--ink)}
+
+  /* 时间线 */
+  .timeline{position:relative;margin:10px 0 6px;padding-left:20px}
+  .timeline::before{content:"";position:absolute;left:5px;top:8px;bottom:8px;width:2px;background:var(--line2)}
+  .tl-item{position:relative;padding:0 0 16px 14px}
+  .tl-item:last-child{padding-bottom:0}
+  .tl-item::before{content:"";position:absolute;left:-20px;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--brand)}
+  .tl-item.m0::before{border-color:var(--p0)} .tl-item.m2::before{border-color:var(--gold)} .tl-item.m3::before{border-color:var(--p2)}
+  .tl-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .tl-head b{font-size:13.5px}
+  .tl-head .dur{font-size:11.5px;color:var(--brand);font-weight:700}
+  .tl-item p{font-size:12.5px;color:var(--ink2);margin:2px 0 0}
+
+  .final{background:#f7fbfa;border:1px solid #cfe3df;border-left:4px solid var(--brand);border-radius:7px;padding:13px 16px;margin-top:14px}
+  .final b{color:var(--brand)}
+  .final p{margin:0;font-size:13px}
+
+  footer{text-align:center;font-size:11.5px;color:var(--muted);padding:8px 0 0}
+
+  @media print{
+    @page{size:A4;margin:13mm 12mm}
+    body{background:#fff;font-size:10.5pt;line-height:1.55}
+    .page{max-width:none;padding:0}
+    .cover{border:0;padding:0 0 8mm;border-radius:0}
+    .cover::before{display:none}
+    .cover h1{font-size:20pt}
+    .meta{grid-template-columns:repeat(4,1fr)}
+    .kpis{grid-template-columns:repeat(5,1fr);gap:3mm;margin:4mm 0}
+    .kpi{border:1px solid #ccc;padding:2.5mm}
+    .kpi .n{font-size:15pt}
+    section{border:0;padding:0;margin:0 0 7mm;border-radius:0;page-break-inside:auto}
+    h2.sec{font-size:14pt;page-break-after:avoid;border-bottom:1px solid #bbb}
+    h3{page-break-after:avoid}
+    .tbl-wrap{overflow:visible;border:1px solid #bbb}
+    .tbl-wrap table{min-width:0;font-size:8pt}
+    th,td{padding:1.4mm 1.5mm;line-height:1.4}
+    thead{display:table-header-group}
+    tr{page-break-inside:avoid}
+    .box,.notice,.final,.tl-item{page-break-inside:avoid}
+    footer{display:none}
+    a{color:inherit;text-decoration:none}
+  }
+  @media (max-width:900px){
+    .meta{grid-template-columns:repeat(2,1fr)}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .page{padding:14px 12px 40px}
+    .cover{padding:20px 18px}
+    .cover h1{font-size:22px}
+    section{padding:18px 15px}
+    .tbl-wrap table{min-width:600px}
+  }
+  /* 打印时覆盖窄屏断点，确保 KPI 与元信息按打印版式排列 */
+  @media print{
+    .meta{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+    .kpis{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="cover">
+    <div class="cover-top">
+      <span>金融交通事业部 · 项目管理</span>
+      <span class="badge">内部资料 · 待决策</span>
+    </div>
+    <h1>金融交通项目看板 统一优化报告</h1>
+    <p class="sub">精简版 · 只回答四个问题：有什么问题、需要做什么、会有哪些风险、什么时候可以完成。具体技术细节与逐条论证，按需再展开。</p>
+    <div class="meta">
+      <div>项目<b>finance-transport-dashboard</b></div>
+      <div>版本基线<b>v2.0 · 单文件 index.html</b></div>
+      <div>检查范围<b>后端 / 产品 / 前端 / UI</b></div>
+      <div>编制 / 日期<b>项目经理 · 2026-12-14</b></div>
+    </div>
+  </header>
+
+  <div class="kpis">
+    <div class="kpi"><div class="n">49</div><div class="l">合并后问题</div></div>
+    <div class="kpi p0"><div class="n">10</div><div class="l">P0 阻断项</div></div>
+    <div class="kpi p1"><div class="n">25</div><div class="l">P1 高优先级</div></div>
+    <div class="kpi p2"><div class="n">14</div><div class="l">P2 改进项</div></div>
+    <div class="kpi ok"><div class="n">6–8 周</div><div class="l">v2.1 预估（批准后）</div></div>
+  </div>
+
+  <div class="verdict">
+    <div class="t">总体判断</div>
+    <p>功能完整，但“数据可信、权限可信”两条底线未达标。当前版本适合内部演示，不宜作为经营决策依据；P0 未关闭前，不建议扩大使用范围。</p>
+    <p class="small">优先级判断不变：先可信（v2.1）、再经营（v2.2）、后决策（v3.0）。投入产出比最高的是编辑不丢数据、渲染不改数据、修复导入型攻击、补打印、去假数据这五项。</p>
+  </div>
+
+  <!-- 一、有什么问题 -->
+  <section>
+    <h2 class="sec"><span class="num">一</span>有什么问题</h2>
+    <p class="lead">共 49 条，按 P0/P1/P2 列出。P0 是会造成数据丢失、越权、无法部署或对外不可用的问题；P1 是高频错误与可信度问题；P2 是体验与可维护性问题。</p>
+
+    <h3><span class="tag p0">P0</span> 阻断项（10 条，必须先解决）</h3>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:70px"><col><col style="width:90px"></colgroup>
+        <thead><tr><th class="id">编号</th><th>问题</th><th>处理批次</th></tr></thead>
+        <tbody>
+          <tr><td class="id p0id">P0-01</td><td>数据库建表、RLS、RPC 脚本完全缺失，新环境无法复现部署</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p0id">P0-02</td><td>写权限只靠前端口令，匿名可枚举；数据与审计表可被匿名读取</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p0id">P0-03</td><td>删除只改本地，云端不删，刷新或换设备后项目复活</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p0id">P0-04</td><td>周报提示“已保存”，但云端可能未写入，加载时还会被旧数据覆盖</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p0id">P0-05</td><td>编辑项目保存会清空问题闭环与全部周报</td><td class="batch now">立即</td></tr>
+          <tr><td class="id p0id">P0-06</td><td>渲染时改写业务数据，合同交付日会被节点日期覆盖，内置项目删不掉</td><td class="batch now">立即</td></tr>
+          <tr><td class="id p0id">P0-07</td><td>文本转义不处理引号，叠加内联事件，导入内容可形成持久化 XSS</td><td class="batch now">立即</td></tr>
+          <tr><td class="id p0id">P0-08</td><td>Excel 导入整体覆盖，无预览、无备份、可绕过编辑权限</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p0id">P0-09</td><td>没有打印样式，正式汇报无法直接打印或导出 PDF</td><td class="batch now">立即</td></tr>
+          <tr><td class="id p0id">P0-10</td><td>首屏写死 6 张假项目卡（含 test），断网或脚本失败时展示测试数据</td><td class="batch now">立即</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="tag p1">P1</span> 高优先级（25 条，v2.1–v2.2 分批解决）</h3>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:70px"><col><col style="width:80px"></colgroup>
+        <thead><tr><th class="id">编号</th><th>问题</th><th>批次</th></tr></thead>
+        <tbody>
+          <tr><td class="id p1id">P1-11</td><td>阶段只有一套日期，“计划完成日”与“实际完成日”不分</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-12</td><td>阶段可乱序启动，没有前置校验</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-13</td><td>回款阶段与 4 期回款计划不匹配，多期回款无法跟踪</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-14</td><td>合同金额只写在描述文本里，0 元会被当成空值</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-15</td><td>没有收入、回款、成本、毛利等经营视图</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-16</td><td>标准物料缺版本、生效期、齐套状态</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-17</td><td>周报完成率恒为 0，不能补录历史周，不能全量导出</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-18</td><td>字段增量与版本锁两套冲突机制叠加，冲突结果不可见</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-19</td><td>每次保存全量推送，失败没有重试，只提示“部分未同步”</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-20</td><td>加载时云端整表覆盖本地，离线期间的改动会丢失</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-21</td><td>没有数据版本号，备份只写不读，存储配额异常未处理</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-22</td><td>没有角色权限，所有可写用户权限相同</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-23</td><td>操作人由客户端自报，部分写接口不带操作人，审计可伪造</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-24</td><td>依赖外网 CDN 与在线字体，断网或内网环境不可用</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-25</td><td>统计卡、阶段卡、项目卡使用三套口径，同屏数字可能对不上</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-26</td><td>日期使用 UTC，东八区凌晨录入会差一天</td><td class="batch now">立即</td></tr>
+          <tr><td class="id p1id">P1-27</td><td>问题闭环只能改期和勾选，不能维护问题、路径、责任人、节点</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-28</td><td>版本号三处不一致，没有 CHANGELOG，也没有 PRD 与验收标准</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-29</td><td>顶栏入口过多且语义重叠，主操作不突出</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-30</td><td>没有最大内容宽度，窄屏与超宽屏都会错位</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-31</td><td>对比度不足、字号过小、键盘不可操作</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-32</td><td>保存状态恒绿；空态文案与权限不符；两个样式变量未定义</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-33</td><td>页面宣称“实时同步”，实际需要手动刷新</td><td class="batch v21">v2.1</td></tr>
+          <tr><td class="id p1id">P1-34</td><td>业务数据硬编码在源码里，并会在加载或渲染时回灌</td><td class="batch v22">v2.2</td></tr>
+          <tr><td class="id p1id">P1-35</td><td>云端失败只在控制台告警，用户看不到错误，也没有重试入口</td><td class="batch now">立即</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3><span class="tag p2">P2</span> 改进项（14 条，随版本迭代）</h3>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:70px"><col><col style="width:80px"></colgroup>
+        <thead><tr><th class="id">编号</th><th>问题</th><th>批次</th></tr></thead>
+        <tbody>
+          <tr><td class="id p2id">P2-36</td><td>每次操作都全量重渲染，项目多时卡顿</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-37</td><td>全局作用域，阶段顺序等常量重复多处</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-38</td><td>内联事件与内联样式过多，难测试、难上安全策略</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-39</td><td>提醒计算在一次渲染中重复执行</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-40</td><td>折叠、滚动、筛选状态不持久</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-41</td><td>改期入口隐蔽，触控目标偏小，弹窗无焦点管理</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-42</td><td>色彩语义和响应式断点顺序混乱</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-43</td><td>Emoji 图标跨平台不一致，动效未适配减弱设置</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-44</td><td>CDN 没有完整性校验和本地兜底</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-45</td><td>全列查询，没有分页和索引说明</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-46</td><td>主键与导入 ID 的生成规则不严谨</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-47</td><td>问题表窄屏溢出，表头不吸顶</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-48</td><td>分享地址与部署信息硬编码</td><td class="batch v30">随版本</td></tr>
+          <tr><td class="id p2id">P2-49</td><td>没有实时订阅，多人改动需手动刷新</td><td class="batch v30">随版本</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 二、需要做什么 -->
+  <section>
+    <h2 class="sec"><span class="num">二</span>需要做什么</h2>
+    <p class="lead">按“立即止血 → 可信版 → 经营版 → 决策版”四步推进。每批都有明确产出，不按功能堆叠。</p>
+
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:92px"><col style="width:220px"><col><col style="width:180px"></colgroup>
+        <thead><tr><th>批次</th><th>处理项</th><th>覆盖条目</th><th>交付结果</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="batch now">立即止血</td>
+            <td>编辑保存改为合并；渲染期不再写业务数据；修复导入型攻击；补打印样式；移除首屏假数据；统一本地日期；错误可见并可重试</td>
+            <td>P0-05、P0-06、P0-07、P0-09、P0-10；P1-26、P1-35</td>
+            <td>不再因普通编辑丢数据；可 A4 打印；首屏无测试数据；日期与保存状态可信</td>
+          </tr>
+          <tr>
+            <td class="batch v21">v2.1 数据底座</td>
+            <td>补齐数据库脚本并版本化；建立删除接口；周报改为唯一键写入；操作人由服务端认定</td>
+            <td>P0-01、P0-03（服务端）、P0-04（表结构）；P1-23</td>
+            <td>新环境可部署、可回滚；删除在云端生效；周报不重复、可追溯</td>
+          </tr>
+          <tr>
+            <td class="batch v21">v2.1 权限与安全</td>
+            <td>引入登录与角色；撤销匿名读写；限制审计查看；加内容安全策略</td>
+            <td>P0-02；P1-22（仅最小角色集，完整角色见 v2.2）</td>
+            <td>匿名不可读、越权不可写；操作可追溯到人</td>
+          </tr>
+          <tr>
+            <td class="batch v21">v2.1 防丢失与协同</td>
+            <td>删除同步；周报合并与重试；导入增加预览与自动备份；统一冲突规则；加载不再整表覆盖</td>
+            <td>P0-03（前端）、P0-04（前端）、P0-08；P1-17 至 P1-21</td>
+            <td>删除、周报、导入、并发四条链路回归通过</td>
+          </tr>
+          <tr>
+            <td class="batch v21">v2.1 对外可用</td>
+            <td>内网与离线降级；版本号与变更记录统一；保存状态三态化；修正“实时同步”等文案</td>
+            <td>P1-24、P1-28、P1-32、P1-33</td>
+            <td>内网可用；版本可追溯；状态提示不误导</td>
+          </tr>
+          <tr>
+            <td class="batch v22">v2.2 经营版</td>
+            <td>补金额与回款计划；增加经营视图；统一统计口径；问题闭环可维护；角色细化；信息架构与可读性；业务数据外置</td>
+            <td>P1-11 至 P1-16、P1-22、P1-25、P1-27、P1-29 至 P1-31、P1-34</td>
+            <td>金额、回款、毛利可与财务台账对账；问题可自助维护</td>
+          </tr>
+          <tr>
+            <td class="batch v30">v3.0 决策版</td>
+            <td>回款预测、组合分析、风险评分、系统集成、数据仓与审计报表、企业单点登录</td>
+            <td>v3.0 范围</td>
+            <td>从“看项目”升级为“看经营、看趋势、看风险”</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2" style="margin-top:14px">
+      <div class="box">
+        <h4><span class="dot b"></span>先做什么</h4>
+        <p>立即批次不依赖任何决策，批准即可开工；随后并行推进数据底座与权限安全，再做防丢失与协同，最后做对外可用。</p>
+      </div>
+      <div class="box">
+        <h4><span class="dot b"></span>不做什么</h4>
+        <p>v2.1 冻结新功能，不碰经营模型、不做预测、不重构移动端。避免一边修数据、一边加需求。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三、会有哪些风险 -->
+  <section>
+    <h2 class="sec"><span class="num">三</span>会有哪些风险</h2>
+    <p class="lead">风险分两类：不改带来的业务风险，以及改造过程中的实施风险。前者决定“为什么必须做”，后者决定“怎么做得稳”。</p>
+
+    <h3>不改的风险</h3>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:120px"><col><col style="width:230px"></colgroup>
+        <thead><tr><th>风险</th><th>关键影响</th><th>优先应对</th></tr></thead>
+        <tbody>
+          <tr><td><strong>数据继续丢失</strong></td><td>编辑一次清空问题闭环与周报；删除后复活；周报显示已保存但实际未上云</td><td>立即批次 + 防丢失批次</td></tr>
+          <tr><td><strong>越权与泄露</strong></td><td>口令可被枚举；匿名可读全量项目与审计；恶意导入可执行脚本</td><td>权限与安全批次 + 立即修复攻击面</td></tr>
+          <tr><td><strong>决策依据失真</strong></td><td>合同交付日被节点日覆盖；统计口径不一；逾期判断偏差一天</td><td>渲染去写入 + 统计口径统一 + 本地日期</td></tr>
+          <tr><td><strong>审计与合规</strong></td><td>操作人可伪造；删除无记录；匿名可读变更日志</td><td>登录 + 服务端操作人 + 删除审计</td></tr>
+          <tr><td><strong>导入误操作</strong></td><td>一次误导入覆盖全量项目，且只读用户也能操作</td><td>导入预览 + 自动备份 + 权限限制</td></tr>
+          <tr><td><strong>对外形象受损</strong></td><td>正式汇报无法打印；演示时出现 test 数据</td><td>打印样式 + 去假数据</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>实施风险</h3>
+    <div class="tbl-wrap">
+      <table>
+        <colgroup><col style="width:150px"><col><col style="width:230px"></colgroup>
+        <thead><tr><th>风险</th><th>可能影响</th><th>控制措施</th></tr></thead>
+        <tbody>
+          <tr><td><strong>权限迁移影响现有用户</strong></td><td>登录方式变化，短期不适应；历史数据缺操作人归属</td><td>分批灰度，保留只读过渡期，先补数据归属再切换</td></tr>
+          <tr><td><strong>库结构变更失败</strong></td><td>升级后整站不可写，且难以回退</td><td>SQL 版本化，先在测试库验证，准备回滚脚本</td></tr>
+          <tr><td><strong>删除不可逆</strong></td><td>误删后无法恢复，影响业务</td><td>优先软删，保留管理员恢复窗口与二次确认</td></tr>
+          <tr><td><strong>范围膨胀</strong></td><td>v2.1 被新需求拖长，P0 迟迟不关闭</td><td>冻结新功能，变更先做影响评估再排期</td></tr>
+          <tr><td><strong>资源单点</strong></td><td>只有一名开发时，周期延长，故障无人兜底</td><td>明确前后端负责人，关键模块双人评审</td></tr>
+          <tr><td><strong>决策延迟</strong></td><td>权限、交付日、回款口径未定，整体顺延</td><td>开工前先拍板，未定项不启动对应批次</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 四、什么时候可以完成 -->
+  <section>
+    <h2 class="sec"><span class="num">四</span>什么时候可以完成</h2>
+    <p class="lead">以下为阶段预估，前提是范围不扩、资源到位、关键决策在开工前拍板。时间为自然周，已含常规联调与回归；日历日期未计春节长假，建议另留 1 至 2 周缓冲。</p>
+
+    <h3>前置条件（不满足则整体顺延）</h3>
+    <div class="notice">
+      <ul>
+        <li><strong>决策：</strong>开工前必须拍板 D1 权限体系、D2 交付日口径、D3 回款口径、D4 删除策略；D5 至 D7 可在第一阶段内确认。</li>
+        <li><strong>资源：</strong>按 1 名前端 + 1 名后端 + 0.5 名 UI/测试估算；若仅 1 人开发，周期约需乘以 1.5 至 2。</li>
+        <li><strong>环境：</strong>准备独立测试库、可发布的静态托管环境、测试账号与一份可回滚的现有数据快照。</li>
+        <li><strong>范围：</strong>v2.1 期间冻结新功能；涉及库结构的变更必须先出 SQL 脚本并纳入版本管理。</li>
+      </ul>
+    </div>
+
+    <h3>阶段预估</h3>
+    <div class="timeline">
+      <div class="tl-item m0">
+        <div class="tl-head"><b>阶段 0 · 决策与冻结</b><span class="dur">约 1 周</span></div>
+        <p>拍板关键口径，确认 v2.1 范围与验收人，建立测试环境。此阶段不写业务代码，但决定后续是否返工。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-head"><b>立即止血批次</b><span class="dur">1–2 周（与阶段 1 并行）</span></div>
+        <p>修复编辑丢数据、渲染改数据、导入型攻击、打印、假数据、日期与错误提示。批准后即可启动，不依赖权限决策。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-head"><b>阶段 1 · 数据底座与权限</b><span class="dur">2–3 周</span></div>
+        <p>数据库脚本、删除接口、周报唯一键、登录与角色、撤销匿名读写。完成标准是全新环境可部署、匿名不可读写、删除在云端生效。</p>
+      </div>
+      <div class="tl-item m2">
+        <div class="tl-head"><b>阶段 2 · 防丢失与协同</b><span class="dur">2–3 周</span></div>
+        <p>导入预览与备份、周报合并与重试、冲突统一、加载不再整表覆盖。完成标准是删除、周报、导入、并发四组回归通过。</p>
+      </div>
+      <div class="tl-item m3">
+        <div class="tl-head"><b>阶段 3 · 对外可用与验收</b><span class="dur">0.5–1 周</span></div>
+        <p>内网与离线降级、版本与变更记录、状态提示、A4 打印复核。完成标准是断网可用、打印可读、版本可追溯。</p>
+      </div>
+      <div class="tl-item">
+        <div class="tl-head"><b>v2.1 可信版完成</b><span class="dur">累计约 6–8 周</span></div>
+        <p>若 2026 年 12 月 15 日批准，最快 <strong>2027 年 1 月下旬</strong>，常规预计 <strong>2027 年 2 月上旬</strong>；春节前后建议再预留 1 至 2 周缓冲。</p>
+      </div>
+      <div class="tl-item m2">
+        <div class="tl-head"><b>v2.2 经营版</b><span class="dur">v2.1 验收后 4–6 周</span></div>
+        <p>金额、回款计划、经营视图、统计口径、问题维护、角色细化与体验优化。累计约 12 至 14 周，预计 <strong>2027 年 3 月下旬至 4 月上旬</strong>。</p>
+      </div>
+      <div class="tl-item m3">
+        <div class="tl-head"><b>v3.0 决策版</b><span class="dur">v2.2 验收后 8–12 周</span></div>
+        <p>预测、组合分析、风险评分、系统集成、数据仓与单点登录。累计约 20 至 26 周，预计 <strong>2027 年 5 月至 6 月中</strong>。</p>
+      </div>
+    </div>
+
+    <div class="final">
+      <p><b>最早可用版本：</b>批准后 6 至 8 周交付 v2.1，先解决“数据不丢、权限可信、可打印”。若只允许投入 1 人，建议把目标调整为 10 至 12 周，并优先保证立即止血批次与 v2.1 的 P0 项。</p>
+    </div>
+  </section>
+
+  <footer>金融交通项目看板 · 统一优化报告（精简版）· 内部资料 · 2026-12-14 · 本轮仅只读检查，未修改代码、未提交</footer>
+</div>
+</body>
+</html>
