@@ -2621,7 +2621,7 @@ function markDeletedLocal(id, synced) {
 }
 function unmarkDeleted(id) { delete deletedIds[id]; saveDeletedMap(); }
 
-// 导入前快照：键位与读取在「导入预检」批次补全，这里先保证面板不报错
+// 导入前快照：键位与读取（「导入预检」批次使用）
 const IMPORT_SNAPSHOT_KEY = STORAGE_KEY + '_import_snapshot';
 function readImportSnapshot() {
   try { return JSON.parse(localStorage.getItem(IMPORT_SNAPSHOT_KEY) || 'null'); } catch (e) { return null; }
@@ -2631,9 +2631,6 @@ function renderSnapshotInfo() {
   if (!el) return;
   const s = readImportSnapshot();
   el.textContent = s ? `上次导入前快照：${s.at}（${s.summary || ''}）` : '暂无导入前快照';
-}
-function openImportSnapshot() {
-  showToast(readImportSnapshot() ? '导入快照回滚将在「导入预检」分支提供' : '暂无导入前快照');
 }
 
 // ===== 工具函数 =====
@@ -3080,6 +3077,177 @@ function runImportMerge(parsed) {
   if (!diff.items.length && !diff.deletions.length) { showToast('导入内容与本地一致，无需变更'); return; }
   const r = applyImportDiff(parsed, diff);
   showToast(`导入完成：新增 ${r.added} · 更新 ${r.updated} · 删除 ${r.deleted}${r.skipped ? ` · 冲突跳过 ${r.skipped}` : ''}`);
+}
+
+// ===== v2.1 导入预检：差异预览 → 确认执行 → 快照回滚 =====
+function importPreviewList(items, kind) {
+  const list = items.filter(i => i.kind === kind);
+  if (!list.length) return '<div style="padding:8px 10px;font-size:11.5px;color:var(--text-muted);">无</div>';
+  return list.slice(0, 100).map(i => `
+    <div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;">
+      <span style="font-weight:600;color:var(--text-primary);">${esc(i.name || i.id)}</span>
+      <span style="color:var(--text-muted);font-size:10.5px;"> ${esc(i.id)}</span>
+      ${i.reason ? `<div style="color:var(--alert-urgent);font-size:11px;margin-top:2px;">${esc(i.reason)}</div>` : ''}
+      ${i.changes && i.changes.length ? `<div style="color:var(--text-secondary);font-size:11px;margin-top:3px;line-height:1.8;">${
+        i.changes.slice(0, 6).map(c => `${esc(c.label)}：<span style="color:var(--text-muted);">${esc(c.from)}</span> → ${esc(c.to)}`).join('<br>')
+      }${i.changes.length > 6 ? `<br>… 共 ${i.changes.length} 项变更` : ''}</div>` : ''}
+    </div>`).join('') +
+    (list.length > 100 ? `<div style="padding:8px 10px;font-size:11px;color:var(--text-muted);">仅显示前 100 条，共 ${list.length} 条</div>` : '');
+}
+
+function closeImportPrecheck() { document.getElementById('importPrecheckModal')?.remove(); }
+
+function openImportPrecheck(parsed, fileName) {
+  if (!requireWrite('导入台账')) return;
+  const diff = buildImportDiff(parsed);
+  const blocking = diff.missingCols.filter(c => c === 'ID' || c === '项目名称');
+  if (!diff.items.length && !diff.deletions.length && !diff.missingCols.length) {
+    showToast('导入内容与本地一致，无需变更');
+    return;
+  }
+  const c = diff.counts;
+  const chip = (label, n, color) => `<span style="font-size:11.5px;padding:3px 9px;border-radius:4px;border:1px solid ${color};color:${color};">${label} ${n}</span>`;
+  const section = (title, kind, color) => `
+    <div style="margin-top:12px;">
+      <div style="font-size:12px;font-weight:600;color:${color};margin-bottom:5px;">${title}</div>
+      <div style="max-height:170px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg-tertiary);">
+        ${importPreviewList(diff.items, kind)}
+      </div>
+    </div>`;
+  closeImportPrecheck();
+  const el = document.createElement('div');
+  el.className = 'modal-overlay active';
+  el.id = 'importPrecheckModal';
+  el.innerHTML = `
+    <div class="modal" style="width:760px;max-width:95vw;">
+      <div class="modal-header">
+        <div class="modal-title">📥 导入预检${fileName ? ` · ${esc(fileName)}` : ''}</div>
+        <button class="modal-close" onclick="closeImportPrecheck()">×</button>
+      </div>
+      <div class="modal-body" style="max-height:64vh;overflow-y:auto;">
+        ${blocking.length ? `
+          <div style="background:rgba(229,57,53,0.1);border:1px solid rgba(229,57,53,0.4);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--status-terminated);line-height:1.8;">
+            缺少必需列：<b>${blocking.map(esc).join('、')}</b>，无法安全匹配项目，已禁止执行。请使用「导出 Excel」的模板重新填写。
+          </div>` : ''}
+        ${diff.missingCols.length && !blocking.length ? `
+          <div style="background:rgba(255,152,0,0.1);border:1px solid rgba(255,152,0,0.35);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--alert-upcoming);line-height:1.8;">
+            缺列提醒：<b>${diff.missingCols.map(esc).join('、')}</b>。不影响按 ID 合并，但对应字段不会被更新，也无法识别删除清单。
+          </div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;">
+          ${chip('新增', c.added, 'var(--stage-pay)')}
+          ${chip('更新', c.updated, 'var(--accent-teal-light)')}
+          ${chip('冲突', c.conflict, 'var(--alert-urgent)')}
+          ${chip('删除', c.deleted, 'var(--status-terminated)')}
+          ${chip('无变化', c.unchanged, 'var(--text-muted)')}
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;">
+          冲突项（ID 重复或同名不同名）会被跳过，不会覆盖任何数据；未在表内的本机项目保持不动。
+          执行前会自动留存一份本机快照，可在「🔌 后端 → 数据安全」一键回滚。
+        </div>
+        ${section('新增项目', 'added', 'var(--stage-pay)')}
+        ${section('更新项目（仅覆盖表中出现的字段）', 'updated', 'var(--accent-teal-light)')}
+        ${section('冲突项目（跳过）', 'conflict', 'var(--alert-urgent)')}
+        ${diff.deletions.length ? `
+          <div style="margin-top:12px;">
+            <div style="font-size:12px;font-weight:600;color:var(--status-terminated);margin-bottom:5px;">删除清单（状态列=已删除）</div>
+            <div style="border:1px solid var(--border);border-radius:6px;background:var(--bg-tertiary);">
+              ${diff.deletions.map(d => `<div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;">
+                <span style="font-weight:600;color:var(--text-primary);">${esc(d.name)}</span>
+                <span style="color:var(--text-muted);font-size:10.5px;"> ${esc(d.id)}</span></div>`).join('')}
+            </div>
+          </div>` : ''}
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeImportPrecheck()">取消</button>
+        <button class="btn btn-primary" id="ipConfirm" ${blocking.length ? 'disabled style="opacity:.5;cursor:not-allowed;"' : ''}>确认执行</button>
+      </div>
+    </div>`;
+  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+  const btn = el.querySelector('#ipConfirm');
+  if (btn && !blocking.length) btn.addEventListener('click', () => confirmImportPrecheck(parsed, diff, fileName));
+}
+
+// 导入前快照：projects + 删除墓碑，容量不足直接取消导入（宁可不导也不裸奔）
+function saveImportSnapshot(diff, fileName) {
+  const now = new Date();
+  const snapshot = {
+    at: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+    atISO: now.toISOString(),
+    file: fileName || '',
+    summary: `新增 ${diff.counts.added} · 更新 ${diff.counts.updated} · 删除 ${diff.counts.deleted}`,
+    projects: JSON.parse(JSON.stringify(projects)),
+    deleted: JSON.parse(JSON.stringify(deletedIds))
+  };
+  try { localStorage.setItem(IMPORT_SNAPSHOT_KEY, JSON.stringify(snapshot)); }
+  catch (e) { throw new Error('导入前快照写入失败（可能超出浏览器存储配额）'); }
+  return snapshot;
+}
+
+function confirmImportPrecheck(parsed, diff, fileName) {
+  if (!requireWrite('执行导入')) return;
+  try { saveImportSnapshot(diff, fileName); }
+  catch (e) { showToast(e.message + '，已取消导入'); return; }
+  const r = applyImportDiff(parsed, diff);
+  closeImportPrecheck();
+  renderSnapshotInfo();
+  showToast(`导入完成：新增 ${r.added} · 更新 ${r.updated} · 删除 ${r.deleted}${r.skipped ? ` · 冲突跳过 ${r.skipped}` : ''}（可回滚）`);
+}
+
+// 快照回滚（只回本机，不向云端批量回写，避免覆盖他人新数据）
+function openImportSnapshot() {
+  const s = readImportSnapshot();
+  if (!s) { showToast('暂无导入前快照'); return; }
+  document.getElementById('importSnapshotModal')?.remove();
+  const el = document.createElement('div');
+  el.className = 'modal-overlay active';
+  el.id = 'importSnapshotModal';
+  el.innerHTML = `
+    <div class="modal" style="width:560px;max-width:94vw;">
+      <div class="modal-header">
+        <div class="modal-title">↩ 导入前快照</div>
+        <button class="modal-close" onclick="document.getElementById('importSnapshotModal').remove()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:2;">
+          <div>快照时间：<b style="color:var(--text-primary);">${esc(s.at || '—')}</b></div>
+          <div>来源文件：${esc(s.file || '—')}</div>
+          <div>导入摘要：${esc(s.summary || '—')}</div>
+          <div>快照项目数：<b style="color:var(--text-primary);">${(s.projects || []).length}</b></div>
+        </div>
+        <div style="margin-top:12px;font-size:11.5px;color:var(--text-muted);line-height:1.8;background:rgba(255,152,0,0.08);border-left:3px solid var(--alert-upcoming);padding:10px 12px;border-radius:4px;">
+          回滚只恢复本机数据（并清空该快照），不会自动推送到云端。<br>
+          如需同步，请回滚后重新执行一次导入或用「📤 导出 Excel」核对差异后手工补录。<br>
+          回滚前建议先点「全量 JSON 备份」保留当前状态。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="discardImportSnapshot()">删除快照</button>
+        <button class="btn btn-primary" onclick="rollbackImportSnapshot()">回滚到该快照</button>
+      </div>
+    </div>`;
+  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+}
+function discardImportSnapshot() {
+  localStorage.removeItem(IMPORT_SNAPSHOT_KEY);
+  document.getElementById('importSnapshotModal')?.remove();
+  renderSnapshotInfo();
+  showToast('已删除导入前快照');
+}
+function rollbackImportSnapshot() {
+  const s = readImportSnapshot();
+  if (!s) { showToast('暂无导入前快照'); return; }
+  if (!requireWrite('回滚导入快照')) return;
+  // 先恢复墓碑再过滤，否则快照里的项目会被当前墓碑挡掉
+  deletedIds = s.deleted || {};
+  saveDeletedMap();
+  projects = filterDeleted(s.projects || []);
+  persistLocal(); renderAll();
+  localStorage.removeItem(IMPORT_SNAPSHOT_KEY);
+  document.getElementById('importSnapshotModal')?.remove();
+  renderSnapshotInfo();
+  showToast('已回滚到导入前快照');
 }
 
 // 导入：支持 Excel（.xlsx/.xls）与 JSON（.json / 全量备份文件）
