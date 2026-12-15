@@ -928,6 +928,7 @@ body {
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
             <button class="btn btn-sm" type="button" onclick="backupAllJson('manual')">⬇ 全量 JSON 备份</button>
             <button class="btn btn-sm" type="button" onclick="openImportSnapshot()">↩ 回滚上次导入快照</button>
+            <button class="btn btn-sm" type="button" onclick="openRecycleBin()">♻ 回收站<span id="recycleBadge"></span></button>
           </div>
           <div id="snapshotInfo" style="font-size:11px;color:var(--text-muted);"></div>
         </div>
@@ -2566,6 +2567,10 @@ const FEATURE_DEFS = {
   weeklySave: {
     label: '周报真保存（await save_weekly + 失败重试）',
     desc: '云端写成功才提示成功，失败可重试；加载按 updated_at 合并，不整段覆盖'
+  },
+  legacyImportReplace: {
+    label: '导入整表替换（旧路径，仅回滚用）',
+    desc: '开启后 Excel 导入恢复旧行为：整表替换、表中缺失的项目会被删掉；默认关闭即「缺失项保留」'
   }
 };
 let FEATURES = (() => {
@@ -2596,6 +2601,7 @@ function renderFeatureFlags() {
       <span style="font-size:11px;color:var(--text-muted);">${esc(FEATURE_DEFS[k].desc)}</span></span>
     </label>`).join('');
   renderSnapshotInfo();
+  renderRecycleBadge();
 }
 
 // ===== 全量 JSON 备份（上线 / 切换开关 / 导入前均可手工落一份）=====
@@ -2624,18 +2630,24 @@ function backupAllJson(reason) {
   return payload;
 }
 
-// ===== v2.1 软删除：本地墓碑（id → {at, synced}） =====
+// ===== v2.1 软删除：本地墓碑 + 30 天回收站（id → {at, synced, project}） =====
 // 墓碑独立于 projects 存放：即使云端行还在，也不会在列表里复活
+// project 存删除时的完整快照，用于回收站恢复；at 用于计算 30 天保留期
 const DELETED_KEY = STORAGE_KEY + '_deleted';
+const RECYCLE_DAYS = 30;
+const RECYCLE_MS = RECYCLE_DAYS * 86400000;
 function loadDeletedMap() {
   const out = {};
   try {
     const raw = JSON.parse(localStorage.getItem(DELETED_KEY) || '{}');
     Object.keys(raw || {}).forEach(id => {
       const v = raw[id];
-      out[id] = typeof v === 'string'
-        ? { at: v, synced: true }
-        : { at: (v && v.at) || new Date().toISOString(), synced: !!(v && v.synced) };
+      if (typeof v === 'string') out[id] = { at: v, synced: true, project: null };
+      else out[id] = {
+        at: (v && v.at) || new Date().toISOString(),
+        synced: !!(v && v.synced),
+        project: (v && v.project) || null
+      };
     });
   } catch (e) { /* 忽略损坏的墓碑文件 */ }
   return out;
@@ -2643,16 +2655,152 @@ function loadDeletedMap() {
 let deletedIds = loadDeletedMap();
 function saveDeletedMap() { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds)); }
 function isDeletedId(id) { return !!deletedIds[id]; }
-// 所有读取链路统一过滤：本地墓碑 + 云端 deleted_at 行
+// 所有读取链路统一过滤：本地墓碑 + 云端 deleted_at 行（统计/看板/阶段条/问题汇总/导出共用 projects）
 function filterDeleted(list) {
   return (list || []).filter(p => p && !isDeletedId(p.id) && !p.deletedAt);
 }
-function markDeletedLocal(id, synced) {
+function markDeletedLocal(id, synced, project) {
   if (!id) return;
-  deletedIds[id] = { at: new Date().toISOString(), synced: !!synced };
+  deletedIds[id] = {
+    at: new Date().toISOString(),
+    synced: !!synced,
+    project: project ? JSON.parse(JSON.stringify(project)) : null
+  };
   saveDeletedMap();
+  renderRecycleBadge();
 }
-function unmarkDeleted(id) { delete deletedIds[id]; saveDeletedMap(); }
+function unmarkDeleted(id) { delete deletedIds[id]; saveDeletedMap(); renderRecycleBadge(); }
+// 剩余保留天数（0 表示已到期）
+function recycleRemainDays(entry) {
+  const at = entry && entry.at ? Date.parse(entry.at) : 0;
+  if (!at) return 0;
+  return Math.max(0, Math.ceil((at + RECYCLE_MS - Date.now()) / 86400000));
+}
+// 到期清理（本机）：超过 30 天的墓碑直接移除
+function purgeExpiredLocal() {
+  const now = Date.now();
+  let n = 0;
+  Object.keys(deletedIds).forEach(id => {
+    const at = Date.parse(deletedIds[id].at || '') || 0;
+    if (!at || now - at > RECYCLE_MS) { delete deletedIds[id]; n++; }
+  });
+  if (n) { saveDeletedMap(); renderRecycleBadge(); }
+  return n;
+}
+// 到期清理（云端）：由 RPC 按 30 天阈值物理删除，需写权限
+async function purgeExpiredRemote() {
+  if (!featureOn('softDelete') || !canWrite()) return 0;
+  try {
+    const { data, error } = await _sb.rpc('purge_deleted_projects', { p_code: getEditCode(), p_days: RECYCLE_DAYS });
+    if (error) {
+      if (isMissingFn(error)) console.warn('[回收站] purge_deleted_projects 未部署，跳过云端清理');
+      else console.warn('[回收站] 云端清理失败:', error.message);
+      return 0;
+    }
+    return (data && data.purged) || 0;
+  } catch (e) { console.warn('[回收站] 云端清理异常:', e.message); return 0; }
+}
+function recycleEntries() {
+  return Object.keys(deletedIds)
+    .map(id => ({ id, ...deletedIds[id], remain: recycleRemainDays(deletedIds[id]) }))
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+function renderRecycleBadge() {
+  const el = document.getElementById('recycleBadge');
+  if (!el) return;
+  const n = recycleEntries().filter(e => e.remain > 0).length;
+  el.textContent = n ? `（${n}）` : '';
+}
+// 云端恢复：清空 deleted_at
+async function sbRestoreProject(id) {
+  if (!sbEnabled()) return true;
+  const code = getEditCode();
+  if (!code) return false;
+  try {
+    const { error } = await _sb.rpc('restore_project', {
+      p_id: id, p_code: code, p_actor: actorName(), p_client: getClientId()
+    });
+    if (error) {
+      if (isMissingFn(error)) console.warn('[回收站] restore_project 未部署，请先执行回收站迁移 SQL');
+      else console.warn('[Supabase] 恢复失败:', error.message);
+      return false;
+    }
+    return true;
+  } catch (e) { console.warn('[Supabase] 恢复异常:', e.message); return false; }
+}
+// 恢复：云端成功后才从回收站取回，避免刷新后又消失
+async function restoreProject(id) {
+  if (!requireWrite('恢复项目')) return;
+  const entry = deletedIds[id];
+  if (!entry) { showToast('回收站里没有该项目'); return; }
+  const name = (entry.project && entry.project.name) || id;
+  if (sbEnabled() && getEditCode()) {
+    const ok = await sbRestoreProject(id);
+    if (!ok) { showToast(`云端恢复「${name}」失败，项目仍在回收站，可稍后重试`); return; }
+  }
+  unmarkDeleted(id);
+  if (entry.project && entry.project.id) {
+    if (!projects.some(p => p.id === id)) projects.push(entry.project);
+    persistLocal(); renderAll();
+    showToast(`已恢复「${name}」`);
+  } else if (sbEnabled()) {
+    // 旧墓碑没有快照：重新拉一次云端数据
+    sbLoadAll().then(list => {
+      projects = filterDeleted(list);
+      persistLocal(); renderAll();
+      showToast(`已从云端恢复「${name}」`);
+    }).catch(e => showToast('恢复后刷新失败：' + e.message));
+  } else {
+    showToast('该记录缺少本机快照，且未连接云端，无法恢复');
+  }
+  closeRecycleBin();
+}
+function purgeExpiredFromUI() {
+  if (!requireWrite('清理回收站')) return;
+  const n = purgeExpiredLocal();
+  purgeExpiredRemote().then(m => {
+    showToast(`已清理本机 ${n} 项${m ? `、云端 ${m} 项` : ''}过期项目`);
+    openRecycleBin();
+  });
+}
+function closeRecycleBin() { document.getElementById('recycleModal')?.remove(); }
+function openRecycleBin() {
+  document.getElementById('recycleModal')?.remove();
+  const list = recycleEntries().filter(e => e.remain > 0);
+  const el = document.createElement('div');
+  el.className = 'modal-overlay active';
+  el.id = 'recycleModal';
+  el.innerHTML = `
+    <div class="modal" style="width:640px;max-width:94vw;">
+      <div class="modal-header">
+        <div class="modal-title">♻ 回收站 · 保留 ${RECYCLE_DAYS} 天</div>
+        <button class="modal-close" onclick="closeRecycleBin()">×</button>
+      </div>
+      <div class="modal-body" style="max-height:60vh;overflow-y:auto;">
+        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;margin-bottom:10px;">
+          删除的项目不会立即消失：${RECYCLE_DAYS} 天内可由有写权限的成员恢复，到期后自动清理。
+          看板统计、阶段条、问题汇总与导出台账已排除这些项目。
+        </div>
+        ${list.length ? list.map(e => `
+          <div style="display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--border);border-radius:6px;margin-bottom:8px;">
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);">${esc((e.project && e.project.name) || e.id)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">
+                删除于 ${esc(String(e.at || '').slice(0, 16).replace('T', ' '))} · 剩余 ${e.remain} 天
+                ${e.synced ? '' : ' · <span style="color:var(--alert-urgent);">云端未同步</span>'}
+              </div>
+            </div>
+            <button class="btn btn-sm" onclick="restoreProject('${escAttr(e.id)}')">恢复</button>
+          </div>`).join('') : '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:12.5px;">回收站为空</div>'}
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="purgeExpiredFromUI()">清理到期项</button>
+        <button class="btn btn-primary" onclick="closeRecycleBin()">关闭</button>
+      </div>
+    </div>`;
+  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+}
 
 // 导入前快照：键位与读取（「导入预检」批次使用）
 const IMPORT_SNAPSHOT_KEY = STORAGE_KEY + '_import_snapshot';
@@ -2774,11 +2922,14 @@ function loadData() {
       localStorage.setItem(SEED_FLAG_KEY, '1');   // 已有数据的老用户同样打标记，避免升级时复活已删项目
     }
   } catch (e) { projects = []; }
+  // 回收站到期清理：本机超 30 天墓碑先清，云端随后异步清
+  purgeExpiredLocal();
   // 读取过滤：本地墓碑命中的项目一律不进入看板（即使数据文件里还残留）
   projects = filterDeleted(projects);
   // 如果 Supabase 可用，异步拉取并覆盖 localStorage（冲突时 Supabase 为准）
   if (sbEnabled()) {
     flushPendingDeletes();
+    purgeExpiredRemote();
     sbLoadAll().then(remoteProjects => {
       if (remoteProjects && remoteProjects.length) {
         // 按修改时间取较新的一份：上次保存若被刷新打断，本地改动不会被云端旧值覆盖
@@ -3080,7 +3231,8 @@ function applyImportDiff(parsed, diff) {
     touched.add(item.id); updated++;
   });
   if (diff.deletions.length) {
-    diff.deletions.forEach(d => markDeletedLocal(d.id, false));
+    // 删除前先把项目快照存进回收站，保证 30 天内可恢复
+    diff.deletions.forEach(d => markDeletedLocal(d.id, false, projects.find(p => p.id === d.id)));
     projects = projects.filter(p => !diff.deletions.some(d => d.id === p.id));
   }
   persistLocal(); renderAll();
@@ -3104,8 +3256,9 @@ function parseImportPayload(content, isExcel) {
     const ws = wb.Sheets[wb.SheetNames[0]];
     const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
     (aoa && aoa[0] ? aoa[0] : []).forEach(h => head.push(String(h == null ? '' : h).trim()));
-    // 新路径一律走合并解析：空白阶段不覆盖本地值，状态列写「已删除」进入删除清单
-    const merge = featureOn('softDelete') || featureOn('importPrecheck');
+    // 默认走合并解析：空白阶段不覆盖本地值，状态列写「已删除」进入删除清单
+    // 只有显式开启 legacyImportReplace（旧整表替换）时才按旧方式解析
+    const merge = !featureOn('legacyImportReplace');
     list = parseProjectSheet(aoa, { merge, deletions });
   } else {
     const data = JSON.parse(content);
@@ -3306,14 +3459,17 @@ function importData(e) {
       const parsed = parseImportPayload(reader.result, isExcel);
       if (!parsed) return;
       if (!parsed.list.length && !parsed.deletions.length) { showToast('未识别到项目数据，请确认表头与导出模板一致'); return; }
+      // 回滚路径：仅当显式开启 legacyImportReplace 时恢复旧整表替换
+      if (featureOn('legacyImportReplace')) {
+        projects = parsed.list;
+        saveData(); renderAll();
+        showToast(`已整表替换 ${parsed.list.length} 个项目`);
+        return;
+      }
       // 新路径 1：导入预检（差异预览 → 确认执行 → 快照回滚）
       if (featureOn('importPrecheck') && typeof openImportPrecheck === 'function') { openImportPrecheck(parsed, file.name); return; }
-      // 新路径 2：软删除开启时改为差异合并 + 显式删除清单
-      if (featureOn('softDelete')) { runImportMerge(parsed); return; }
-      // 旧路径（默认）：整表替换
-      projects = parsed.list;
-      saveData(); renderAll();
-      showToast(`已导入 ${parsed.list.length} 个项目`);
+      // 默认：差异合并，缺失项保留，只有显式删除清单才删除
+      runImportMerge(parsed);
     } catch (err) { showToast('解析失败：' + err.message); }
   };
   if (isExcel) reader.readAsArrayBuffer(file); else reader.readAsText(file);
@@ -4086,7 +4242,18 @@ function saveProject() {
 }
 
 // ===== 删除 =====
-function confirmDelete(id) { deleteTargetId = id; document.getElementById('confirmOverlay').classList.add('active'); }
+function confirmDelete(id) {
+  deleteTargetId = id;
+  const p = projects.find(x => x.id === id);
+  const name = p ? p.name : id;
+  const txt = document.getElementById('confirmText');
+  if (txt) {
+    txt.textContent = featureOn('softDelete')
+      ? `确定删除「${name}」？项目会进入回收站保留 ${RECYCLE_DAYS} 天，期间可由有写权限的成员恢复；删除后看板统计、阶段条、问题汇总与导出台账都不再包含它。`
+      : `确定删除「${name}」？当前为旧路径：仅从本机移除，不会通知云端（刷新后可能重新出现）；看板统计、阶段条、问题汇总与导出台账将不再包含它。`;
+  }
+  document.getElementById('confirmOverlay').classList.add('active');
+}
 function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('active'); deleteTargetId = null; }
 function doDelete() {
   if (!requireWrite('删除项目')) return;
@@ -4110,7 +4277,7 @@ async function softDeleteProject(id) {
     cloudOk = await sbDeleteProject(id);
     setSaveState(cloudOk ? '已保存' : '云端未同步');
   }
-  markDeletedLocal(id, cloudOk);
+  markDeletedLocal(id, cloudOk, p);   // 存快照，进 30 天回收站
   projects = projects.filter(x => x.id !== id);
   persistLocal();
   closeConfirm(); backToDashboard();
@@ -4274,6 +4441,7 @@ async function connectBackend() {
       localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
       renderAll();
       flushPendingWeekly();   // 连接成功后补推本机未同步周报
+      purgeExpiredRemote();   // 连接成功后按 30 天阈值清理云端回收站
     }
     showToast(`已连接云端，同步 ${remote.length} 个项目`);
   } catch (e) { showToast('数据同步失败：' + e.message); }
