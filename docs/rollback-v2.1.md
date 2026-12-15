@@ -6,7 +6,9 @@
 | 项 | 分支 | 开关（localStorage `finance_transport_dashboard_features`） | SQL 迁移 |
 | --- | --- | --- | --- |
 | 1 软删除 | `feat/v2.1-soft-delete` | `softDelete` | `supabase/migrations/20261215_v2.1_soft_delete.sql` / `_down.sql` |
+| 1b 回收站（30 天） | `feat/v2.1-recycle-bin` | 跟随 `softDelete` | `supabase/migrations/20261215_v2.1_recycle_bin.sql` / `_down.sql` |
 | 2 导入预检与快照回滚 | `feat/v2.1-import-precheck` | `importPrecheck` | 无（纯前端 + localStorage 快照） |
+| 2b 导入默认合并 | `feat/v2.1-recycle-bin` | 默认开启；回滚开关 `legacyImportReplace`（默认关） | 无 |
 | 3 周报真保存 | `feat/v2.1-weekly-save` | `weeklySave` | `supabase/migrations/20261215_v2.1_weekly_save.sql` / `_down.sql` |
 
 > 开关入口：看板「🔌 后端」弹窗 →「v2.1 新路径开关」。默认全部关闭，关闭时走原有旧路径。
@@ -51,9 +53,36 @@ location.reload();
 
 **验证**：删除一个测试项目 → 列表消失、刷新不复活 → 云端 `select id, deleted_at from projects where id='...'` 有值 → 关闭开关后旧路径仍可正常删除（仅本机移除）。
 
+### 1b. 30 天回收站（提交 D）
+
+**改动**：删除时把项目完整快照写入本地墓碑（`finance_transport_dashboard_deleted[id].project`），提供「🔌 后端 → 🧯 数据安全 → ♻ 回收站」：列出剩余天数、恢复、清理到期项；`restore_project` / `purge_deleted_projects` RPC 负责云端恢复与 30 天物理清理。统计卡、阶段条、问题汇总、看板与导出台账全部基于 `projects`，删除项已在读取层过滤。删除确认文案写明「进入回收站 30 天、可恢复、统计/阶段条/问题汇总/导出均不再包含」。
+
+**回滚步骤**
+
+1. 关 `softDelete` 开关：删除回到「仅本机移除」，回收站入口不再有新增数据（历史墓碑仍参与过滤）。
+2. 代码级回退：`git revert <提交D>`；如仍需保留导入默认合并，单独 revert 该部分或改回旧整表替换开关。
+3. 数据库回退：执行 `supabase/migrations/20261215_v2.1_recycle_bin_down.sql`（只删两个 RPC，不动 `deleted_at`）。
+4. 彻底放弃回收站：先全量 JSON 备份，再按需清理本机墓碑：
+   ```js
+   localStorage.removeItem('finance_transport_dashboard_deleted');
+   location.reload();
+   ```
+
+**验证**：删除后回收站显示项目与剩余天数 → 恢复后回到看板且统计/阶段条/问题汇总/导出一致 → 将墓碑 `at` 改为 40 天前后刷新，本机与云端到期项被清理。
+
+> 注意：`purge_deleted_projects` 会物理删除超期行，属不可恢复操作；无编辑口令时前后端都不会调用。
+
+### 1c. 导入默认「缺失项保留」（提交 D）
+
+**改动**：Excel/JSON 导入默认走差异合并——表中未出现的本机项目保留，只有状态列写「已删除」的行（显式删除清单）才会删除；行级勾选删除按任务书后置，本批不做。旧整表替换保留为回滚开关 `legacyImportReplace`（默认关闭）。
+
+**回滚步骤**：仅需开启 `legacyImportReplace` 开关即可恢复旧整表替换；或 `git revert <提交D>` 中导入部分。开关关闭时不会删除任何未在删除清单中的项目。
+
+**验证**：导入只含 1 个项目的表 → 其余本机项目保留；加入一行状态「已删除」→ 仅该项目进回收站；开启 `legacyImportReplace` → 回到整表替换。
+
 ## 2. Excel 导入预检与快照回滚（提交 B）
 
-**改动**：`importPrecheck` 开关开启后，导入改为「解析 → 校验（必需列）→ 差异预览（新增/更新/冲突/删除/无变化）→ 确认执行」；执行前把当前 `projects` 与删除墓碑写入本机快照 `finance_transport_dashboard_import_snapshot`，可在「🔌 后端 → 🧯 数据安全 → ↩ 回滚上次导入快照」一键恢复。写操作统一走 `requireWrite`，只读模式无法打开预检。
+**改动**：`importPrecheck` 开关开启后，导入改为「解析 → 校验（必需列）→ 差异预览（新增/更新/冲突/删除/无变化）→ 确认执行」；执行前把当前 `projects` 与删除墓碑写入本机快照 `finance_transport_dashboard_import_snapshot`，可在「🔌 后端 → 🧯 数据安全 → ↩ 回滚上次导入快照」一键恢复。写操作统一走 `requireWrite`，只读模式无法打开预检。删除项进入回收站（见 1b），可按项目恢复。
 
 **回滚步骤**
 
