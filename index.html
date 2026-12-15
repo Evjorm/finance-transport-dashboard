@@ -2465,9 +2465,9 @@ async function refreshProjectFromServer(p) {
 }
 
 async function sbUpsertWeekly(pid, stageKey, weekKey, progress, problem, recorder, progressDate) {
-  if (!sbEnabled()) return;
+  if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return;
+  if (!code) return true;
   try {
     const { error } = await _sb.rpc('save_weekly', {
       p_row: {
@@ -2477,8 +2477,41 @@ async function sbUpsertWeekly(pid, stageKey, weekKey, progress, problem, recorde
       },
       p_code: code
     });
-    if (error) console.warn('[Supabase] weekly_progress 保存失败:', error.message);
-  } catch (e) { console.warn('[Supabase] weekly_progress 异常:', e.message); }
+    if (error) { console.warn('[Supabase] weekly_progress 保存失败:', error.message); return false; }
+    return true;
+  } catch (e) { console.warn('[Supabase] weekly_progress 异常:', e.message); return false; }
+}
+
+// 周报失败重试：从项目里按 weekKey 取最新记录重发
+async function retryWeekly(pid, stageKey, weekKey) {
+  const proj = projects.find(p => p.id === pid);
+  const rec = (proj?.stages?.[stageKey]?.weeklyProgress || []).find(r => r.weekKey === weekKey);
+  if (!rec) { showToast('未找到该周进度记录，请刷新后重试'); return; }
+  if (!sbEnabled() || !getEditCode()) { showToast('未连接云端或未填编辑口令，无法重试'); return; }
+  setSaveState('重试中...', true);
+  const ok = await sbUpsertWeekly(pid, stageKey, weekKey, rec.progress, rec.problem, rec.recorder, rec.date);
+  rec.synced = !!ok;
+  rec.updatedAt = Date.now();
+  persistLocal(); renderDetail(pid);
+  setSaveState(ok ? '已保存' : '周报未同步');
+  if (ok) showToast(`重试成功（${weekKey}）`);
+  else showToastRetry(`仍然失败（${weekKey}），点此再试`, () => retryWeekly(pid, stageKey, weekKey));
+}
+// 加载时补推上次未同步的周报
+async function flushPendingWeekly() {
+  if (!featureOn('weeklySave') || !canWrite()) return;
+  const pending = [];
+  projects.forEach(p => Object.keys(p.stages || {}).forEach(sk => {
+    (p.stages[sk].weeklyProgress || []).forEach(r => {
+      if (r && r.weekKey && r.synced === false) pending.push({ pid: p.id, sk, r });
+    });
+  }));
+  if (!pending.length) return;
+  for (const { pid, sk, r } of pending) {
+    const ok = await sbUpsertWeekly(pid, sk, r.weekKey, r.progress, r.problem, r.recorder, r.date);
+    if (ok) { r.synced = true; r.updatedAt = Date.now(); }
+  }
+  persistLocal();
 }
 
 // ===== v2.1 软删除：云端 delete_project RPC =====
@@ -2710,7 +2743,9 @@ async function sbLoadAll() {
     if (!wpMap[w.project_id][w.stage_key]) wpMap[w.project_id][w.stage_key] = [];
     wpMap[w.project_id][w.stage_key].push({
       weekKey: w.week_key, date: w.progress_date,
-      progress: w.note || '', problem: w.problem || '', recorder: w.recorder || ''
+      progress: w.note || '', problem: w.problem || '', recorder: w.recorder || '',
+      updatedAt: w.updated_at ? (Date.parse(w.updated_at) || 0) : 0,
+      synced: true
     });
   });
   (rows || []).forEach(setServerBase);   // 记录服务端基线：字段级冲突检测与增量保存的比对依据
@@ -2718,7 +2753,7 @@ async function sbLoadAll() {
   local.forEach(p => {
     const perStage = wpMap[p.id];
     if (perStage) Object.keys(perStage).forEach(sk => {
-      if (p.stages[sk]) p.stages[sk].weeklyProgress = perStage[sk].sort((a, b) => a.date < b.date ? -1 : 1);
+      if (p.stages[sk]) p.stages[sk].weeklyProgress = mergeWeeklyLists([], perStage[sk], true);
     });
   });
   return filterDeleted(local);   // 读取过滤：墓碑 + deleted_at 行都不进入看板
@@ -2750,7 +2785,17 @@ function loadData() {
         const localMap = Object.fromEntries(projects.map(p => [p.id, p]));
         const needPush = [];   // 本地较新但云端落后的项目，稍后自动补写
         remoteProjects.forEach(rp => {
-          const li = localMap[rp.id]?.stages?.delivery?.issue;
+          const lp = localMap[rp.id];
+          if (!lp) return;
+          // 周报按 updatedAt 合并（不是整段覆盖）：云端旧记录不会冲掉本机未同步的新记录
+          Object.keys(rp.stages || {}).forEach(sk => {
+            const localWk = lp.stages?.[sk]?.weeklyProgress || [];
+            const remoteWk = rp.stages[sk].weeklyProgress || [];
+            if (localWk.length || remoteWk.length) {
+              rp.stages[sk].weeklyProgress = mergeWeeklyLists(localWk, remoteWk, true);
+            }
+          });
+          const li = lp.stages?.delivery?.issue;
           if (!li) return;
           const ri = rp.stages?.delivery?.issue;
           const localNewer = !ri || (li.updatedAt || 0) > (ri.updatedAt || 0);
@@ -2770,6 +2815,7 @@ function loadData() {
         if (needPush.length && getEditCode()) {
           needPush.forEach(p => sbSaveIssue(p).then(ok => { if (ok) refreshProjectBase(p.id); }));
         }
+        flushPendingWeekly();   // 上次没同步成功的周报，进入页面时补推一次
       }
     }).catch(err => console.warn('[Supabase] 拉取失败，继续用 localStorage:', err.message));
   }
@@ -3304,12 +3350,37 @@ function saveWeeklyProgress(pid, stageKey, progress, problem) {
   const list = proj.stages[stageKey].weeklyProgress;
   // 本周已存在则更新，否则追加
   const exist = list.find(r => r.weekKey === wk);
-  if (exist) { exist.progress = progress; exist.problem = problem; exist.recorder = recorder; exist.date = today; }
-  else list.push({ weekKey: wk, date: today, progress, problem, recorder });
+  let rec;
+  if (exist) { exist.progress = progress; exist.problem = problem; exist.recorder = recorder; exist.date = today; rec = exist; }
+  else { rec = { weekKey: wk, date: today, progress, problem, recorder }; list.push(rec); }
+  // 新路径：等云端结果再提示；失败保留记录并可重试
+  if (featureOn('weeklySave')) { saveWeeklyCloud(pid, stageKey, wk, rec); return; }
+  // 旧路径（默认）：先提示成功，云端异步补写
   saveData(); renderDetail(pid);
   showToast(`进度已保存（${wk}）`);
-  // Supabase 同步 weekly_progress 子表
   sbUpsertWeekly(pid, stageKey, wk, progress, problem, recorder, today);
+}
+
+// 周报真保存：await save_weekly 成功后才提示成功；失败记录 synced=false 并给重试入口
+async function saveWeeklyCloud(pid, stageKey, wk, rec) {
+  rec.updatedAt = Date.now();
+  if (!sbEnabled() || !getEditCode()) {
+    rec.synced = true;            // 纯本机模式：不存在云端同步问题
+    persistLocal(); renderDetail(pid);
+    showToast(`进度已保存到本机（${wk}）`);
+    return true;
+  }
+  rec.synced = false;
+  persistLocal(); renderDetail(pid);
+  setSaveState('保存中...', true);
+  const ok = await sbUpsertWeekly(pid, stageKey, wk, rec.progress, rec.problem, rec.recorder, rec.date);
+  rec.synced = !!ok;
+  rec.updatedAt = Date.now();
+  persistLocal(); renderDetail(pid);
+  setSaveState(ok ? '已保存' : '周报未同步');
+  if (ok) { showToast(`进度已保存并同步云端（${wk}）`); return true; }
+  showToastRetry(`周报未同步到云端（${wk}），改动已在本机，点此重试`, () => retryWeekly(pid, stageKey, wk));
+  return false;
 }
 
 function getStageStatus(proj, stageKey) {
@@ -3787,6 +3858,7 @@ function renderDetail(id) {
           <div style="display:flex;align-items:center;gap:10px;width:100%;">
             <span class="ph-week">${esc(r.weekKey)}</span>
             <span class="ph-date">${esc(r.date)}</span>
+            ${r.synced === false ? '<span style="color:var(--alert-urgent);font-size:10.5px;">· 未同步</span>' : ''}
             <span style="color:var(--text-muted);font-size:11px;margin-left:auto;">记录人：${esc(r.recorder || '—')}</span>
           </div>
           <div style="font-size:12px;color:var(--text-primary);width:100%;"><span style="color:var(--accent-teal);">进展：</span>${esc(r.progress || '')}</div>
@@ -4198,10 +4270,10 @@ async function connectBackend() {
     const remote = await sbLoadAll();
     if (remote.length) {
       projects = filterDeleted(remote);
-
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
       localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
       renderAll();
+      flushPendingWeekly();   // 连接成功后补推本机未同步周报
     }
     showToast(`已连接云端，同步 ${remote.length} 个项目`);
   } catch (e) { showToast('数据同步失败：' + e.message); }
@@ -4341,6 +4413,22 @@ function showToast(msg) {
   t.className = 'toast'; t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2500);
+}
+// 带「重试」按钮的失败提示：周报写云端失败时使用，10 秒后自动消失
+function showToastRetry(msg, onRetry) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.cssText = 'display:flex;align-items:center;gap:10px;max-width:420px;border-color:var(--alert-urgent);';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-sm';
+  btn.textContent = '重试';
+  btn.style.cssText = 'flex-shrink:0;border-color:var(--alert-urgent);color:var(--alert-urgent);';
+  btn.onclick = () => { t.remove(); onRetry(); };
+  t.appendChild(span); t.appendChild(btn);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 10000);
 }
 
 // ===== 实时时钟 =====

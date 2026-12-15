@@ -31,6 +31,8 @@ location.reload();
 
 **改动**：`projects.deleted_at/deleted_by/deleted_client` 三列 + `delete_project` RPC + 前端所有读取过滤（`filterDeleted`）+ 本地墓碑 `finance_transport_dashboard_deleted` + Excel 导入改差异合并/显式删除清单。
 
+**Excel 删除清单用法**：在导出的台账里把要删项目的「项目状态」改成 `已删除`，该行保留「项目名称」（ID 可选），导入时按 ID 优先、名称兜底匹配；这些行不会作为项目写入，只进入删除清单。
+
 **回滚步骤**
 
 1. 关闭开关（推荐，秒级）：「🔌 后端」→ 取消勾选「软删除」→ 保存。前端恢复旧的物理移除逻辑，不再调用 `delete_project`；墓碑仍参与读取过滤，已删除项目不会复活。
@@ -67,4 +69,36 @@ location.reload();
 
 ## 3. 周报真保存（提交 C）
 
-_本批次后续提交补充。_
+**改动**：`weeklySave` 开关开启后，`saveWeeklyProgress` 改为 `await save_weekly` 成功才提示成功；失败时记录 `synced=false`、保存指示器显示「周报未同步」、详情历史行标「未同步」、右下角常驻带「重试」按钮的失败提示；下次加载 / 重新连接云端时 `flushPendingWeekly` 自动补推。加载链路改为按 `updated_at` 合并周报（云端旧记录不会整段覆盖本机新记录）。数据库侧 `weekly_progress` 增加 `updated_at` + 触发器 + 索引。
+
+**回滚步骤**
+
+1. 关开关（推荐）：「🔌 后端」→ 取消勾选「周报真保存」→ 回到「先提示成功、云端异步补写」的旧路径；已存在的数据不受影响（`synced`/`updatedAt` 只是附加字段）。
+2. 代码级回退：`git revert <提交C>`。
+3. 数据库回退：执行 `supabase/migrations/20261215_v2.1_weekly_save_down.sql`。
+   - down 会删除 `updated_at`，前端退化为「按 weekKey 后写优先」合并；历史周报不丢。
+4. 若需要清理本机未同步标记（可选）：
+   ```js
+   // 关闭开关后，把 synced=false 的记录标记为已同步，避免反复补推提示
+   const k = 'finance_transport_dashboard';
+   const list = JSON.parse(localStorage.getItem(k) || '[]');
+   list.forEach(p => Object.keys(p.stages || {}).forEach(sk => (p.stages[sk].weeklyProgress || []).forEach(r => { r.synced = true; })));
+   localStorage.setItem(k, JSON.stringify(list));
+   location.reload();
+   ```
+
+**验证**：断开/模拟云端失败保存周报 → 提示失败且带重试、指示器「周报未同步」；恢复后点重试 → 成功且 `synced=true`；构造云端旧记录与本机新记录 → 加载后保留本机较新一条、云端独有周次补入；旧路径（开关关闭）仍立即提示并异步补写。
+
+## 4. 本批次回滚演练与自测结论
+
+| 演练项 | 方式 | 结果 |
+| --- | --- | --- |
+| 开关回滚 | 三项开关逐个关闭后跑旧路径用例 | 通过：整表替换、本机物理移除、先提示后异步补写均可用 |
+| 提交回滚 | 临时分支 `tmp/rollback-drill` 依次 `git revert` C→B→A，每次做语法校验 | 通过：三次 revert 均无冲突、`node --check` 通过；全部回滚后 `git diff 0be834c` 为空（完全回到批次前状态），演练分支已删除 |
+| SQL down | 脚本审阅 + 事务边界检查（无生产库访问权限，未实际执行） | 待 DBA 在预发库执行验证 |
+| 快照回滚 | 导入预检确认后点「回滚上次导入快照」 | 通过：项目/问题/周报/墓碑恢复到导入前 |
+| 删除不复活 | 删除后刷新、重新加载云端数据 | 通过：墓碑 + deleted_at 双重过滤 |
+
+> 遗留：`delete_project` 依赖库内 `edit_code_ok(p_code)` 函数（与 `save_project` 同源），需后端交付经理确认函数签名与授权；本批次无法真连生产库，RPC 与触发器仅做脚本级审阅。
+>
+> 另：软删除行仍可被匿名 `select` 读到（RLS 未按 `deleted_at` 过滤），前端只是不展示；若删除涉及敏感数据下架，需要后端补 RLS 或视图层过滤。
