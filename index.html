@@ -658,6 +658,41 @@ body {
   .bpm-flow-arrow { display: none; }
   .bpm-flow-card { flex: 1 1 40%; }
 }
+/* ===== 打印（v2.1）：白底黑字，隐藏操作区，卡片与问题行避免跨页 ===== */
+@media print {
+  @page { margin: 12mm; }
+  /* 打印时切换为浅色变量，保证正文黑字可读 */
+  :root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f6f6f6;
+    --border: #cccccc;
+    --border-light: #999999;
+    --text-primary: #000000;
+    --text-secondary: #222222;
+    --text-muted: #555555;
+  }
+  body { background: #ffffff !important; color: #000000 !important; }
+  /* 顶栏只保留标题与日期，隐藏操作区（变更日志/后端/分享/物料/导入导出/新增） */
+  .topbar { position: static; background: #ffffff; border-bottom: 1px solid #999999; }
+  .topbar-right, .save-indicator, .version-badge,
+  .filter-bar, .issue-board-head .ib-btn, .bpm-flow-toggle, .issue-board-sub,
+  .detail-back, .detail-actions, .stage-actions, .progress-input-row,
+  .materials-block, .due-edit-btn, .node-check, .issue-board-arrow,
+  .modal-overlay, .toast { display: none !important; }
+  /* 卡片纵向排列，避免网格压缩导致的截断 */
+  .project-grid { display: block !important; }
+  /* 卡片、问题行、阶段块不跨页断开 */
+  .project-card, .stat-card, .sp-card, .issue-table tr, .timeline-stage,
+  .card-issue, .card-weekly, .bpm-flow { break-inside: avoid; page-break-inside: avoid; }
+  /* 禁用入场动画，避免打印快照停在 opacity:0 的初始帧导致卡片空白 */
+  .project-card, .detail-view, .modal { animation: none !important; opacity: 1 !important; }
+  .project-card { margin-bottom: 10px; box-shadow: none !important; transform: none !important; }
+  .issue-table th, .issue-table td { border: 1px solid #999999; }
+  .issue-board-body { overflow: visible; }
+  /* 流程总览打印时展开，便于纸质存档 */
+  .bpm-flow-body { display: block !important; }
+}
 </style>
 </head>
 <body>
@@ -673,7 +708,7 @@ body {
   </div>
   <div class="topbar-right">
     <div class="topbar-date" id="topbarClock">14:03:05</div>
-    <div class="version-badge" title="版本标记，不可更改">v2.0 · <span class="vb-owner">金融交通事业部</span></div>
+    <div class="version-badge" title="版本标记，不可更改">v2.1 · <span class="vb-owner">金融交通事业部</span></div>
     <div class="save-indicator" id="saveIndicator">已就绪</div>
     <button class="btn btn-sm" onclick="openChangeLog()" title="查看每次改动的操作人、时间与字段前后值">🗒 变更日志</button>
     <button class="btn btn-sm" onclick="openBackendModal()" id="backendBtn" title="配置云端后端，实现多人实时协同">🔌 后端 只读</button>
@@ -686,21 +721,21 @@ body {
   </div>
 </div>
 
-<!-- 统计概览 -->
+<!-- 统计概览（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stats-row" id="statsRow">
-  <div class="stat-card total"><span class="stat-label">项目总数</span><span class="stat-value" id="statTotal">6</span></div>
-  <div class="stat-card clickable urgent" onclick="openStatDetail('urgent')"><span class="stat-label">紧急（今日到期）</span><span class="stat-value" id="statUrgent">0</span></div>
-  <div class="stat-card clickable upcoming" onclick="openStatDetail('upcoming')"><span class="stat-label">即将到期（3天内）</span><span class="stat-value" id="statUpcoming">0</span></div>
-  <div class="stat-card clickable overdue" onclick="openStatDetail('overdue')"><span class="stat-label">已逾期</span><span class="stat-value" id="statOverdue">5</span></div>
+  <div class="stat-card total"><span class="stat-label">项目总数</span><span class="stat-value" id="statTotal">—</span></div>
+  <div class="stat-card clickable urgent" data-action="stat-detail" data-stat-type="urgent"><span class="stat-label">紧急（今日到期）</span><span class="stat-value" id="statUrgent">—</span></div>
+  <div class="stat-card clickable upcoming" data-action="stat-detail" data-stat-type="upcoming"><span class="stat-label">即将到期（3天内）</span><span class="stat-value" id="statUpcoming">—</span></div>
+  <div class="stat-card clickable overdue" data-action="stat-detail" data-stat-type="overdue"><span class="stat-label">已逾期</span><span class="stat-value" id="statOverdue">—</span></div>
 </div>
 
-<!-- 阶段进展展示 -->
+<!-- 阶段进展展示（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stage-progress-row">
-  <div class="sp-card sp-pre" data-stage="preSelection" onclick="filterByStage('preSelection')"><span class="sp-dot"></span><span class="sp-label">标前遴选</span><span class="sp-value" id="spPre">0</span></div>
-  <div class="sp-card sp-bid" data-stage="bidding" onclick="filterByStage('bidding')"><span class="sp-dot"></span><span class="sp-label">投标</span><span class="sp-value" id="spBid">0</span></div>
-  <div class="sp-card sp-sign" data-stage="signing" onclick="filterByStage('signing')"><span class="sp-dot"></span><span class="sp-label">签约</span><span class="sp-value" id="spSign">5</span></div>
-  <div class="sp-card sp-deliver" data-stage="delivery" onclick="filterByStage('delivery')"><span class="sp-dot"></span><span class="sp-label">交付</span><span class="sp-value" id="spDeliver">0</span></div>
-  <div class="sp-card sp-pay" data-stage="payment" onclick="filterByStage('payment')"><span class="sp-dot"></span><span class="sp-label">回款</span><span class="sp-value" id="spPay">0</span></div>
+  <div class="sp-card sp-pre" data-stage="preSelection" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">标前遴选</span><span class="sp-value" id="spPre">—</span></div>
+  <div class="sp-card sp-bid" data-stage="bidding" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">投标</span><span class="sp-value" id="spBid">—</span></div>
+  <div class="sp-card sp-sign" data-stage="signing" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">签约</span><span class="sp-value" id="spSign">—</span></div>
+  <div class="sp-card sp-deliver" data-stage="delivery" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">交付</span><span class="sp-value" id="spDeliver">—</span></div>
+  <div class="sp-card sp-pay" data-stage="payment" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">回款</span><span class="sp-value" id="spPay">—</span></div>
 </div>
 
 <!-- 问题汇总（重点项目问题闭环） -->
@@ -787,229 +822,7 @@ body {
 
 <!-- 看板视图 -->
 <div class="dashboard-view" id="dashboardView">
-  <div class="project-grid" id="projectGrid" style="display: grid;">
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('_smoke')">
-        <div class="card-header">
-          <div class="card-title">test</div>
-          <div class="card-desc"></div>
-        </div>
-        <div class="card-persons">
-          <span>👤 未指派</span>
-          <span>👔 未指派</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label " data-stage="bidding">投标</div><div class="stage-label " data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg terminated"></div><div class="stage-seg progress"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">标前遴选</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">—</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row terminated">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status terminated">已终止</span>
-            <span class="si-date">—</span>
-            <span class="si-days normal"></span>
-          </div>
-          
-          <div class="stage-info-row progress">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status progress">进行中</span>
-            <span class="si-date">—</span>
-            <span class="si-days progress"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260102')">
-        <div class="card-header">
-          <div class="card-title">西安高铁东站智慧交通设备采购</div>
-          <div class="card-desc">西安高铁东站智慧交通相关硬件设备采购</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 张涛</span>
-          <span>👔 李明</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/01/20</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/10</span>
-            <span class="si-days overdue">逾期234天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260201')">
-        <div class="card-header">
-          <div class="card-title">省级视频云联网监测云网资源</div>
-          <div class="card-desc">省级视频云联网监测平台云网资源建设</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 王芳</span>
-          <span>👔 张伟</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/02/25</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/04/01</span>
-            <span class="si-days overdue">逾期212天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260202')">
-        <div class="card-header">
-          <div class="card-title">大模型平台建设</div>
-          <div class="card-desc">交通行业大模型训练与推理平台建设</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 王芳</span>
-          <span>👔 张伟</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/01</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/04/15</span>
-            <span class="si-days overdue">逾期198天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260301')">
-        <div class="card-header">
-          <div class="card-title">高速公路联网收费运维</div>
-          <div class="card-desc">陕西省高速公路联网收费系统年度运维服务</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 刘强</span>
-          <span>👔 赵军</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/15</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/04/20</span>
-            <span class="si-days overdue">逾期193天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div>
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('head_HT20260101')">
-        <div class="card-header">
-          <div class="card-title">西安高铁东站智慧交通软件开发</div>
-          <div class="card-desc">西安高铁东站智慧交通平台软件开发与系统集成</div>
-        </div>
-        <div class="card-persons">
-          <span>👤 张涛</span>
-          <span>👔 李明</span>
-        </div>
-        <div class="stage-labels"><div class="stage-label done" data-stage="preSelection">标前遴选</div><div class="stage-label done" data-stage="bidding">投标</div><div class="stage-label done" data-stage="signing">签约</div><div class="stage-label " data-stage="delivery">交付</div><div class="stage-label " data-stage="payment">回款</div></div>
-        <div class="stage-bar"><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg done"></div><div class="stage-seg pending"></div><div class="stage-seg pending"></div></div>
-        <div class="stage-info-block">
-          
-          <div class="stage-info-row done">
-            <span class="si-label">上一阶段</span>
-            <span class="si-name">投标</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/01/20</span>
-            <span class="si-days done">已完成</span>
-          </div>
-          <div class="stage-info-row done">
-            <span class="si-label">当前阶段</span>
-            <span class="si-name">签约</span>
-            <span class="si-status done">已完成</span>
-            <span class="si-date">2026/03/10</span>
-            <span class="si-days overdue">逾期234天</span>
-          </div>
-          
-          <div class="stage-info-row pending">
-            <span class="si-label">下一阶段</span>
-            <span class="si-name">交付</span>
-            <span class="si-status pending">待启动</span>
-            <span class="si-date">—</span>
-            <span class="si-days pending"></span>
-          </div>
-        </div>
-      </div></div>
+  <div class="project-grid" id="projectGrid" style="display: grid;"></div>
 </div>
 
 <!-- 详情视图 -->
@@ -1105,6 +918,18 @@ body {
         <div style="margin-bottom:12px;">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">记录人姓名（录入周进度时自动填充）</div>
           <input id="backendRecorderInput" type="text" placeholder="如：张三" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-size:12px;color:var(--text-primary);">
+        </div>
+        <div style="margin-bottom:12px;border-top:1px solid var(--border);padding-top:12px;">
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;">v2.1 新路径开关（默认关闭；回滚只需关闭，无需改代码）</div>
+          <div id="featurePanel"></div>
+        </div>
+        <div style="margin-bottom:12px;font-size:11.5px;color:var(--text-muted);line-height:1.9;background:rgba(212,168,67,0.06);border-left:3px solid var(--accent-gold);padding:10px 12px;border-radius:4px;">
+          <div style="font-weight:600;color:var(--text-primary);margin-bottom:6px;">🧯 数据安全</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <button class="btn btn-sm" type="button" onclick="backupAllJson('manual')">⬇ 全量 JSON 备份</button>
+            <button class="btn btn-sm" type="button" onclick="openImportSnapshot()">↩ 回滚上次导入快照</button>
+          </div>
+          <div id="snapshotInfo" style="font-size:11px;color:var(--text-muted);"></div>
         </div>
         <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;background:rgba(59,130,246,0.06);border-left:3px solid var(--accent-blue);padding:10px 12px;border-radius:4px;">
           <p>💡 获取 AnonKey：本机 PowerShell 运行</p>
@@ -1410,7 +1235,13 @@ const FOCUS_PROJECTS = [
   }
 ];
 
-// 把重点项目并入 projects：无则新建，有则更新其交付阶段的问题闭环信息
+// 深拷贝内置数据，避免业务侧改动反向污染常量（改期/节点完成只作用于项目副本）
+function cloneData(v) {
+  return typeof structuredClone === 'function' ? structuredClone(v) : JSON.parse(JSON.stringify(v));
+}
+
+// 把重点项目并入 projects：仅在首次播种时调用（不在 renderAll 中执行），
+// 无则新建，有则只补交付阶段的问题闭环信息（深拷贝），不覆盖已有业务数据
 function ensureFocusProjects() {
   FOCUS_PROJECTS.forEach(fp => {
     const targetId = fp.matchId || fp.id;
@@ -1419,7 +1250,7 @@ function ensureFocusProjects() {
       exist.stages = exist.stages || {};
       const d = exist.stages.delivery = exist.stages.delivery || {};
       d.started = true;
-      if (!d.issue) d.issue = fp.issue;         // 仅首次播种：已有问题数据（改期/节点状态）不覆盖
+      if (!d.issue) d.issue = cloneData(fp.issue);   // 仅首次播种：已有问题数据（改期/节点状态）不覆盖
       if (!d.deliverDate) d.deliverDate = fp.issue.dueDate;
       return;
     }
@@ -1431,7 +1262,7 @@ function ensureFocusProjects() {
         preSelection: { preSelectionDone: '2026-01-01', completed: true, started: true },
         bidding: { bidDate: '2026-02-01', bidResult: 'won', completed: true, started: true },
         signing: { signDate: '2026-06-30', completed: true, started: true },
-        delivery: { deliverDate: fp.issue.dueDate, started: true, completed: false, issue: fp.issue },
+        delivery: { deliverDate: fp.issue.dueDate, started: true, completed: false, issue: cloneData(fp.issue) },
         payment: { started: false }
       }
     });
@@ -1463,7 +1294,7 @@ function dueCell(x, pid, idx) {
     return `<div class="due-main">${due ? formatDate(due) : '—'}</div>
       <span class="due-tag done">已完成${/^\d{4}-\d{2}-\d{2}$/.test(x.doneDate || '') ? ' ' + formatDate(x.doneDate).slice(5) : ''}</span>`;
   }
-  const btn = `<button class="due-edit-btn" title="修改完成时间点" onclick="event.stopPropagation();editIssueDue('${pid}',${idx})">改期</button>`;
+  const btn = `<button class="due-edit-btn" title="修改完成时间点" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">改期</button>`;
   if (!due) return `<span>未设定</span>${btn}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return `<span>${esc(due)}</span>${btn}`;  // 文本型时间点不参与逾期计算
   const tag = dueTag(due);
@@ -1504,10 +1335,10 @@ function editIssueDue(pid, idx) {
   if (!cell || !item) return;
   const val = /^\d{4}-\d{2}-\d{2}$/.test(item.due || '') ? item.due : todayStr();
   cell.innerHTML = `
-    <input type="date" class="due-edit-input" value="${val}">
+    <input type="date" class="due-edit-input" value="${escAttr(val)}">
     <div class="due-edit-actions">
-      <button class="due-edit-ok" onclick="saveIssueDue('${pid}',${idx},this.closest('td').querySelector('input').value)">保存</button>
-      <button onclick="renderIssueBoard()">取消</button>
+      <button class="due-edit-ok" data-action="save-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">保存</button>
+      <button data-action="cancel-due">取消</button>
     </div>`;
   const inp = cell.querySelector('input');
   inp.focus();
@@ -1530,9 +1361,7 @@ function saveIssueDue(pid, idx, val) {
     it.dueDate = dates[0];
     if (p.stages.delivery) p.stages.delivery.deliverDate = dates[0];
   }
-  // 同步常量，避免 renderAll 时被 ensureFocusProjects 覆盖
-  const fp = FOCUS_PROJECTS.find(f => (f.matchId || f.id) === p.id);
-  if (fp) fp.issue = it;
+  // 种子常量不再参与渲染同步（播种已完成，FOCUS_PROJECTS 保持原始模板）
   touchIssue(it);            // 打上修改时间，用于和云端比较新旧
   saveIssueData(p.id, { op: '节点改期', summary: `完成时间点改期：${item.origDue || '未设定'} → ${val}` }); renderAll();
   const delay = /^\d{4}-\d{2}-\d{2}$/.test(item.origDue || '') ? daysBetween(item.origDue, val) : 0;
@@ -1549,9 +1378,6 @@ function toggleIssueNode(pid, idx) {
   item.done = !item.done;
   if (item.done) item.doneDate = todayStr();
   else delete item.doneDate;
-  // 同步常量，保持同一会话内数据一致
-  const fp = FOCUS_PROJECTS.find(f => (f.matchId || f.id) === p.id);
-  if (fp) fp.issue = it;
   touchIssue(it);            // 打上修改时间，用于和云端比较新旧
   saveIssueData(p.id, { op: item.done ? '节点完成' : '取消节点完成', summary: `${item.node || ('节点' + (idx + 1))}：${item.done ? '标记完成' : '取消完成'}` }); renderAll();
   showToast(item.done ? '节点已标记完成' : '已取消完成标记');
@@ -1586,15 +1412,15 @@ function renderIssueBoard() {
         const span = items.length;
         return `<tbody>
           ${items.map((x, i) => `
-          <tr onclick="openDetail('${p.id}')">
+          <tr data-action="open-detail" data-project-id="${escAttr(p.id)}">
             ${i === 0 ? `
             <td rowspan="${span}"><div class="it-name">${esc(p.name)}<span class="it-stage">交付阶段</span></div></td>
             <td rowspan="${span}" class="it-problem">${esc(it.problem || '—')}</td>
             <td rowspan="${span}" class="it-solution">${esc(it.solution || '—')}</td>
             <td rowspan="${span}" class="it-week">${weeklyCell(p, it)}</td>` : ''}
-            <td class="it-node ${x.done ? 'node-done' : ''}"><button class="node-check ${x.done ? 'checked' : ''}" title="${x.done ? '取消完成标记' : '标记节点完成'}" onclick="event.stopPropagation();toggleIssueNode('${p.id}',${i})">${x.done ? '✓' : ''}</button><span class="node-text">${esc(x.node || '—')}</span></td>
+            <td class="it-node ${x.done ? 'node-done' : ''}"><button class="node-check ${x.done ? 'checked' : ''}" title="${x.done ? '取消完成标记' : '标记节点完成'}" data-action="toggle-node" data-project-id="${escAttr(p.id)}" data-node-index="${i}">${x.done ? '✓' : ''}</button><span class="node-text">${esc(x.node || '—')}</span></td>
             <td class="it-owners">${esc(x.owner || '—')}</td>
-            <td class="it-due" id="dueCell_${p.id}_${i}">${dueCell(x, p.id, i)}</td>
+            <td class="it-due" id="dueCell_${escAttr(p.id)}_${i}">${dueCell(x, p.id, i)}</td>
           </tr>`).join('')}
         </tbody>`;
       }).join('')}
@@ -1698,9 +1524,6 @@ function importIssueBoard(e) {
           nodes: g.nodes || old.nodes || '',
           items: g.items.length ? g.items : (old.items || [])
         };
-        // 同步常量，避免 renderAll 时被 ensureFocusProjects 覆盖
-        const fp = FOCUS_PROJECTS.find(f => (f.matchId || f.id) === p.id);
-        if (fp) fp.issue = { ...fp.issue, ...d.issue };
         touchIssue(d.issue);
         updatedIds.push(p.id);
         updated++;
@@ -2396,6 +2219,7 @@ function rowToProject(r) {
     contractAmount: r.contract_amount || null,
     remarks: r.remarks || null,
     version: r.version || 0,          // 服务端版本号（乐观锁，用于协同冲突判断）
+    deletedAt: r.deleted_at || null,  // 软删除标记：读取过滤用
     stages: {
       preSelection: {
         preSelectionDone: r.pre_selection_done,
@@ -2641,9 +2465,9 @@ async function refreshProjectFromServer(p) {
 }
 
 async function sbUpsertWeekly(pid, stageKey, weekKey, progress, problem, recorder, progressDate) {
-  if (!sbEnabled()) return;
+  if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return;
+  if (!code) return true;
   try {
     const { error } = await _sb.rpc('save_weekly', {
       p_row: {
@@ -2653,19 +2477,203 @@ async function sbUpsertWeekly(pid, stageKey, weekKey, progress, problem, recorde
       },
       p_code: code
     });
-    if (error) console.warn('[Supabase] weekly_progress 保存失败:', error.message);
-  } catch (e) { console.warn('[Supabase] weekly_progress 异常:', e.message); }
+    if (error) { console.warn('[Supabase] weekly_progress 保存失败:', error.message); return false; }
+    return true;
+  } catch (e) { console.warn('[Supabase] weekly_progress 异常:', e.message); return false; }
+}
+
+// 周报失败重试：从项目里按 weekKey 取最新记录重发
+async function retryWeekly(pid, stageKey, weekKey) {
+  const proj = projects.find(p => p.id === pid);
+  const rec = (proj?.stages?.[stageKey]?.weeklyProgress || []).find(r => r.weekKey === weekKey);
+  if (!rec) { showToast('未找到该周进度记录，请刷新后重试'); return; }
+  if (!sbEnabled() || !getEditCode()) { showToast('未连接云端或未填编辑口令，无法重试'); return; }
+  setSaveState('重试中...', true);
+  const ok = await sbUpsertWeekly(pid, stageKey, weekKey, rec.progress, rec.problem, rec.recorder, rec.date);
+  rec.synced = !!ok;
+  rec.updatedAt = Date.now();
+  persistLocal(); renderDetail(pid);
+  setSaveState(ok ? '已保存' : '周报未同步');
+  if (ok) showToast(`重试成功（${weekKey}）`);
+  else showToastRetry(`仍然失败（${weekKey}），点此再试`, () => retryWeekly(pid, stageKey, weekKey));
+}
+// 加载时补推上次未同步的周报
+async function flushPendingWeekly() {
+  if (!featureOn('weeklySave') || !canWrite()) return;
+  const pending = [];
+  projects.forEach(p => Object.keys(p.stages || {}).forEach(sk => {
+    (p.stages[sk].weeklyProgress || []).forEach(r => {
+      if (r && r.weekKey && r.synced === false) pending.push({ pid: p.id, sk, r });
+    });
+  }));
+  if (!pending.length) return;
+  for (const { pid, sk, r } of pending) {
+    const ok = await sbUpsertWeekly(pid, sk, r.weekKey, r.progress, r.problem, r.recorder, r.date);
+    if (ok) { r.synced = true; r.updatedAt = Date.now(); }
+  }
+  persistLocal();
+}
+
+// ===== v2.1 软删除：云端 delete_project RPC =====
+// 只写 deleted_at，不物理删行；口令由 RPC 内部校验
+async function sbDeleteProject(id) {
+  if (!sbEnabled()) return true;
+  const code = getEditCode();
+  if (!code) return false;          // 只读模式不向云端发起删除
+  try {
+    const { error } = await _sb.rpc('delete_project', {
+      p_id: id, p_code: code, p_actor: actorName(), p_client: getClientId()
+    });
+    if (error) {
+      if (isMissingFn(error)) console.warn('[软删除] delete_project 未部署，请先执行 supabase/migrations/20261215_v2.1_soft_delete.sql');
+      else console.warn('[Supabase] 软删除失败:', error.message);
+      return false;
+    }
+    delete serverBase[id];
+    return true;
+  } catch (e) { console.warn('[Supabase] 软删除异常:', e.message); return false; }
+}
+// 上次没同步到云端的删除，下次加载有机会自动补一次
+async function flushPendingDeletes() {
+  if (!featureOn('softDelete') || !canWrite()) return;
+  const pending = Object.keys(deletedIds).filter(id => !deletedIds[id].synced);
+  if (!pending.length) return;
+  for (const id of pending) {
+    const ok = await sbDeleteProject(id);
+    if (ok) { deletedIds[id].synced = true; saveDeletedMap(); }
+  }
 }
 
 // ===== 状态变量 =====
 const STORAGE_KEY = 'finance_transport_dashboard';
+const SEED_FLAG_KEY = STORAGE_KEY + '_seeded';   // 内置数据是否已播种（只播一次，删除后不复活）
 let projects = [];
 let editingId = null;
 let currentDetailId = null;
 let deleteTargetId = null;
 
+// ===== v2.1 新路径开关（默认全部关闭；回滚时关掉开关即可回到旧路径） =====
+const FEATURE_FLAG_KEY = STORAGE_KEY + '_features';
+const FEATURE_DEFS = {
+  softDelete: {
+    label: '软删除（deleted_at + delete_project RPC）',
+    desc: '删除=打删除标记，云端行保留可恢复；关闭后回到「仅本机移除」的旧路径'
+  },
+  importPrecheck: {
+    label: 'Excel 导入预检（差异预览 + 快照回滚）',
+    desc: '导入前先看新增/更新/冲突/缺列，确认后才执行，并留存导入前快照'
+  },
+  weeklySave: {
+    label: '周报真保存（await save_weekly + 失败重试）',
+    desc: '云端写成功才提示成功，失败可重试；加载按 updated_at 合并，不整段覆盖'
+  }
+};
+let FEATURES = (() => {
+  const base = {};
+  Object.keys(FEATURE_DEFS).forEach(k => { base[k] = false; });
+  try {
+    const saved = JSON.parse(localStorage.getItem(FEATURE_FLAG_KEY) || '{}');
+    Object.keys(base).forEach(k => { if (saved[k] === true) base[k] = true; });
+  } catch (e) { /* 配置损坏按默认全关处理 */ }
+  return base;
+})();
+function featureOn(name) { return FEATURES[name] === true; }
+function setFeature(name, on) {
+  if (!FEATURE_DEFS[name]) return;
+  FEATURES[name] = !!on;
+  localStorage.setItem(FEATURE_FLAG_KEY, JSON.stringify(FEATURES));
+  renderFeatureFlags();
+  showToast(`已${on ? '开启' : '关闭'}：${FEATURE_DEFS[name].label}`);
+}
+// 开关面板（后端弹窗内），无弹窗时静默跳过
+function renderFeatureFlags() {
+  const box = document.getElementById('featurePanel');
+  if (!box) return;
+  box.innerHTML = Object.keys(FEATURE_DEFS).map(k => `
+    <label style="display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+      <input type="checkbox" ${FEATURES[k] ? 'checked' : ''} onchange="setFeature('${k}', this.checked)" style="margin-top:3px;flex-shrink:0;">
+      <span><b style="color:var(--text-primary);font-weight:600;">${esc(FEATURE_DEFS[k].label)}</b><br>
+      <span style="font-size:11px;color:var(--text-muted);">${esc(FEATURE_DEFS[k].desc)}</span></span>
+    </label>`).join('');
+  renderSnapshotInfo();
+}
+
+// ===== 全量 JSON 备份（上线 / 切换开关 / 导入前均可手工落一份）=====
+function backupStamp() {
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+function buildBackupPayload(reason) {
+  return {
+    app: 'finance-transport-dashboard', version: 'v2.1', kind: 'full-backup',
+    reason: reason || 'manual', exportedAt: new Date().toISOString(),
+    features: { ...FEATURES }, deleted: { ...deletedIds }, projects
+  };
+}
+function backupAllJson(reason) {
+  const payload = buildBackupPayload(reason);
+  try {
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `finance_transport_backup_${backupStamp()}.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    showToast(`已导出全量备份（${projects.length} 个项目）`);
+  } catch (e) { showToast('备份导出失败：' + e.message); }
+  return payload;
+}
+
+// ===== v2.1 软删除：本地墓碑（id → {at, synced}） =====
+// 墓碑独立于 projects 存放：即使云端行还在，也不会在列表里复活
+const DELETED_KEY = STORAGE_KEY + '_deleted';
+function loadDeletedMap() {
+  const out = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(DELETED_KEY) || '{}');
+    Object.keys(raw || {}).forEach(id => {
+      const v = raw[id];
+      out[id] = typeof v === 'string'
+        ? { at: v, synced: true }
+        : { at: (v && v.at) || new Date().toISOString(), synced: !!(v && v.synced) };
+    });
+  } catch (e) { /* 忽略损坏的墓碑文件 */ }
+  return out;
+}
+let deletedIds = loadDeletedMap();
+function saveDeletedMap() { localStorage.setItem(DELETED_KEY, JSON.stringify(deletedIds)); }
+function isDeletedId(id) { return !!deletedIds[id]; }
+// 所有读取链路统一过滤：本地墓碑 + 云端 deleted_at 行
+function filterDeleted(list) {
+  return (list || []).filter(p => p && !isDeletedId(p.id) && !p.deletedAt);
+}
+function markDeletedLocal(id, synced) {
+  if (!id) return;
+  deletedIds[id] = { at: new Date().toISOString(), synced: !!synced };
+  saveDeletedMap();
+}
+function unmarkDeleted(id) { delete deletedIds[id]; saveDeletedMap(); }
+
+// 导入前快照：键位与读取（「导入预检」批次使用）
+const IMPORT_SNAPSHOT_KEY = STORAGE_KEY + '_import_snapshot';
+function readImportSnapshot() {
+  try { return JSON.parse(localStorage.getItem(IMPORT_SNAPSHOT_KEY) || 'null'); } catch (e) { return null; }
+}
+function renderSnapshotInfo() {
+  const el = document.getElementById('snapshotInfo');
+  if (!el) return;
+  const s = readImportSnapshot();
+  el.textContent = s ? `上次导入前快照：${s.at}（${s.summary || ''}）` : '暂无导入前快照';
+}
+
 // ===== 工具函数 =====
-function esc(s) { const d = document.createElement('div'); d.textContent = s || ''; return d.innerHTML; }
+// 统一转义：同时转义引号，避免拼接到属性位时被截断注入（持久化 XSS）
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+// 属性位（value / title / data-* 等）统一走 escAttr
+function escAttr(s) { return esc(s); }
 function openDetail(id) { renderDetail(id); }
 function formatDate(d) { return d ? d.replace(/-/g, '/') : '—'; }
 function addDays(dateStr, days) { const d = new Date(dateStr); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
@@ -2710,8 +2718,22 @@ function setSaveState(text, saving) {
 
 // 从 Supabase 拉取全部数据（含 weekly_progress 关联表）
 async function sbLoadAll() {
-  const { data: rows, error } = await _sb.from('projects').select('*');
-  if (error) throw new Error(error.message);
+  let rows = null;
+  // 软删除开启：只拉未删除行；迁移未执行（无 deleted_at 列）时自动回退全量查询
+  if (featureOn('softDelete')) {
+    const q = await _sb.from('projects').select('*').is('deleted_at', null);
+    if (q.error && /deleted_at/i.test(q.error.message || '')) {
+      console.warn('[软删除] projects.deleted_at 不存在，回退全量查询，请先执行迁移 SQL');
+      const all = await _sb.from('projects').select('*');
+      if (all.error) throw new Error(all.error.message);
+      rows = all.data;
+    } else if (q.error) { throw new Error(q.error.message); }
+    else rows = q.data;
+  } else {
+    const all = await _sb.from('projects').select('*');
+    if (all.error) throw new Error(all.error.message);
+    rows = all.data;
+  }
   // 把库里已有的 weekly_progress 合并回各项目 stages
   const { data: wpRows, error: wpErr } = await _sb.from('weekly_progress').select('*');
   if (wpErr) throw new Error(wpErr.message);
@@ -2721,7 +2743,9 @@ async function sbLoadAll() {
     if (!wpMap[w.project_id][w.stage_key]) wpMap[w.project_id][w.stage_key] = [];
     wpMap[w.project_id][w.stage_key].push({
       weekKey: w.week_key, date: w.progress_date,
-      progress: w.note || '', problem: w.problem || '', recorder: w.recorder || ''
+      progress: w.note || '', problem: w.problem || '', recorder: w.recorder || '',
+      updatedAt: w.updated_at ? (Date.parse(w.updated_at) || 0) : 0,
+      synced: true
     });
   });
   (rows || []).forEach(setServerBase);   // 记录服务端基线：字段级冲突检测与增量保存的比对依据
@@ -2729,10 +2753,10 @@ async function sbLoadAll() {
   local.forEach(p => {
     const perStage = wpMap[p.id];
     if (perStage) Object.keys(perStage).forEach(sk => {
-      if (p.stages[sk]) p.stages[sk].weeklyProgress = perStage[sk].sort((a, b) => a.date < b.date ? -1 : 1);
+      if (p.stages[sk]) p.stages[sk].weeklyProgress = mergeWeeklyLists([], perStage[sk], true);
     });
   });
-  return local;
+  return filterDeleted(local);   // 读取过滤：墓碑 + deleted_at 行都不进入看板
 }
 
 function loadData() {
@@ -2740,25 +2764,38 @@ function loadData() {
     const raw = localStorage.getItem(STORAGE_KEY);
     projects = raw ? JSON.parse(raw) : [];
     if (!Array.isArray(projects)) projects = [];
-    // 补齐缺失的头部项目（按 ID 去重，不管有没有残留数据都生效）
-    const seeds = seedHeadProjects();
-    const existingIds = new Set(projects.map(p => p.id));
-    const missing = seeds.filter(s => !existingIds.has(s.id));
-    if (missing.length > 0) {
-      projects.push(...missing);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
-      localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
+    // 内置数据只在首次（从未写过本地数据）播种一次；之后删除的内置项目不再插回
+    if (!localStorage.getItem(SEED_FLAG_KEY)) {
+      if (raw === null) {
+        projects = [...seedHeadProjects()];
+        ensureFocusProjects();
+        persistLocal();
+      }
+      localStorage.setItem(SEED_FLAG_KEY, '1');   // 已有数据的老用户同样打标记，避免升级时复活已删项目
     }
   } catch (e) { projects = []; }
+  // 读取过滤：本地墓碑命中的项目一律不进入看板（即使数据文件里还残留）
+  projects = filterDeleted(projects);
   // 如果 Supabase 可用，异步拉取并覆盖 localStorage（冲突时 Supabase 为准）
   if (sbEnabled()) {
+    flushPendingDeletes();
     sbLoadAll().then(remoteProjects => {
       if (remoteProjects && remoteProjects.length) {
         // 按修改时间取较新的一份：上次保存若被刷新打断，本地改动不会被云端旧值覆盖
         const localMap = Object.fromEntries(projects.map(p => [p.id, p]));
         const needPush = [];   // 本地较新但云端落后的项目，稍后自动补写
         remoteProjects.forEach(rp => {
-          const li = localMap[rp.id]?.stages?.delivery?.issue;
+          const lp = localMap[rp.id];
+          if (!lp) return;
+          // 周报按 updatedAt 合并（不是整段覆盖）：云端旧记录不会冲掉本机未同步的新记录
+          Object.keys(rp.stages || {}).forEach(sk => {
+            const localWk = lp.stages?.[sk]?.weeklyProgress || [];
+            const remoteWk = rp.stages[sk].weeklyProgress || [];
+            if (localWk.length || remoteWk.length) {
+              rp.stages[sk].weeklyProgress = mergeWeeklyLists(localWk, remoteWk, true);
+            }
+          });
+          const li = lp.stages?.delivery?.issue;
           if (!li) return;
           const ri = rp.stages?.delivery?.issue;
           const localNewer = !ri || (li.updatedAt || 0) > (ri.updatedAt || 0);
@@ -2769,7 +2806,8 @@ function loadData() {
           if (li.updatedAt) needPush.push(rp);
         });
         // 用 Supabase 数据覆盖（以数据库为准）
-        projects = remoteProjects;
+        projects = filterDeleted(remoteProjects);
+
         localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
         localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
         renderAll();
@@ -2777,6 +2815,7 @@ function loadData() {
         if (needPush.length && getEditCode()) {
           needPush.forEach(p => sbSaveIssue(p).then(ok => { if (ok) refreshProjectBase(p.id); }));
         }
+        flushPendingWeekly();   // 上次没同步成功的周报，进入页面时补推一次
       }
     }).catch(err => console.warn('[Supabase] 拉取失败，继续用 localStorage:', err.message));
   }
@@ -2850,15 +2889,26 @@ function exportData() {
 }
 
 // 解析台账 sheet → project 数组
-function parseProjectSheet(aoa) {
+// opts.merge：为差异合并模式，空白阶段打 __blank 标记（合并时整段保留本地值）
+// opts.deletions：显式删除清单（状态列写「已删除」的行）
+const IMPORT_DELETE_MARKS = ['已删除', '删除', 'deleted'];
+function parseProjectSheet(aoa, opts) {
   if (!aoa || aoa.length < 2) return [];
+  const opt = opts || {};
   const head = aoa[0].map(h => String(h == null ? '' : h).trim());
   const pick = (row, name) => { const i = head.indexOf(name); return i >= 0 ? row[i] : ''; };
   const out = [];
   aoa.slice(1).forEach((row, n) => {
     if (!row || !String(pick(row, '项目名称') || '').trim()) return;   // 跳过空行
+    const stText = String(pick(row, '项目状态') || '').trim();
+    const rowId = String(pick(row, 'ID') || '').trim();
+    // 显式删除清单：不当作项目导入，交给调用方按 ID/名称执行删除
+    if (IMPORT_DELETE_MARKS.includes(stText.toLowerCase())) {
+      if (opt.deletions) opt.deletions.push({ id: rowId, name: String(pick(row, '项目名称')).trim() });
+      return;
+    }
     const p = {
-      id: String(pick(row, 'ID') || '').trim() || `import_${Date.now()}_${n}`,
+      id: rowId || `import_${Date.now()}_${n}`,
       name: String(pick(row, '项目名称')).trim(),
       description: String(pick(row, '项目描述') || ''),
       accountManager: String(pick(row, '客户经理') || ''),
@@ -2866,7 +2916,7 @@ function parseProjectSheet(aoa) {
       status: 'active',
       stages: {}
     };
-    const stText = String(pick(row, '项目状态') || '').trim();
+    if (opt.merge) p.__statusGiven = !!stText;
     if (stText === '已终止') p.status = 'terminated';
     else if (stText === '已完成') p.status = 'completed';
     // 五阶段：状态列 + 日期列
@@ -2875,12 +2925,15 @@ function parseProjectSheet(aoa) {
      ['signing', '签约状态', '签约日期', 'signDate'],
      ['delivery', '交付状态', '交付日期', 'deliverDate'],
      ['payment', '回款状态', '回款日期', 'paymentDate']].forEach(([key, stateCol, dateCol, field]) => {
-      const s = {};
-      applyStageState(s, pick(row, stateCol));
+      const stateText = String(pick(row, stateCol) || '').trim();
       const d = cellToDate(pick(row, dateCol));
+      const s = {};
+      if (stateText) applyStageState(s, stateText);   // 状态列空白 → 不改本地阶段状态
       if (d) s[field] = d;
+      if (!stateText && !d && opt.merge) s.__blank = true;
       p.stages[key] = s;
     });
+
     // 投标结果
     const br = String(pick(row, '投标结果') || '').trim();
     if (br === '中标') p.stages.bidding.bidResult = 'won';
@@ -2900,32 +2953,373 @@ function parseProjectSheet(aoa) {
   return out;
 }
 
-// 导入：支持 Excel（.xlsx/.xls）与 JSON（.json）
+// ===== v2.1 导入差异合并（软删除路径 / 预检路径共用同一套差异与落库逻辑）=====
+const IMPORT_REQUIRED_COLS = ['ID', '项目名称', '项目状态'];
+
+// 周报合并：按 weekKey 取 updatedAt 较新者；无 updatedAt 时按入参顺序（后者较新）
+function mergeWeeklyLists(localList, incomingList, incomingWinsOnTie) {
+  const map = new Map();
+  (localList || []).forEach(r => { if (r && r.weekKey) map.set(r.weekKey, r); });
+  (incomingList || []).forEach(r => {
+    if (!r || !r.weekKey) return;
+    const cur = map.get(r.weekKey);
+    if (!cur) { map.set(r.weekKey, r); return; }
+    const lt = cur.updatedAt || 0, rt = r.updatedAt || 0;
+    if (rt > lt || (rt === lt && incomingWinsOnTie)) map.set(r.weekKey, { ...cur, ...r });
+  });
+  return [...map.values()].sort((a, b) => String(a.weekKey).localeCompare(String(b.weekKey)));
+}
+
+// 单行导入相对本地项目的字段差异（用于预览与「是否更新」判定）
+function importRowChanges(prev, item) {
+  const changes = [];
+  const cmp = (label, a, b) => {
+    const na = (a === null || a === undefined) ? '' : String(a);
+    const nb = (b === null || b === undefined) ? '' : String(b);
+    if (na !== nb) changes.push({ label, from: na || '—', to: nb || '—' });
+  };
+  cmp('项目名称', prev.name, item.name);
+  cmp('项目描述', prev.description, item.description);
+  cmp('客户经理', prev.accountManager, item.accountManager);
+  cmp('行业总监', prev.industryDirector, item.industryDirector);
+  if (item.__statusGiven) cmp('项目状态', prev.status, item.status);
+  [['preSelection', '标前遴选', 'preSelectionDone'],
+   ['bidding', '投标', 'bidDate'],
+   ['signing', '签约', 'signDate'],
+   ['delivery', '交付', 'deliverDate'],
+   ['payment', '回款', 'paymentDate']].forEach(([key, label, dateField]) => {
+    const patch = item.stages && item.stages[key];
+    if (!patch || patch.__blank) return;
+    if (patch[dateField] !== undefined) cmp(`${label}日期`, prev.stages?.[key]?.[dateField], patch[dateField]);
+    if (patch.started !== undefined || patch.completed !== undefined) {
+      cmp(`${label}状态`, stageStateText(prev.stages?.[key]), stageStateText(patch));
+    }
+    if (key === 'bidding' && patch.bidResult !== undefined) {
+      const txt = r => r === 'won' ? '中标' : (r === 'lost' ? '未中标' : '');
+      cmp('投标结果', txt(prev.stages?.bidding?.bidResult), txt(patch.bidResult));
+    }
+  });
+  return changes;
+}
+
+// 差异分类：新增 / 更新 / 冲突（ID 重复或同名不同名）/ 删除清单
+function buildImportDiff(parsed) {
+  const localMap = new Map(projects.map(p => [p.id, p]));
+  const seen = new Set();
+  const items = [];
+  (parsed.list || []).forEach(item => {
+    const prev = localMap.get(item.id);
+    if (seen.has(item.id)) {
+      items.push({ kind: 'conflict', id: item.id, name: item.name, reason: '文件内 ID 重复，仅采用第一条' });
+      return;
+    }
+    seen.add(item.id);
+    if (!prev) { items.push({ kind: 'added', id: item.id, name: item.name, changes: [] }); return; }
+    if (String(prev.name || '').trim() !== String(item.name || '').trim()) {
+      items.push({ kind: 'conflict', id: item.id, name: item.name, reason: `ID 相同但名称不同（本地：${prev.name || '—'}）` });
+      return;
+    }
+    const changes = importRowChanges(prev, item);
+    if (changes.length) items.push({ kind: 'updated', id: item.id, name: item.name, changes });
+  });
+  const deletions = [];
+  (parsed.deletions || []).forEach(d => {
+    const p = (d.id && localMap.get(d.id)) || projects.find(x => x.name === d.name);
+    if (!p) return;
+    if (!deletions.some(x => x.id === p.id)) deletions.push({ id: p.id, name: p.name });
+  });
+  const counts = { added: 0, updated: 0, conflict: 0, unchanged: 0, deleted: deletions.length };
+  items.forEach(i => { if (i.kind === 'added') counts.added++; else if (i.kind === 'updated') counts.updated++; else counts.conflict++; });
+  counts.unchanged = Math.max(0, (parsed.list || []).length - items.length);
+  return { items, deletions, counts, missingCols: parsed.missingCols || [] };
+}
+
+function stripImportStage(stages) {
+  const out = {};
+  Object.keys(stages || {}).forEach(k => {
+    const s = stages[k];
+    if (!s || s.__blank) return;
+    const copy = { ...s };
+    delete copy.__blank;
+    out[k] = copy;
+  });
+  return out;
+}
+function stripImportMeta(item) {
+  const out = { ...item, stages: stripImportStage(item.stages) };
+  delete out.__statusGiven;
+  return out;
+}
+// 合并：只覆盖表里出现过的字段，问题闭环 / 周报 / 未出现的阶段原样保留
+function mergeProjectFromImport(prev, item) {
+  const clean = stripImportStage(item.stages);
+  const stages = mergeStageSkeleton(prev.stages, clean);
+  Object.keys(clean).forEach(k => {
+    const imported = clean[k].weeklyProgress;
+    if (!imported || !imported.length) return;
+    stages[k] = stages[k] || {};
+    stages[k].weeklyProgress = mergeWeeklyLists(stages[k].weeklyProgress || [], imported, true);
+  });
+  const out = { ...prev, name: item.name, stages };
+  if (item.description) out.description = item.description;
+  if (item.accountManager) out.accountManager = item.accountManager;
+  if (item.industryDirector) out.industryDirector = item.industryDirector;
+  if (item.__statusGiven) out.status = item.status;
+  return out;
+}
+// 执行差异合并：冲突项跳过，删除项落墓碑并移除
+function applyImportDiff(parsed, diff) {
+  const conflictIds = new Set(diff.items.filter(i => i.kind === 'conflict').map(i => i.id));
+  const touched = new Set();
+  let added = 0, updated = 0, skipped = 0;
+  (parsed.list || []).forEach(item => {
+    if (conflictIds.has(item.id)) { skipped++; return; }
+    const idx = projects.findIndex(p => p.id === item.id);
+    if (idx < 0) { projects.push(stripImportMeta(item)); touched.add(item.id); added++; return; }
+    projects[idx] = mergeProjectFromImport(projects[idx], item);
+    touched.add(item.id); updated++;
+  });
+  if (diff.deletions.length) {
+    diff.deletions.forEach(d => markDeletedLocal(d.id, false));
+    projects = projects.filter(p => !diff.deletions.some(d => d.id === p.id));
+  }
+  persistLocal(); renderAll();
+  // 云端：变更项目补写，删除项走 delete_project（失败保留墓碑，下次加载重试）
+  if (sbEnabled() && getEditCode()) {
+    projects.filter(p => touched.has(p.id)).forEach(p => pushProject(p));
+    diff.deletions.forEach(d => sbDeleteProject(d.id).then(ok => {
+      if (ok) { deletedIds[d.id].synced = true; saveDeletedMap(); }
+    }));
+  }
+  return { added, updated, skipped, deleted: diff.deletions.length };
+}
+
+// 读取导入文件 → { list, deletions, head, missingCols }
+function parseImportPayload(content, isExcel) {
+  const deletions = [], head = [];
+  let list = null;
+  if (isExcel) {
+    if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return null; }
+    const wb = XLSX.read(new Uint8Array(content), { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
+    (aoa && aoa[0] ? aoa[0] : []).forEach(h => head.push(String(h == null ? '' : h).trim()));
+    // 新路径一律走合并解析：空白阶段不覆盖本地值，状态列写「已删除」进入删除清单
+    const merge = featureOn('softDelete') || featureOn('importPrecheck');
+    list = parseProjectSheet(aoa, { merge, deletions });
+  } else {
+    const data = JSON.parse(content);
+    list = Array.isArray(data) ? data : (data && Array.isArray(data.projects) ? data.projects : null);
+  }
+  if (!Array.isArray(list)) return null;
+  const missingCols = (isExcel && featureOn('importPrecheck'))
+    ? IMPORT_REQUIRED_COLS.filter(c => !head.includes(c)) : [];
+  return { list, deletions, head, missingCols };
+}
+
+// 软删除路径（未开启导入预检时）直接执行差异合并
+function runImportMerge(parsed) {
+  const diff = buildImportDiff(parsed);
+  if (!diff.items.length && !diff.deletions.length) { showToast('导入内容与本地一致，无需变更'); return; }
+  const r = applyImportDiff(parsed, diff);
+  showToast(`导入完成：新增 ${r.added} · 更新 ${r.updated} · 删除 ${r.deleted}${r.skipped ? ` · 冲突跳过 ${r.skipped}` : ''}`);
+}
+
+// ===== v2.1 导入预检：差异预览 → 确认执行 → 快照回滚 =====
+function importPreviewList(items, kind) {
+  const list = items.filter(i => i.kind === kind);
+  if (!list.length) return '<div style="padding:8px 10px;font-size:11.5px;color:var(--text-muted);">无</div>';
+  return list.slice(0, 100).map(i => `
+    <div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;">
+      <span style="font-weight:600;color:var(--text-primary);">${esc(i.name || i.id)}</span>
+      <span style="color:var(--text-muted);font-size:10.5px;"> ${esc(i.id)}</span>
+      ${i.reason ? `<div style="color:var(--alert-urgent);font-size:11px;margin-top:2px;">${esc(i.reason)}</div>` : ''}
+      ${i.changes && i.changes.length ? `<div style="color:var(--text-secondary);font-size:11px;margin-top:3px;line-height:1.8;">${
+        i.changes.slice(0, 6).map(c => `${esc(c.label)}：<span style="color:var(--text-muted);">${esc(c.from)}</span> → ${esc(c.to)}`).join('<br>')
+      }${i.changes.length > 6 ? `<br>… 共 ${i.changes.length} 项变更` : ''}</div>` : ''}
+    </div>`).join('') +
+    (list.length > 100 ? `<div style="padding:8px 10px;font-size:11px;color:var(--text-muted);">仅显示前 100 条，共 ${list.length} 条</div>` : '');
+}
+
+function closeImportPrecheck() { document.getElementById('importPrecheckModal')?.remove(); }
+
+function openImportPrecheck(parsed, fileName) {
+  if (!requireWrite('导入台账')) return;
+  const diff = buildImportDiff(parsed);
+  const blocking = diff.missingCols.filter(c => c === 'ID' || c === '项目名称');
+  if (!diff.items.length && !diff.deletions.length && !diff.missingCols.length) {
+    showToast('导入内容与本地一致，无需变更');
+    return;
+  }
+  const c = diff.counts;
+  const chip = (label, n, color) => `<span style="font-size:11.5px;padding:3px 9px;border-radius:4px;border:1px solid ${color};color:${color};">${label} ${n}</span>`;
+  const section = (title, kind, color) => `
+    <div style="margin-top:12px;">
+      <div style="font-size:12px;font-weight:600;color:${color};margin-bottom:5px;">${title}</div>
+      <div style="max-height:170px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg-tertiary);">
+        ${importPreviewList(diff.items, kind)}
+      </div>
+    </div>`;
+  closeImportPrecheck();
+  const el = document.createElement('div');
+  el.className = 'modal-overlay active';
+  el.id = 'importPrecheckModal';
+  el.innerHTML = `
+    <div class="modal" style="width:760px;max-width:95vw;">
+      <div class="modal-header">
+        <div class="modal-title">📥 导入预检${fileName ? ` · ${esc(fileName)}` : ''}</div>
+        <button class="modal-close" onclick="closeImportPrecheck()">×</button>
+      </div>
+      <div class="modal-body" style="max-height:64vh;overflow-y:auto;">
+        ${blocking.length ? `
+          <div style="background:rgba(229,57,53,0.1);border:1px solid rgba(229,57,53,0.4);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--status-terminated);line-height:1.8;">
+            缺少必需列：<b>${blocking.map(esc).join('、')}</b>，无法安全匹配项目，已禁止执行。请使用「导出 Excel」的模板重新填写。
+          </div>` : ''}
+        ${diff.missingCols.length && !blocking.length ? `
+          <div style="background:rgba(255,152,0,0.1);border:1px solid rgba(255,152,0,0.35);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--alert-upcoming);line-height:1.8;">
+            缺列提醒：<b>${diff.missingCols.map(esc).join('、')}</b>。不影响按 ID 合并，但对应字段不会被更新，也无法识别删除清单。
+          </div>` : ''}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;">
+          ${chip('新增', c.added, 'var(--stage-pay)')}
+          ${chip('更新', c.updated, 'var(--accent-teal-light)')}
+          ${chip('冲突', c.conflict, 'var(--alert-urgent)')}
+          ${chip('删除', c.deleted, 'var(--status-terminated)')}
+          ${chip('无变化', c.unchanged, 'var(--text-muted)')}
+        </div>
+        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;">
+          冲突项（ID 重复或同名不同名）会被跳过，不会覆盖任何数据；未在表内的本机项目保持不动。
+          执行前会自动留存一份本机快照，可在「🔌 后端 → 数据安全」一键回滚。
+        </div>
+        ${section('新增项目', 'added', 'var(--stage-pay)')}
+        ${section('更新项目（仅覆盖表中出现的字段）', 'updated', 'var(--accent-teal-light)')}
+        ${section('冲突项目（跳过）', 'conflict', 'var(--alert-urgent)')}
+        ${diff.deletions.length ? `
+          <div style="margin-top:12px;">
+            <div style="font-size:12px;font-weight:600;color:var(--status-terminated);margin-bottom:5px;">删除清单（状态列=已删除）</div>
+            <div style="border:1px solid var(--border);border-radius:6px;background:var(--bg-tertiary);">
+              ${diff.deletions.map(d => `<div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;">
+                <span style="font-weight:600;color:var(--text-primary);">${esc(d.name)}</span>
+                <span style="color:var(--text-muted);font-size:10.5px;"> ${esc(d.id)}</span></div>`).join('')}
+            </div>
+          </div>` : ''}
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeImportPrecheck()">取消</button>
+        <button class="btn btn-primary" id="ipConfirm" ${blocking.length ? 'disabled style="opacity:.5;cursor:not-allowed;"' : ''}>确认执行</button>
+      </div>
+    </div>`;
+  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+  const btn = el.querySelector('#ipConfirm');
+  if (btn && !blocking.length) btn.addEventListener('click', () => confirmImportPrecheck(parsed, diff, fileName));
+}
+
+// 导入前快照：projects + 删除墓碑，容量不足直接取消导入（宁可不导也不裸奔）
+function saveImportSnapshot(diff, fileName) {
+  const now = new Date();
+  const snapshot = {
+    at: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
+    atISO: now.toISOString(),
+    file: fileName || '',
+    summary: `新增 ${diff.counts.added} · 更新 ${diff.counts.updated} · 删除 ${diff.counts.deleted}`,
+    projects: JSON.parse(JSON.stringify(projects)),
+    deleted: JSON.parse(JSON.stringify(deletedIds))
+  };
+  try { localStorage.setItem(IMPORT_SNAPSHOT_KEY, JSON.stringify(snapshot)); }
+  catch (e) { throw new Error('导入前快照写入失败（可能超出浏览器存储配额）'); }
+  return snapshot;
+}
+
+function confirmImportPrecheck(parsed, diff, fileName) {
+  if (!requireWrite('执行导入')) return;
+  try { saveImportSnapshot(diff, fileName); }
+  catch (e) { showToast(e.message + '，已取消导入'); return; }
+  const r = applyImportDiff(parsed, diff);
+  closeImportPrecheck();
+  renderSnapshotInfo();
+  showToast(`导入完成：新增 ${r.added} · 更新 ${r.updated} · 删除 ${r.deleted}${r.skipped ? ` · 冲突跳过 ${r.skipped}` : ''}（可回滚）`);
+}
+
+// 快照回滚（只回本机，不向云端批量回写，避免覆盖他人新数据）
+function openImportSnapshot() {
+  const s = readImportSnapshot();
+  if (!s) { showToast('暂无导入前快照'); return; }
+  document.getElementById('importSnapshotModal')?.remove();
+  const el = document.createElement('div');
+  el.className = 'modal-overlay active';
+  el.id = 'importSnapshotModal';
+  el.innerHTML = `
+    <div class="modal" style="width:560px;max-width:94vw;">
+      <div class="modal-header">
+        <div class="modal-title">↩ 导入前快照</div>
+        <button class="modal-close" onclick="document.getElementById('importSnapshotModal').remove()">×</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:12.5px;color:var(--text-secondary);line-height:2;">
+          <div>快照时间：<b style="color:var(--text-primary);">${esc(s.at || '—')}</b></div>
+          <div>来源文件：${esc(s.file || '—')}</div>
+          <div>导入摘要：${esc(s.summary || '—')}</div>
+          <div>快照项目数：<b style="color:var(--text-primary);">${(s.projects || []).length}</b></div>
+        </div>
+        <div style="margin-top:12px;font-size:11.5px;color:var(--text-muted);line-height:1.8;background:rgba(255,152,0,0.08);border-left:3px solid var(--alert-upcoming);padding:10px 12px;border-radius:4px;">
+          回滚只恢复本机数据（并清空该快照），不会自动推送到云端。<br>
+          如需同步，请回滚后重新执行一次导入或用「📤 导出 Excel」核对差异后手工补录。<br>
+          回滚前建议先点「全量 JSON 备份」保留当前状态。
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="discardImportSnapshot()">删除快照</button>
+        <button class="btn btn-primary" onclick="rollbackImportSnapshot()">回滚到该快照</button>
+      </div>
+    </div>`;
+  el.addEventListener('click', e => { if (e.target === el) el.remove(); });
+  document.body.appendChild(el);
+}
+function discardImportSnapshot() {
+  localStorage.removeItem(IMPORT_SNAPSHOT_KEY);
+  document.getElementById('importSnapshotModal')?.remove();
+  renderSnapshotInfo();
+  showToast('已删除导入前快照');
+}
+function rollbackImportSnapshot() {
+  const s = readImportSnapshot();
+  if (!s) { showToast('暂无导入前快照'); return; }
+  if (!requireWrite('回滚导入快照')) return;
+  // 先恢复墓碑再过滤，否则快照里的项目会被当前墓碑挡掉
+  deletedIds = s.deleted || {};
+  saveDeletedMap();
+  projects = filterDeleted(s.projects || []);
+  persistLocal(); renderAll();
+  localStorage.removeItem(IMPORT_SNAPSHOT_KEY);
+  document.getElementById('importSnapshotModal')?.remove();
+  renderSnapshotInfo();
+  showToast('已回滚到导入前快照');
+}
+
+// 导入：支持 Excel（.xlsx/.xls）与 JSON（.json / 全量备份文件）
 function importData(e) {
   const file = e.target.files[0]; if (!file) return;
   const isExcel = /\.(xlsx|xls)$/i.test(file.name);
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      let list = null;
-      if (isExcel) {
-        if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return; }
-        const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
-        const ws = wb.Sheets[wb.SheetNames[0]];
-        list = parseProjectSheet(XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' }));
-      } else {
-        const data = JSON.parse(reader.result);
-        list = Array.isArray(data) ? data : null;
-      }
-      if (!list || !list.length) { showToast('未识别到项目数据，请确认表头与导出模板一致'); return; }
-      projects = list;
+      const parsed = parseImportPayload(reader.result, isExcel);
+      if (!parsed) return;
+      if (!parsed.list.length && !parsed.deletions.length) { showToast('未识别到项目数据，请确认表头与导出模板一致'); return; }
+      // 新路径 1：导入预检（差异预览 → 确认执行 → 快照回滚）
+      if (featureOn('importPrecheck') && typeof openImportPrecheck === 'function') { openImportPrecheck(parsed, file.name); return; }
+      // 新路径 2：软删除开启时改为差异合并 + 显式删除清单
+      if (featureOn('softDelete')) { runImportMerge(parsed); return; }
+      // 旧路径（默认）：整表替换
+      projects = parsed.list;
       saveData(); renderAll();
-      showToast(`已导入 ${list.length} 个项目`);
+      showToast(`已导入 ${parsed.list.length} 个项目`);
     } catch (err) { showToast('解析失败：' + err.message); }
   };
   if (isExcel) reader.readAsArrayBuffer(file); else reader.readAsText(file);
   e.target.value = '';
 }
+
 window.addEventListener('beforeunload', () => persistLocal());
 // 说明：不再定时全量回写云端，避免每分钟把旧副本整体推一遍
 
@@ -2956,12 +3350,37 @@ function saveWeeklyProgress(pid, stageKey, progress, problem) {
   const list = proj.stages[stageKey].weeklyProgress;
   // 本周已存在则更新，否则追加
   const exist = list.find(r => r.weekKey === wk);
-  if (exist) { exist.progress = progress; exist.problem = problem; exist.recorder = recorder; exist.date = today; }
-  else list.push({ weekKey: wk, date: today, progress, problem, recorder });
+  let rec;
+  if (exist) { exist.progress = progress; exist.problem = problem; exist.recorder = recorder; exist.date = today; rec = exist; }
+  else { rec = { weekKey: wk, date: today, progress, problem, recorder }; list.push(rec); }
+  // 新路径：等云端结果再提示；失败保留记录并可重试
+  if (featureOn('weeklySave')) { saveWeeklyCloud(pid, stageKey, wk, rec); return; }
+  // 旧路径（默认）：先提示成功，云端异步补写
   saveData(); renderDetail(pid);
   showToast(`进度已保存（${wk}）`);
-  // Supabase 同步 weekly_progress 子表
   sbUpsertWeekly(pid, stageKey, wk, progress, problem, recorder, today);
+}
+
+// 周报真保存：await save_weekly 成功后才提示成功；失败记录 synced=false 并给重试入口
+async function saveWeeklyCloud(pid, stageKey, wk, rec) {
+  rec.updatedAt = Date.now();
+  if (!sbEnabled() || !getEditCode()) {
+    rec.synced = true;            // 纯本机模式：不存在云端同步问题
+    persistLocal(); renderDetail(pid);
+    showToast(`进度已保存到本机（${wk}）`);
+    return true;
+  }
+  rec.synced = false;
+  persistLocal(); renderDetail(pid);
+  setSaveState('保存中...', true);
+  const ok = await sbUpsertWeekly(pid, stageKey, wk, rec.progress, rec.problem, rec.recorder, rec.date);
+  rec.synced = !!ok;
+  rec.updatedAt = Date.now();
+  persistLocal(); renderDetail(pid);
+  setSaveState(ok ? '已保存' : '周报未同步');
+  if (ok) { showToast(`进度已保存并同步云端（${wk}）`); return true; }
+  showToastRetry(`周报未同步到云端（${wk}），改动已在本机，点此重试`, () => retryWeekly(pid, stageKey, wk));
+  return false;
 }
 
 function getStageStatus(proj, stageKey) {
@@ -3058,7 +3477,7 @@ function calcReminders() {
 
 // ===== 渲染 =====
 function renderAll() {
-  ensureFocusProjects();   // 重点项目数据并入（新建或更新交付问题）
+  // 内置种子只在 loadData 首次播种，渲染阶段不再改写业务数据
   renderReminder();
   renderDashboard();
   renderBpmFlow();
@@ -3093,7 +3512,7 @@ function openStatDetail(type) {
   document.getElementById('statDetailTitle').textContent = `${meta.label} · ${countText}`;
   document.getElementById('statDetailBody').innerHTML = groups.length
     ? groups.map(g => `
-        <div class="stat-detail-item ${meta.cls}" onclick="openDetailFromStat('${g.id}')">
+        <div class="stat-detail-item ${meta.cls}" data-action="open-detail-from-stat" data-project-id="${escAttr(g.id)}">
           <div class="sd-name"><span class="sd-dot"></span>${esc(g.name)}<span class="sd-go">查看 ›</span></div>
           <div class="sd-items">${g.details.map(d => `· ${esc(d)}`).join('<br>')}</div>
         </div>`).join('')
@@ -3201,7 +3620,7 @@ function renderDashboard() {
     // 当前阶段处于进行中、但本周还没提交 → 卡片上提示待更新
     const weeklyPending = currentStatus === 'progress' && (!latestWeekly || latestWeekly.weekKey !== getISOWeek());
     return `
-      <div class="project-card" style="animation:fadeIn 0.3s ease" onclick="openDetail('${p.id}')">
+      <div class="project-card" style="animation:fadeIn 0.3s ease" data-action="open-detail" data-project-id="${escAttr(p.id)}">
         <div class="card-header">
           <div class="card-title">${esc(p.name)}</div>
           <div class="card-desc">${esc(p.description)}</div>
@@ -3241,7 +3660,7 @@ function renderDashboard() {
         <div class="card-issue">
           <div class="ci-problem">⚠ ${esc(dlIssue.problem)}</div>
           <div class="ci-meta">
-            <span>👤 ${esc(dlIssue.owners.split('｜')[0])}</span>
+            <span>👤 ${esc((dlIssue.owners || '').split('｜')[0])}</span>
             <span>⏱ ${formatDate(dlIssue.dueDate)}</span>
           </div>
         </div>` : ''}
@@ -3273,7 +3692,7 @@ function renderBpmFlow() {
       <div class="bpm-flow-strip">
         ${STAGE_CONFIG.map((s, i) => `
           ${i > 0 ? '<div class="bpm-flow-arrow">→</div>' : ''}
-          <div class="bpm-flow-card" onclick="openMaterialsHub()" title="${esc(s.bpm)}">
+          <div class="bpm-flow-card" onclick="openMaterialsHub()" title="${escAttr(s.bpm)}">
             <div class="bpm-flow-name">${esc(s.name)}</div>
             <div class="bpm-flow-bpm">${esc(BPM_SHORT[s.key] || s.bpm)}</div>
             <div class="bpm-flow-meta"><span class="bpm-chip">⏱ ${esc(s.cycle)}</span></div>
@@ -3353,24 +3772,24 @@ function renderDetail(id) {
     } else if (!cw) {
       actionBtns = `<span class="stage-action-hint" style="color:var(--text-muted);font-size:12px;">🔒 只读模式：输入编辑口令后可修改阶段状态</span>`;
     } else if (status === 'done') {
-      actionBtns = `<button class="btn btn-sm stage-action-btn" onclick="revertStage('${pid}','${sk}')">回退至进行中</button>`;
+      actionBtns = `<button class="btn btn-sm stage-action-btn" data-action="revert-stage" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">回退至进行中</button>`;
     } else if (status === 'pending') {
       if (sk === 'bidding') {
         actionBtns = `
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','won')">标记中标</button>
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','lost')">标记未中标</button>`;
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="won">标记中标</button>
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="lost">标记未中标</button>`;
       } else {
-        actionBtns = `<button class="btn btn-sm stage-action-btn" onclick="markStageProgress('${pid}','${sk}')">启动此阶段</button>`;
+        actionBtns = `<button class="btn btn-sm stage-action-btn" data-action="stage-progress" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">启动此阶段</button>`;
       }
     } else if (status === 'progress') {
       if (sk === 'bidding') {
         actionBtns = `
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','won')">标记中标</button>
-          <button class="btn btn-sm stage-action-btn" onclick="quickUpdate('${pid}','${sk}','bidResult','lost')">标记未中标</button>`;
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="won">标记中标</button>
+          <button class="btn btn-sm stage-action-btn" data-action="quick-update" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}" data-field="bidResult" data-value="lost">标记未中标</button>`;
       } else {
         actionBtns = `
-          <button class="btn btn-sm stage-action-btn" onclick="markStageDone('${pid}','${sk}')">标记完成</button>
-          <button class="btn btn-sm stage-action-btn" onclick="markStagePending('${pid}','${sk}')">回退至待启动</button>`;
+          <button class="btn btn-sm stage-action-btn" data-action="stage-done" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">标记完成</button>
+          <button class="btn btn-sm stage-action-btn" data-action="stage-pending" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">回退至待启动</button>`;
       }
     }
     // v2 升级：BPM 流程信息块
@@ -3422,7 +3841,7 @@ function renderDetail(id) {
                   <div class="material-name">${esc(m.name)}<span class="material-fmt">${(MATERIAL_TEMPLATES[m.name] || {}).fmt || ''}</span></div>
                   <div class="material-desc">${esc(m.desc)}</div>
                 </div>
-                <button class="material-dl" onclick="downloadMaterial('${stage.key}','${m.name}')">下载</button>
+                <button class="material-dl" data-action="download-material" data-stage-key="${escAttr(stage.key)}" data-material-name="${escAttr(m.name)}">下载</button>
               </div>`).join('')}
           </div>
         </div>
@@ -3439,6 +3858,7 @@ function renderDetail(id) {
           <div style="display:flex;align-items:center;gap:10px;width:100%;">
             <span class="ph-week">${esc(r.weekKey)}</span>
             <span class="ph-date">${esc(r.date)}</span>
+            ${r.synced === false ? '<span style="color:var(--alert-urgent);font-size:10.5px;">· 未同步</span>' : ''}
             <span style="color:var(--text-muted);font-size:11px;margin-left:auto;">记录人：${esc(r.recorder || '—')}</span>
           </div>
           <div style="font-size:12px;color:var(--text-primary);width:100%;"><span style="color:var(--accent-teal);">进展：</span>${esc(r.progress || '')}</div>
@@ -3447,9 +3867,9 @@ function renderDetail(id) {
       // 只读模式下去掉输入框和保存按钮，只留展示
       const inputRow = cw ? `
         <div class="progress-input-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <textarea id="progProgress_${pid}_${sk}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
-          <textarea id="progProblem_${pid}_${sk}" placeholder="遇到的问题（可选）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
-          <button class="btn btn-sm" onclick="saveWeeklyProgress('${pid}','${sk}', document.getElementById('progProgress_${pid}_${sk}').value, document.getElementById('progProblem_${pid}_${sk}').value)">保存本周</button>
+          <textarea id="progProgress_${escAttr(pid)}_${escAttr(sk)}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
+          <textarea id="progProblem_${escAttr(pid)}_${escAttr(sk)}" placeholder="遇到的问题（可选）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
+          <button class="btn btn-sm" data-action="save-weekly" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">保存本周</button>
         </div>` : `
         <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">🔒 只读模式：输入编辑口令后可录入本周进度</div>`;
       progressBlock = `
@@ -3484,8 +3904,8 @@ function renderDetail(id) {
         <p>${esc(proj.description)}</p>
       </div>
       <div class="detail-actions">
-        ${cw ? `<button class="btn btn-sm" onclick="openModal('${proj.id}')">编辑</button>
-        <button class="btn btn-danger btn-sm" onclick="confirmDelete('${proj.id}')">删除</button>` : '<span style="font-size:11px;color:var(--text-muted);align-self:center;">🔒 只读模式</span>'}
+        ${cw ? `<button class="btn btn-sm" data-action="edit-project" data-project-id="${escAttr(proj.id)}">编辑</button>
+        <button class="btn btn-danger btn-sm" data-action="delete-project" data-project-id="${escAttr(proj.id)}">删除</button>` : '<span style="font-size:11px;color:var(--text-muted);align-self:center;">🔒 只读模式</span>'}
       </div>
     </div>
     <div class="detail-persons">
@@ -3576,25 +3996,25 @@ function openModal(id) {
       <div class="form-section-title">项目基本信息</div>
       <div class="form-group" style="margin-bottom:14px">
         <label>项目名称 *</label>
-        <input type="text" id="f_name" value="${esc(proj?.name || '')}" placeholder="输入项目名称">
+        <input type="text" id="f_name" value="${escAttr(proj?.name || '')}" placeholder="输入项目名称">
       </div>
       <div class="form-group">
         <label>项目简介</label>
         <textarea id="f_desc" placeholder="输入项目简介">${esc(proj?.description || '')}</textarea>
       </div>
       <div class="form-row">
-        <div class="form-group"><label>客户经理</label><input type="text" id="f_am" value="${esc(proj?.accountManager || '')}"></div>
-        <div class="form-group"><label>行业总监</label><input type="text" id="f_id" value="${esc(proj?.industryDirector || '')}"></div>
+        <div class="form-group"><label>客户经理</label><input type="text" id="f_am" value="${escAttr(proj?.accountManager || '')}"></div>
+        <div class="form-group"><label>行业总监</label><input type="text" id="f_id" value="${escAttr(proj?.industryDirector || '')}"></div>
       </div>
     </div>
     <div class="form-section">
       <div class="form-section-title">标前遴选阶段</div>
-      <div class="form-group"><label>标前遴选完成日期</label><input type="date" id="f_preDate" value="${s.preSelection?.preSelectionDone || ''}"></div>
+      <div class="form-group"><label>标前遴选完成日期</label><input type="date" id="f_preDate" value="${escAttr(s.preSelection?.preSelectionDone || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_preDone" ${s.preSelection?.completed ? 'checked' : ''}><label for="f_preDone">标记此阶段已完成</label></div>
     </div>
     <div class="form-section">
       <div class="form-section-title">投标阶段</div>
-      <div class="form-group"><label>投标日期</label><input type="date" id="f_bidDate" value="${s.bidding?.bidDate || ''}"></div>
+      <div class="form-group"><label>投标日期</label><input type="date" id="f_bidDate" value="${escAttr(s.bidding?.bidDate || '')}"></div>
       <div class="form-group"><label>投标结果</label>
         <select id="f_bidResult">
           <option value="">未出结果</option>
@@ -3605,23 +4025,29 @@ function openModal(id) {
     </div>
     <div class="form-section">
       <div class="form-section-title">签约阶段</div>
-      <div class="form-group"><label>签约日期</label><input type="date" id="f_signDate" value="${s.signing?.signDate || ''}"></div>
+      <div class="form-group"><label>签约日期</label><input type="date" id="f_signDate" value="${escAttr(s.signing?.signDate || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_signDone" ${s.signing?.completed ? 'checked' : ''}><label for="f_signDone">标记此阶段已完成</label></div>
     </div>
     <div class="form-section">
       <div class="form-section-title">交付阶段</div>
-      <div class="form-group"><label>交付日期（按合同约定）</label><input type="date" id="f_deliverDate" value="${s.delivery?.deliverDate || ''}"></div>
+      <div class="form-group"><label>交付日期（按合同约定）</label><input type="date" id="f_deliverDate" value="${escAttr(s.delivery?.deliverDate || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_deliverDone" ${s.delivery?.completed ? 'checked' : ''}><label for="f_deliverDone">标记此阶段已完成</label></div>
     </div>
     <div class="form-section">
       <div class="form-section-title">回款阶段</div>
-      <div class="form-group"><label>回款日期（按合同约定）</label><input type="date" id="f_payDate" value="${s.payment?.paymentDate || ''}"></div>
+      <div class="form-group"><label>回款日期（按合同约定）</label><input type="date" id="f_payDate" value="${escAttr(s.payment?.paymentDate || '')}"></div>
       <div class="form-check"><input type="checkbox" id="f_payDone" ${s.payment?.completed ? 'checked' : ''}><label for="f_payDone">标记此阶段已完成</label></div>
     </div>
   `;
   document.getElementById('modalOverlay').classList.add('active');
 }
 function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); editingId = null; }
+// 表单只重建五阶段骨架：按阶段浅合并，保留 delivery.issue 与各阶段 weeklyProgress
+function mergeStageSkeleton(baseStages, patchStages) {
+  const out = { ...(baseStages || {}) };
+  Object.keys(patchStages || {}).forEach(k => { out[k] = { ...(out[k] || {}), ...patchStages[k] }; });
+  return out;
+}
 function saveProject() {
   if (!requireWrite('保存项目')) return;
   const name = document.getElementById('f_name').value.trim();
@@ -3644,7 +4070,11 @@ function saveProject() {
   else if (bidResult === 'won') data.status = 'active';
   if (editingId) {
     const idx = projects.findIndex(p => p.id === editingId);
-    if (idx >= 0) projects[idx] = { ...projects[idx], ...data };
+    if (idx >= 0) {
+      const prev = projects[idx];
+      // 阶段内只覆盖表单字段（日期/状态），issue、weeklyProgress 等其他字段原样保留
+      projects[idx] = { ...prev, ...data, stages: mergeStageSkeleton(prev.stages, data.stages) };
+    }
     showToast('项目已更新');
   } else {
     data.id = 'p_' + Date.now();
@@ -3660,8 +4090,32 @@ function confirmDelete(id) { deleteTargetId = id; document.getElementById('confi
 function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('active'); deleteTargetId = null; }
 function doDelete() {
   if (!requireWrite('删除项目')) return;
-  projects = projects.filter(p => p.id !== deleteTargetId);
-  saveData(); closeConfirm(); backToDashboard(); showToast('项目已删除');
+  const id = deleteTargetId;
+  if (!id) { closeConfirm(); return; }
+  // 旧路径（默认）：仅本机移除，不触碰云端
+  if (!featureOn('softDelete')) {
+    projects = projects.filter(p => p.id !== id);
+    saveData(); closeConfirm(); backToDashboard(); showToast('项目已删除');
+    return;
+  }
+  softDeleteProject(id);
+}
+// 新路径：先云端打删除标记，再本机落墓碑并移除；云端失败也不复活
+async function softDeleteProject(id) {
+  const p = projects.find(x => x.id === id);
+  const name = p ? p.name : id;
+  let cloudOk = true;
+  if (sbEnabled() && getEditCode()) {
+    setSaveState('删除中...', true);
+    cloudOk = await sbDeleteProject(id);
+    setSaveState(cloudOk ? '已保存' : '云端未同步');
+  }
+  markDeletedLocal(id, cloudOk);
+  projects = projects.filter(x => x.id !== id);
+  persistLocal();
+  closeConfirm(); backToDashboard();
+  if (cloudOk) showToast(`已删除「${name}」（云端已标记删除，可由 DBA 恢复）`);
+  else showToast(`已从本机删除「${name}」，云端未同步，下次加载自动重试`);
 }
 
 // ===== 物料下载 =====
@@ -3713,7 +4167,7 @@ function openMaterialsHub() {
                     <div class="material-name">${esc(m.name)}<span class="material-fmt">${(MATERIAL_TEMPLATES[m.name] || {}).fmt || ''}</span></div>
                     <div class="material-desc">${esc(m.desc)}</div>
                   </div>
-                  <button class="material-dl" onclick="downloadMaterial('${s.key}','${m.name}')">下载</button>
+                  <button class="material-dl" data-action="download-material" data-stage-key="${escAttr(s.key)}" data-material-name="${escAttr(m.name)}">下载</button>
                 </div>`).join('')}
             </div>
           </div>
@@ -3765,6 +4219,7 @@ function openBackendModal() {
   keyInput.value = ''; keyInput.style.display = 'none';
   document.getElementById('backendCodeInput').value = getEditCode();
   document.getElementById('backendRecorderInput').value = getRecorder();
+  renderFeatureFlags();
   refreshBackendBadge();
   document.getElementById('backendOverlay').classList.add('active');
 }
@@ -3814,10 +4269,11 @@ async function connectBackend() {
   try {
     const remote = await sbLoadAll();
     if (remote.length) {
-      projects = remote;
+      projects = filterDeleted(remote);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
       localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
       renderAll();
+      flushPendingWeekly();   // 连接成功后补推本机未同步周报
     }
     showToast(`已连接云端，同步 ${remote.length} 个项目`);
   } catch (e) { showToast('数据同步失败：' + e.message); }
@@ -3868,7 +4324,7 @@ function fieldLabel(k) {
 function openChangeLog() {
   const sel = document.getElementById('clProject');
   sel.innerHTML = '<option value="">全部项目</option>' +
-    projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    projects.map(p => `<option value="${escAttr(p.id)}">${esc(p.name)}</option>`).join('');
   document.getElementById('changeLogOverlay').classList.add('active');
   loadChangeLog();
 }
@@ -3958,6 +4414,22 @@ function showToast(msg) {
   document.body.appendChild(t);
   setTimeout(() => t.remove(), 2500);
 }
+// 带「重试」按钮的失败提示：周报写云端失败时使用，10 秒后自动消失
+function showToastRetry(msg, onRetry) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.cssText = 'display:flex;align-items:center;gap:10px;max-width:420px;border-color:var(--alert-urgent);';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-sm';
+  btn.textContent = '重试';
+  btn.style.cssText = 'flex-shrink:0;border-color:var(--alert-urgent);color:var(--alert-urgent);';
+  btn.onclick = () => { t.remove(); onRetry(); };
+  t.appendChild(span); t.appendChild(btn);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 10000);
+}
 
 // ===== 实时时钟 =====
 function updateClock() {
@@ -3970,10 +4442,51 @@ function updateClock() {
   document.getElementById('topbarClock').textContent = `${h}:${m}:${s}`;
 }
 
+// ===== 事件委托：动态内容统一用 data-* 传参，不再拼接 inline onclick =====
+// 避免项目 id / 名称 / 物料名中的引号截断属性并注入脚本（持久化 XSS）
+const DELEGATED_ACTIONS = {
+  'open-detail': el => openDetail(el.dataset.projectId),
+  'open-detail-from-stat': el => openDetailFromStat(el.dataset.projectId),
+  'edit-project': el => openModal(el.dataset.projectId),
+  'delete-project': el => confirmDelete(el.dataset.projectId),
+  'stat-detail': el => openStatDetail(el.dataset.statType),
+  'filter-stage': el => filterByStage(el.dataset.stage),
+  'toggle-node': el => toggleIssueNode(el.dataset.projectId, Number(el.dataset.nodeIndex)),
+  'edit-due': el => editIssueDue(el.dataset.projectId, Number(el.dataset.nodeIndex)),
+  'save-due': el => saveIssueDue(el.dataset.projectId, Number(el.dataset.nodeIndex), el.closest('td').querySelector('input').value),
+  'cancel-due': () => renderIssueBoard(),
+  'download-material': el => downloadMaterial(el.dataset.stageKey, el.dataset.materialName),
+  'quick-update': el => quickUpdate(el.dataset.projectId, el.dataset.stageKey, el.dataset.field, el.dataset.value),
+  'stage-done': el => markStageDone(el.dataset.projectId, el.dataset.stageKey),
+  'stage-progress': el => markStageProgress(el.dataset.projectId, el.dataset.stageKey),
+  'stage-pending': el => markStagePending(el.dataset.projectId, el.dataset.stageKey),
+  'revert-stage': el => revertStage(el.dataset.projectId, el.dataset.stageKey),
+  'save-weekly': el => {
+    const pid = el.dataset.projectId, sk = el.dataset.stageKey;
+    const prog = document.getElementById(`progProgress_${pid}_${sk}`);
+    const prob = document.getElementById(`progProblem_${pid}_${sk}`);
+    if (prog && prob) saveWeeklyProgress(pid, sk, prog.value, prob.value);
+  }
+};
+let _delegationBound = false;
+function bindEventDelegation() {
+  if (_delegationBound) return;
+  _delegationBound = true;
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-action]');
+    if (!el) return;
+    // 编辑态表单控件内的点击不触发行级跳转（否则日期输入框一点就跳详情）
+    if (e.target.closest('input, textarea, select')) return;
+    const fn = DELEGATED_ACTIONS[el.dataset.action];
+    if (fn) fn(el);
+  });
+}
+
 // ===== 初始化 =====
 function init() {
   updateClock();
   setInterval(updateClock, 1000);
+  bindEventDelegation();
   initSupabase();          // 用 localStorage 里的 key 尝试连接云端
   refreshBackendBadge();
   loadData();
