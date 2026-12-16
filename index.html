@@ -708,14 +708,16 @@ body {
   </div>
   <div class="topbar-right">
     <div class="topbar-date" id="topbarClock">14:03:05</div>
-    <div class="version-badge" title="版本标记，不可更改">v2.1 · <span class="vb-owner">金融交通事业部</span></div>
+    <div class="version-badge" title="版本标记，不可更改">v2.2 · <span class="vb-owner">金融交通事业部</span></div>
     <div class="save-indicator" id="saveIndicator">已就绪</div>
-    <button class="btn btn-sm" onclick="openChangeLog()" title="查看每次改动的操作人、时间与字段前后值">🗒 变更日志</button>
+    <button class="btn btn-sm" onclick="openChangeLog()" id="changeLogBtn" title="查看每次改动的操作人、时间与字段前后值">🗒 变更日志</button>
     <button class="btn btn-sm" onclick="openBackendModal()" id="backendBtn" title="配置云端后端，实现多人实时协同">🔌 后端 只读</button>
-    <button class="btn btn-sm" onclick="openShareModal()">🔗 分享</button>
-    <button class="btn btn-sm" onclick="openMaterialsHub()">📦 物料中心</button>
-    <button class="btn btn-sm" onclick="exportData()" title="导出为 Excel 项目台账">📤 导出 Excel</button>
-    <button class="btn btn-sm" onclick="document.getElementById('importFile').click()" title="从 Excel 项目台账导入">📥 导入 Excel</button>
+    <button class="btn btn-sm" onclick="openAuthModal()" id="authBtn" style="display:none;" title="登录 / 切换权限等级（L1 只读 / L3 岗位编辑 / L4 管理员）">🔑 <span id="authBadge">L1 只读</span></button>
+    <button class="btn btn-sm" onclick="window.print()" id="printBtn" style="display:none;" title="打印当前看板或另存为 PDF">🖨 打印/PDF</button>
+    <button class="btn btn-sm" onclick="openShareModal()" id="shareBtn">🔗 分享</button>
+    <button class="btn btn-sm" onclick="openMaterialsHub()" id="materialsBtn">📦 物料中心</button>
+    <button class="btn btn-sm" onclick="exportData()" id="exportBtn" title="导出为 Excel 项目台账">📤 导出 Excel</button>
+    <button class="btn btn-sm" onclick="document.getElementById('importFile').click()" id="importBtn" title="从 Excel 项目台账导入">📥 导入 Excel</button>
     <input type="file" id="importFile" accept=".xlsx,.xls,.json" style="display:none" onchange="importData(event)">
     <button class="btn btn-primary" id="btnAddProject" onclick="openModal()" style="display: none;">新增项目</button>
   </div>
@@ -942,6 +944,48 @@ body {
     <div class="modal-footer">
       <button class="btn" onclick="disconnectBackend()">断开连接</button>
       <button class="btn btn-primary" onclick="connectBackend()">连接并同步</button>
+    </div>
+  </div>
+</div>
+
+<!-- 身份与权限弹窗（v2.2 capabilityLayer 开启时使用；L1 无口令只读） -->
+<div class="modal-overlay" id="authOverlay">
+  <div class="modal" style="width:480px;">
+    <div class="modal-header">
+      <div class="modal-title">🔑 身份与权限</div>
+      <button class="modal-close" onclick="closeAuthModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="authStatus" style="font-size:12.5px;line-height:1.9;margin-bottom:12px;color:var(--text-secondary);"></div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">记录人姓名（actor，写入留痕用，不做具名账号）</div>
+        <input id="authActorInput" type="text" placeholder="如：张三" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-size:12px;color:var(--text-primary);">
+      </div>
+      <div style="margin-bottom:12px;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">口令（L3 编辑口令 / L4 管理口令）</div>
+        <input id="authCodeInput" type="password" placeholder="留空 = L1 只读" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-primary);">
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;">
+        L1 只读（无口令）：可看全部项目、金额与客户全称，可打印/PDF，不提供 Excel 导出。<br>
+        L3 岗位编辑：可改自己负责的项目/阶段，不可删除、恢复、导入、改口令、看变更日志。<br>
+        L4 管理员：删除/恢复/导入/口令/导出/变更日志全开。<br>
+        登录凭证 8 小时有效；离线时按 L1 只读。
+      </div>
+      <div id="authCodeAdmin" style="display:none;margin-top:14px;border-top:1px solid var(--border);padding-top:12px;">
+        <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">L4 口令维护（bcrypt 哈希存库，改后 5 次/15 分钟限流仍生效）</div>
+        <div style="display:flex;gap:8px;">
+          <select id="authCodeWhich" style="flex:0 0 130px;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:8px;font-size:12px;color:var(--text-primary);">
+            <option value="edit">L3 编辑口令</option>
+            <option value="admin">L4 管理口令</option>
+          </select>
+          <input id="authNewCode" type="password" placeholder="新口令（≥6 位）" style="flex:1;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-primary);">
+          <button class="btn btn-sm" type="button" onclick="changeAuthCode()">更新</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="logoutAuth()">退出登录</button>
+      <button class="btn btn-primary" onclick="submitAuth()">登录 / 刷新权限</button>
     </div>
   </div>
 </div>
@@ -1330,7 +1374,7 @@ function weeklyCell(p, it) {
 
 // 点击「改期」：把完成时间点单元格切换为日期输入
 function editIssueDue(pid, idx) {
-  if (!requireWrite('修改完成时间点')) return;
+  if (!requireCap('saveIssue', '修改完成时间点')) return;
   const cell = document.getElementById(`dueCell_${pid}_${idx}`);
   const item = projects.find(x => x.id === pid)?.stages?.delivery?.issue?.items?.[idx];
   if (!cell || !item) return;
@@ -1371,7 +1415,7 @@ function saveIssueDue(pid, idx, val) {
 
 // 标记/取消关键节点完成：记录完成日期，持久化到本地与云端
 function toggleIssueNode(pid, idx) {
-  if (!requireWrite('标记节点完成')) return;
+  if (!requireCap('saveIssue', '标记节点完成')) return;
   const p = projects.find(x => x.id === pid);
   const it = p?.stages?.delivery?.issue;
   const item = it?.items?.[idx];
@@ -2147,13 +2191,106 @@ function getEditCode() { return localStorage.getItem(SB_EDIT_CODE_STORE) || ''; 
 // 记录人：未设置时返回空串
 function getRecorder() { return localStorage.getItem(SB_RECORDER_STORE) || ''; }
 // 是否有云端写权限（同时连了后端 + 有编辑口令）
-function canWrite() { return sbEnabled() && !!getEditCode(); }
-// 只读拦截：无权限统一 toast 并 return；UI 层也会隐藏编辑入口，这里是最后兜底
-function requireWrite(fnName) {
-  if (canWrite()) return true;
-  showToast('只读模式，需在「🔌 后端」输入编辑口令才能' + (fnName || '编辑'));
+// 兼容层关闭时保持 v2.1 语义；开启后由 can('editProject') 统一判定
+function canWrite() {
+  if (featureOn('capabilityLayer')) return can('editProject');
+  return sbEnabled() && !!getEditCode();
+}
+
+// ===== v2.2 权限层：L1 只读 / L3 岗位编辑 / L4 管理员 =====
+// 原则：所有 UI 可见性与写操作入口统一走 can(action)，不再各自判断口令
+const CAP_ACTIONS = {
+  view:         ['L1', 'L3', 'L4'],   // 浏览全部项目/金额/客户全称
+  print:        ['L1', 'L3', 'L4'],   // 打印 / 另存 PDF
+  export:       ['L3', 'L4'],         // Excel / JSON 导出（L1 不提供）
+  editProject:  ['L3', 'L4'],         // 新增/编辑项目、阶段状态、改期、节点
+  saveIssue:    ['L3', 'L4'],         // 问题闭环写入
+  saveWeekly:   ['L3', 'L4'],         // 周进度录入
+  import:       ['L4'],               // Excel/JSON 导入、快照回滚
+  delete:       ['L4'],               // 删除（软删除进回收站）
+  restore:      ['L4'],               // 回收站恢复
+  purge:        ['L4'],               // 回收站到期清理
+  password:     ['L4'],               // 维护 L3/L4 口令
+  backendConfig:['L4'],               // 后端连接配置、数据安全面板
+  changeLog:    ['L4']                // 变更日志（只经 L4 RPC 读取）
+};
+const TIER_LABELS = { L1: 'L1 只读', L3: 'L3 岗位编辑', L4: 'L4 管理员' };
+const AUTH_STORE = 'finance_transport_auth';        // sessionStorage：{tier, token, expiresAt, legacy}
+const CAP_RPC_FALLBACK_KEY = 'finance_transport_cap_rpc_missing';
+
+// 读取本标签页登录态；过期一律当作未登录（下次刷新按钮会提示重新登录）
+function readAuth() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(AUTH_STORE) || 'null');
+    if (!raw || !raw.tier) return null;
+    if (raw.expiresAt && Date.parse(raw.expiresAt) <= Date.now()) return null;
+    return raw;
+  } catch (e) { return null; }
+}
+function authExpired() {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(AUTH_STORE) || 'null');
+    return !!(raw && raw.expiresAt && Date.parse(raw.expiresAt) <= Date.now());
+  } catch (e) { return false; }
+}
+function saveAuth(a) { sessionStorage.setItem(AUTH_STORE, JSON.stringify(a)); }
+function clearAuth() { sessionStorage.removeItem(AUTH_STORE); }
+// 当前等级：兼容层关闭时等价于「有口令 = 可写」，开启后离线一律 L1
+function authTier() {
+  if (!featureOn('capabilityLayer')) return sbEnabled() && getEditCode() ? 'L4' : 'L1';
+  const a = readAuth();
+  if (!a) return 'L1';
+  if (!sbEnabled()) return 'L1';      // 离线模式按 L1 只读
+  return a.tier;
+}
+// 唯一判定入口：动作 → 等级矩阵；未知动作按最低权限拒绝
+function can(action) {
+  if (!featureOn('capabilityLayer')) {
+    // 旧路径：读类动作对所有人开放，写类动作仍按「已连云端 + 有口令」
+    if (action === 'view' || action === 'print' || action === 'export' || action === 'backendConfig' || action === 'changeLog') return true;
+    return canWrite();
+  }
+  const allowed = CAP_ACTIONS[action] || ['L4'];
+  return allowed.indexOf(authTier()) >= 0;
+}
+// 写操作统一拦截：返回 false 时已 toast 且不落任何数据
+function requireCap(action, label) {
+  if (can(action)) return true;
+  if (featureOn('capabilityLayer')) {
+    if (!sbEnabled()) showToast(`离线模式按 L1 只读，无法${label || '执行该操作'}；请连接云端后登录`);
+    else if (authExpired()) showToast('登录已过期（凭证 8 小时），请重新登录后再' + (label || '操作'));
+    else showToast(`当前 ${TIER_LABELS[authTier()] || authTier()}，无权${label || '执行该操作'}`);
+  } else {
+    showToast('只读模式，需在「🔌 后端」输入编辑口令才能' + (label || '编辑'));
+  }
   return false;
 }
+// 兼容旧调用点：默认按编辑权限拦截
+function requireWrite(fnName) { return requireCap('editProject', fnName); }
+
+// 写 RPC 路由：图层 + 有效 token → L3/L4 RPC；否则走 v2.1 的 p_code 接口
+function capToken() {
+  if (!featureOn('capabilityLayer')) return '';
+  const a = readAuth();
+  return a && a.token ? a.token : '';
+}
+function useTokenRpc() { return !!capToken(); }
+function capRpcMissing() { try { return sessionStorage.getItem(CAP_RPC_FALLBACK_KEY) === '1'; } catch (e) { return false; } }
+function markCapRpcMissing() { try { sessionStorage.setItem(CAP_RPC_FALLBACK_KEY, '1'); } catch (e) { /* 忽略 */ } }
+// v2.2 RPC 未部署（SQL 未执行）时回退旧口令接口，保证开关打开也不至于完全写不了
+async function capRpc(legacyName, tokenName, legacyArgs, tokenArgs) {
+  if (!useTokenRpc() || capRpcMissing()) return _sb.rpc(legacyName, legacyArgs);
+  try {
+    const r = await _sb.rpc(tokenName, tokenArgs);
+    if (r && r.error && isMissingFn(r.error)) {
+      markCapRpcMissing();
+      console.warn(`[权限层] ${tokenName} 未部署，回退 ${legacyName}（请执行 v2.2 权限迁移 SQL）`);
+      if (getEditCode()) return _sb.rpc(legacyName, legacyArgs);
+    }
+    return r;
+  } catch (e) { return { error: e }; }
+}
+
 
 // ===== 多人协同：客户端标识 / 服务端基线 / 版本号 =====
 const SB_CLIENT_STORE = 'finance_transport_client_id';
@@ -2253,10 +2390,13 @@ function rowToProject(r) {
 async function sbUpsertProject(p) {
   if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return true; // 未填口令 → 只落本地，不向云端发起写请求
+  if (!code && !useTokenRpc()) return true; // 未填口令 → 只落本地，不向云端发起写请求
   try {
     const row = projectToRow(p);
-    const { error } = await _sb.rpc('save_project', { p_row: row, p_code: code });
+    const { error } = await capRpc(
+      'save_project', 'l3_save_project',
+      { p_row: row, p_code: code },
+      { p_row: row, p_token: capToken() });
     if (error) { console.warn('[Supabase] project 保存失败:', error.message); return false; }
     return true;
   } catch (e) { console.warn('[Supabase] project 保存异常:', e.message); return false; }
@@ -2266,15 +2406,21 @@ async function sbUpsertProject(p) {
 async function sbSaveIssue(p) {
   if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return true;
+  if (!code && !useTokenRpc()) return true;
   try {
     const issue = p.stages?.delivery?.issue;
     if (issue) {
-      const { error: ie } = await _sb.rpc('save_project_issue', { p_id: p.id, p_issue: issue, p_code: code });
+      const { error: ie } = await capRpc(
+        'save_project_issue', 'l3_save_issue',
+        { p_id: p.id, p_issue: issue, p_code: code },
+        { p_id: p.id, p_issue: issue, p_token: capToken(), p_actor: actorName(), p_client: getClientId() });
       if (ie) { console.warn('[Supabase] issue 保存失败:', ie.message); return false; }
     }
     // 交付日期随节点最早到期日变化，同步项目行保证提醒口径一致
-    const { error } = await _sb.rpc('save_project', { p_row: projectToRow(p), p_code: code });
+    const { error } = await capRpc(
+      'save_project', 'l3_save_project',
+      { p_row: projectToRow(p), p_code: code },
+      { p_row: projectToRow(p), p_token: capToken() });
     if (error) { console.warn('[Supabase] project 保存失败:', error.message); return false; }
     return true;
   } catch (e) { console.warn('[Supabase] issue 保存异常:', e.message); return false; }
@@ -2313,13 +2459,20 @@ function applyProjectRow(p, fresh) {
 async function sbPatchProject(p, patch) {
   if (_rpcMissing) return sbUpsertProject(p);
   try {
-    const { data, error } = await _sb.rpc('patch_project', {
-      p_id: p.id, p_fields: patch.fields, p_base: patch.base,
-      p_version: p.version || 0, p_code: getEditCode(),
-      p_actor: actorName(), p_client: getClientId(), p_op: '编辑项目'
-    });
+    const { data, error } = await capRpc(
+      'patch_project', 'l3_patch_project',
+      {
+        p_id: p.id, p_fields: patch.fields, p_base: patch.base,
+        p_version: p.version || 0, p_code: getEditCode(),
+        p_actor: actorName(), p_client: getClientId(), p_op: '编辑项目'
+      },
+      {
+        p_id: p.id, p_fields: patch.fields, p_base: patch.base,
+        p_version: p.version || 0, p_token: capToken(),
+        p_actor: actorName(), p_client: getClientId(), p_op: '编辑项目'
+      });
     if (error) {
-      if (isMissingFn(error)) { _rpcMissing = true; return sbUpsertProject(p); }
+      if (isMissingFn(error) && !useTokenRpc()) { _rpcMissing = true; return sbUpsertProject(p); }
       console.warn('[Supabase] 字段级保存失败:', error.message);
       return false;
     }
@@ -2343,7 +2496,7 @@ async function sbPatchProject(p, patch) {
 // 新建项目整行写入后回读一次，拿到 version 与基线
 async function refreshProjectBase(id) {
   try {
-    const { data } = await _sb.from('projects').select('*').eq('id', id).maybeSingle();
+    const { data } = await _sb.from(projectsSource()).select('*').eq('id', id).maybeSingle();
     if (!data) return;
     setServerBase(data);
     const p = projects.find(x => x.id === id);
@@ -2402,15 +2555,24 @@ async function pushIssue(p, meta) {
   if (ops === null) return sbSaveIssue(p);
   if (!ops.length) return true;                          // 没有变化
   try {
-    const { data, error } = await _sb.rpc('patch_issue', {
-      p_id: p.id, p_ops: ops,
-      p_deliver_date: p.stages?.delivery?.deliverDate || null,
-      p_code: getEditCode(), p_actor: actorName(), p_client: getClientId(),
-      p_op: (meta && meta.op) || '问题节点更新',
-      p_summary: (meta && meta.summary) || null
-    });
+    const { data, error } = await capRpc(
+      'patch_issue', 'l3_patch_issue',
+      {
+        p_id: p.id, p_ops: ops,
+        p_deliver_date: p.stages?.delivery?.deliverDate || null,
+        p_code: getEditCode(), p_actor: actorName(), p_client: getClientId(),
+        p_op: (meta && meta.op) || '问题节点更新',
+        p_summary: (meta && meta.summary) || null
+      },
+      {
+        p_id: p.id, p_ops: ops,
+        p_deliver_date: p.stages?.delivery?.deliverDate || null,
+        p_token: capToken(), p_actor: actorName(), p_client: getClientId(),
+        p_op: (meta && meta.op) || '问题节点更新',
+        p_summary: (meta && meta.summary) || null
+      });
     if (error) {
-      if (isMissingFn(error)) { _rpcMissing = true; return sbSaveIssue(p); }
+      if (isMissingFn(error) && !useTokenRpc()) { _rpcMissing = true; return sbSaveIssue(p); }
       console.warn('[Supabase] 问题节点保存失败:', error.message);
       return false;
     }
@@ -2457,7 +2619,7 @@ function syncIssueFromServer(it, srv, ops) {
 // 冲突后重新拉取该项目，避免本地与云端错位
 async function refreshProjectFromServer(p) {
   try {
-    const { data, error } = await _sb.from('projects').select('*').eq('id', p.id).maybeSingle();
+    const { data, error } = await _sb.from(projectsSource()).select('*').eq('id', p.id).maybeSingle();
     if (error || !data) return;
     setServerBase(data);
     applyProjectRow(p, rowToProject(data));
@@ -2468,16 +2630,17 @@ async function refreshProjectFromServer(p) {
 async function sbUpsertWeekly(pid, stageKey, weekKey, progress, problem, recorder, progressDate) {
   if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return true;
+  if (!code && !useTokenRpc()) return true;
+  const row = {
+    project_id: pid, stage_key: stageKey, week_key: weekKey,
+    progress_date: progressDate, percent: 0, note: progress || '',
+    problem: problem || '', recorder: recorder || ''
+  };
   try {
-    const { error } = await _sb.rpc('save_weekly', {
-      p_row: {
-        project_id: pid, stage_key: stageKey, week_key: weekKey,
-        progress_date: progressDate, percent: 0, note: progress || '',
-        problem: problem || '', recorder: recorder || ''
-      },
-      p_code: code
-    });
+    const { error } = await capRpc(
+      'save_weekly', 'l3_save_weekly',
+      { p_row: row, p_code: code },
+      { p_row: row, p_token: capToken() });
     if (error) { console.warn('[Supabase] weekly_progress 保存失败:', error.message); return false; }
     return true;
   } catch (e) { console.warn('[Supabase] weekly_progress 异常:', e.message); return false; }
@@ -2488,7 +2651,7 @@ async function retryWeekly(pid, stageKey, weekKey) {
   const proj = projects.find(p => p.id === pid);
   const rec = (proj?.stages?.[stageKey]?.weeklyProgress || []).find(r => r.weekKey === weekKey);
   if (!rec) { showToast('未找到该周进度记录，请刷新后重试'); return; }
-  if (!sbEnabled() || !getEditCode()) { showToast('未连接云端或未填编辑口令，无法重试'); return; }
+  if (!sbEnabled() || (!getEditCode() && !useTokenRpc())) { showToast('未连接云端或未登录（无口令/凭证），无法重试'); return; }
   setSaveState('重试中...', true);
   const ok = await sbUpsertWeekly(pid, stageKey, weekKey, rec.progress, rec.problem, rec.recorder, rec.date);
   rec.synced = !!ok;
@@ -2520,11 +2683,12 @@ async function flushPendingWeekly() {
 async function sbDeleteProject(id) {
   if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return false;          // 只读模式不向云端发起删除
+  if (!code && !useTokenRpc()) return false;   // 只读模式不向云端发起删除
   try {
-    const { error } = await _sb.rpc('delete_project', {
-      p_id: id, p_code: code, p_actor: actorName(), p_client: getClientId()
-    });
+    const { error } = await capRpc(
+      'delete_project', 'l4_delete_project',
+      { p_id: id, p_code: code, p_actor: actorName(), p_client: getClientId() },
+      { p_id: id, p_token: capToken(), p_actor: actorName(), p_client: getClientId() });
     if (error) {
       if (isMissingFn(error)) console.warn('[软删除] delete_project 未部署，请先执行 supabase/migrations/20261215_v2.1_soft_delete.sql');
       else console.warn('[Supabase] 软删除失败:', error.message);
@@ -2536,7 +2700,7 @@ async function sbDeleteProject(id) {
 }
 // 上次没同步到云端的删除，下次加载有机会自动补一次
 async function flushPendingDeletes() {
-  if (!featureOn('softDelete') || !canWrite()) return;
+  if (!featureOn('softDelete') || !can('delete')) return;
   const pending = Object.keys(deletedIds).filter(id => !deletedIds[id].synced);
   if (!pending.length) return;
   for (const id of pending) {
@@ -2571,6 +2735,10 @@ const FEATURE_DEFS = {
   legacyImportReplace: {
     label: '导入整表替换（旧路径，仅回滚用）',
     desc: '开启后 Excel 导入恢复旧行为：整表替换、表中缺失的项目会被删掉；默认关闭即「缺失项保留」'
+  },
+  capabilityLayer: {
+    label: 'v2.2 权限层（L1 只读 / L3 岗位编辑 / L4 管理员）',
+    desc: '开启后按钮与写操作统一走 can()，写请求改带 8 小时 token；默认关闭即回到 v2.1「有口令即可写」旧路径'
   }
 };
 let FEATURES = (() => {
@@ -2617,6 +2785,7 @@ function buildBackupPayload(reason) {
   };
 }
 function backupAllJson(reason) {
+  if (!requireCap('export', '导出全量备份')) return;
   const payload = buildBackupPayload(reason);
   try {
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2689,9 +2858,12 @@ function purgeExpiredLocal() {
 }
 // 到期清理（云端）：由 RPC 按 30 天阈值物理删除，需写权限
 async function purgeExpiredRemote() {
-  if (!featureOn('softDelete') || !canWrite()) return 0;
+  if (!featureOn('softDelete') || !can('purge')) return 0;
   try {
-    const { data, error } = await _sb.rpc('purge_deleted_projects', { p_code: getEditCode(), p_days: RECYCLE_DAYS });
+    const { data, error } = await capRpc(
+      'purge_deleted_projects', 'l4_purge_deleted',
+      { p_code: getEditCode(), p_days: RECYCLE_DAYS },
+      { p_days: RECYCLE_DAYS, p_token: capToken() });
     if (error) {
       if (isMissingFn(error)) console.warn('[回收站] purge_deleted_projects 未部署，跳过云端清理');
       else console.warn('[回收站] 云端清理失败:', error.message);
@@ -2715,11 +2887,12 @@ function renderRecycleBadge() {
 async function sbRestoreProject(id) {
   if (!sbEnabled()) return true;
   const code = getEditCode();
-  if (!code) return false;
+  if (!code && !useTokenRpc()) return false;
   try {
-    const { error } = await _sb.rpc('restore_project', {
-      p_id: id, p_code: code, p_actor: actorName(), p_client: getClientId()
-    });
+    const { error } = await capRpc(
+      'restore_project', 'l4_restore_project',
+      { p_id: id, p_code: code, p_actor: actorName(), p_client: getClientId() },
+      { p_id: id, p_token: capToken(), p_actor: actorName(), p_client: getClientId() });
     if (error) {
       if (isMissingFn(error)) console.warn('[回收站] restore_project 未部署，请先执行回收站迁移 SQL');
       else console.warn('[Supabase] 恢复失败:', error.message);
@@ -2730,11 +2903,11 @@ async function sbRestoreProject(id) {
 }
 // 恢复：云端成功后才从回收站取回，避免刷新后又消失
 async function restoreProject(id) {
-  if (!requireWrite('恢复项目')) return;
+  if (!requireCap('restore', '恢复项目')) return;
   const entry = deletedIds[id];
   if (!entry) { showToast('回收站里没有该项目'); return; }
   const name = (entry.project && entry.project.name) || id;
-  if (sbEnabled() && getEditCode()) {
+  if (sbEnabled() && (getEditCode() || useTokenRpc())) {
     const ok = await sbRestoreProject(id);
     if (!ok) { showToast(`云端恢复「${name}」失败，项目仍在回收站，可稍后重试`); return; }
   }
@@ -2756,7 +2929,7 @@ async function restoreProject(id) {
   closeRecycleBin();
 }
 function purgeExpiredFromUI() {
-  if (!requireWrite('清理回收站')) return;
+  if (!requireCap('purge', '清理回收站')) return;
   const n = purgeExpiredLocal();
   purgeExpiredRemote().then(m => {
     showToast(`已清理本机 ${n} 项${m ? `、云端 ${m} 项` : ''}过期项目`);
@@ -2836,8 +3009,8 @@ function persistLocal() {
 
 function saveData(onlyId) {
   persistLocal();
-  // 未连云端或未填口令 → 仅本机保存
-  if (!sbEnabled() || !getEditCode()) { setSaveState('已保存'); return; }
+  // 未连云端或未填口令（且无有效 token）→ 仅本机保存
+  if (!sbEnabled() || (!getEditCode() && !useTokenRpc())) { setSaveState('已保存'); return; }
   // 真实等待云端写入结束再提示，避免"假保存"后刷新丢改动
   setSaveState('保存中...', true);
   const targets = onlyId ? projects.filter(p => p.id === onlyId) : projects;
@@ -2851,7 +3024,7 @@ function saveIssueData(pid, meta) {
   persistLocal();
   const p = projects.find(x => x.id === pid);
   if (!p) return;
-  if (!sbEnabled() || !getEditCode()) { setSaveState('已保存'); return; }
+  if (!sbEnabled() || (!getEditCode() && !useTokenRpc())) { setSaveState('已保存'); return; }
   setSaveState('保存中...', true);
   pushIssue(p, meta).then(ok => setSaveState(ok ? '已保存' : '部分未同步'));
 }
@@ -2865,10 +3038,27 @@ function setSaveState(text, saving) {
 }
 
 // 从 Supabase 拉取全部数据（含 weekly_progress 关联表）
+// 权限层开启时优先读视图（视图已过滤 deleted_at）；视图未部署则回退基表
+let _projectsSource = 'projects';
+function projectsSource() { return _projectsSource; }
+function isMissingRelation(err) {
+  const code = err && err.code;
+  const msg = (err && err.message) || '';
+  return code === '42P01' || code === 'PGRST205' || /relation .* does not exist|could not find the table/i.test(msg);
+}
 async function sbLoadAll() {
   let rows = null;
+  const viewMode = featureOn('capabilityLayer');
+  if (viewMode) {
+    const q = await _sb.from('projects_public').select('*');
+    if (q.error && isMissingRelation(q.error)) {
+      _projectsSource = 'projects';
+      console.warn('[权限层] projects_public 视图未部署，回退基表读取（请执行 v2.2 迁移 SQL）');
+    } else if (q.error) { throw new Error(q.error.message); }
+    else { rows = q.data || []; _projectsSource = 'projects_public'; }
+  }
   // 软删除开启：只拉未删除行；迁移未执行（无 deleted_at 列）时自动回退全量查询
-  if (featureOn('softDelete')) {
+  if (rows === null && featureOn('softDelete')) {
     const q = await _sb.from('projects').select('*').is('deleted_at', null);
     if (q.error && /deleted_at/i.test(q.error.message || '')) {
       console.warn('[软删除] projects.deleted_at 不存在，回退全量查询，请先执行迁移 SQL');
@@ -2877,13 +3067,19 @@ async function sbLoadAll() {
       rows = all.data;
     } else if (q.error) { throw new Error(q.error.message); }
     else rows = q.data;
-  } else {
+  } else if (rows === null) {
     const all = await _sb.from('projects').select('*');
     if (all.error) throw new Error(all.error.message);
     rows = all.data;
   }
-  // 把库里已有的 weekly_progress 合并回各项目 stages
-  const { data: wpRows, error: wpErr } = await _sb.from('weekly_progress').select('*');
+  // 把库里已有的 weekly_progress 合并回各项目 stages（权限层读视图：过滤已删项目的周报）
+  const wpTable = viewMode && _projectsSource === 'projects_public' ? 'weekly_progress_public' : 'weekly_progress';
+  let wpQ = await _sb.from(wpTable).select('*');
+  if (wpQ.error && wpTable !== 'weekly_progress' && isMissingRelation(wpQ.error)) {
+    console.warn('[权限层] weekly_progress_public 视图未部署，回退基表读取');
+    wpQ = await _sb.from('weekly_progress').select('*');
+  }
+  const wpRows = wpQ.data, wpErr = wpQ.error;
   if (wpErr) throw new Error(wpErr.message);
   const wpMap = {}; // projectId → { stageKey → [progress...] }
   (wpRows || []).forEach(w => {
@@ -2963,7 +3159,7 @@ function loadData() {
         localStorage.setItem(STORAGE_KEY + '_backup', JSON.stringify(projects));
         renderAll();
         // 把上次没来得及上云的改动补写一次，保证换设备也能看到
-        if (needPush.length && getEditCode()) {
+        if (needPush.length && (getEditCode() || useTokenRpc())) {
           needPush.forEach(p => sbSaveIssue(p).then(ok => { if (ok) refreshProjectBase(p.id); }));
         }
         flushPendingWeekly();   // 上次没同步成功的周报，进入页面时补推一次
@@ -3005,6 +3201,7 @@ function cellToDate(v) {
 
 // 导出 Excel 项目台账
 function exportData() {
+  if (!requireCap('export', '导出 Excel')) return;
   if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return; }
   const stageOrder = ['preSelection','bidding','signing','delivery','payment'];
   const rows = projects.map(p => {
@@ -3236,9 +3433,20 @@ function applyImportDiff(parsed, diff) {
     projects = projects.filter(p => !diff.deletions.some(d => d.id === p.id));
   }
   persistLocal(); renderAll();
-  // 云端：变更项目补写，删除项走 delete_project（失败保留墓碑，下次加载重试）
-  if (sbEnabled() && getEditCode()) {
-    projects.filter(p => touched.has(p.id)).forEach(p => pushProject(p));
+  // 云端：L4 用 l4_import_projects 批量补写；旧路径逐项 pushProject；删除项统一走删除 RPC
+  if (sbEnabled() && (getEditCode() || useTokenRpc())) {
+    const changed = projects.filter(p => touched.has(p.id));
+    if (useTokenRpc() && changed.length) {
+      _sb.rpc('l4_import_projects', { p_rows: changed.map(projectToRow), p_token: capToken() })
+        .then(r => {
+          if (!r.error) return;
+          if (isMissingFn(r.error)) markCapRpcMissing();
+          console.warn('[导入] l4_import_projects 不可用，逐项补写:', r.error.message);
+          changed.forEach(p => pushProject(p));
+        });
+    } else {
+      changed.forEach(p => pushProject(p));
+    }
     diff.deletions.forEach(d => sbDeleteProject(d.id).then(ok => {
       if (ok) { deletedIds[d.id].synced = true; saveDeletedMap(); }
     }));
@@ -3297,7 +3505,7 @@ function importPreviewList(items, kind) {
 function closeImportPrecheck() { document.getElementById('importPrecheckModal')?.remove(); }
 
 function openImportPrecheck(parsed, fileName) {
-  if (!requireWrite('导入台账')) return;
+  if (!requireCap('import', '导入台账')) return;
   const diff = buildImportDiff(parsed);
   const blocking = diff.missingCols.filter(c => c === 'ID' || c === '项目名称');
   if (!diff.items.length && !diff.deletions.length && !diff.missingCols.length) {
@@ -3384,7 +3592,7 @@ function saveImportSnapshot(diff, fileName) {
 }
 
 function confirmImportPrecheck(parsed, diff, fileName) {
-  if (!requireWrite('执行导入')) return;
+  if (!requireCap('import', '执行导入')) return;
   try { saveImportSnapshot(diff, fileName); }
   catch (e) { showToast(e.message + '，已取消导入'); return; }
   const r = applyImportDiff(parsed, diff);
@@ -3395,6 +3603,7 @@ function confirmImportPrecheck(parsed, diff, fileName) {
 
 // 快照回滚（只回本机，不向云端批量回写，避免覆盖他人新数据）
 function openImportSnapshot() {
+  if (!requireCap('import', '查看导入快照')) return;
   const s = readImportSnapshot();
   if (!s) { showToast('暂无导入前快照'); return; }
   document.getElementById('importSnapshotModal')?.remove();
@@ -3437,7 +3646,7 @@ function discardImportSnapshot() {
 function rollbackImportSnapshot() {
   const s = readImportSnapshot();
   if (!s) { showToast('暂无导入前快照'); return; }
-  if (!requireWrite('回滚导入快照')) return;
+  if (!requireCap('import', '回滚导入快照')) return;
   // 先恢复墓碑再过滤，否则快照里的项目会被当前墓碑挡掉
   deletedIds = s.deleted || {};
   saveDeletedMap();
@@ -3451,6 +3660,7 @@ function rollbackImportSnapshot() {
 
 // 导入：支持 Excel（.xlsx/.xls）与 JSON（.json / 全量备份文件）
 function importData(e) {
+  if (!requireCap('import', '导入台账')) { e.target.value = ''; return; }
   const file = e.target.files[0]; if (!file) return;
   const isExcel = /\.(xlsx|xls)$/i.test(file.name);
   const reader = new FileReader();
@@ -3498,7 +3708,7 @@ function isWeeklySubmitted(proj, stageKey) {
 }
 // 保存某阶段本周进度（进展 + 问题 + 记录人）
 function saveWeeklyProgress(pid, stageKey, progress, problem) {
-  if (!requireWrite('录入每周进度')) return;
+  if (!requireCap('saveWeekly', '录入每周进度')) return;
   const proj = projects.find(p => p.id === pid);
   if (!proj) return;
   if (!proj.stages[stageKey].weeklyProgress) proj.stages[stageKey].weeklyProgress = [];
@@ -3520,7 +3730,7 @@ function saveWeeklyProgress(pid, stageKey, progress, problem) {
 // 周报真保存：await save_weekly 成功后才提示成功；失败记录 synced=false 并给重试入口
 async function saveWeeklyCloud(pid, stageKey, wk, rec) {
   rec.updatedAt = Date.now();
-  if (!sbEnabled() || !getEditCode()) {
+  if (!sbEnabled() || (!getEditCode() && !useTokenRpc())) {
     rec.synced = true;            // 纯本机模式：不存在云端同步问题
     persistLocal(); renderDetail(pid);
     showToast(`进度已保存到本机（${wk}）`);
@@ -3638,6 +3848,7 @@ function renderAll() {
   renderDashboard();
   renderBpmFlow();
   renderIssueBoard();
+  applyCapabilities();   // 按钮可见性统一由能力矩阵决定（旧路径保持原行为）
 }
 
 // ===== 统计明细弹窗：点击「紧急/即将到期/已逾期」数字查看具体事项 =====
@@ -3879,7 +4090,9 @@ function renderDetail(id) {
   currentDetailId = id;
   const proj = projects.find(p => p.id === id);
   if (!proj) { backToDashboard(); return; }
-  const cw = canWrite();
+  const canEdit = can('editProject');
+  const canWeekly = can('saveWeekly');
+  const canDeleteProject = can('delete');
   const statusMap = { done: '已完成', progress: '进行中', pending: '待启动', terminated: '已终止' };
   const stageDotColor = { done: 'var(--status-done)', progress: 'var(--status-progress)', pending: 'var(--status-pending)', terminated: 'var(--status-terminated)' };
   const timeline = STAGE_CONFIG.map(stage => {
@@ -3925,8 +4138,8 @@ function renderDetail(id) {
     const pid = proj.id, sk = stage.key;
     if (status === 'terminated') {
       actionBtns = `<span class="stage-action-hint">此阶段已终止（投标未中标）</span>`;
-    } else if (!cw) {
-      actionBtns = `<span class="stage-action-hint" style="color:var(--text-muted);font-size:12px;">🔒 只读模式：输入编辑口令后可修改阶段状态</span>`;
+    } else if (!canEdit) {
+      actionBtns = `<span class="stage-action-hint" style="color:var(--text-muted);font-size:12px;">🔒 ${featureOn('capabilityLayer') ? '当前权限不可改阶段状态（需 L3 及以上）' : '只读模式：输入编辑口令后可修改阶段状态'}</span>`;
     } else if (status === 'done') {
       actionBtns = `<button class="btn btn-sm stage-action-btn" data-action="revert-stage" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">回退至进行中</button>`;
     } else if (status === 'pending') {
@@ -4021,13 +4234,13 @@ function renderDetail(id) {
           ${r.problem ? `<div style="font-size:12px;color:var(--alert-upcoming);width:100%;"><span style="color:var(--alert-upcoming);">问题：</span>${esc(r.problem)}</div>` : ''}
         </div>`).join('');
       // 只读模式下去掉输入框和保存按钮，只留展示
-      const inputRow = cw ? `
+      const inputRow = canWeekly ? `
         <div class="progress-input-row" style="flex-direction:column;align-items:stretch;gap:8px;">
           <textarea id="progProgress_${escAttr(pid)}_${escAttr(sk)}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
           <textarea id="progProblem_${escAttr(pid)}_${escAttr(sk)}" placeholder="遇到的问题（可选）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
           <button class="btn btn-sm" data-action="save-weekly" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">保存本周</button>
         </div>` : `
-        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">🔒 只读模式：输入编辑口令后可录入本周进度</div>`;
+        <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">🔒 ${featureOn('capabilityLayer') ? '当前权限不可录入周进度（需 L3 及以上）' : '只读模式：输入编辑口令后可录入本周进度'}</div>`;
       progressBlock = `
       <div class="progress-block">
         <div class="progress-block-title">📈 每周进度${submitted ? '<span class="weekly-badge">本周已提交 ✓</span>' : '<span class="weekly-badge" style="background:var(--alert-upcoming)">本周待更新</span>'}</div>
@@ -4060,8 +4273,10 @@ function renderDetail(id) {
         <p>${esc(proj.description)}</p>
       </div>
       <div class="detail-actions">
-        ${cw ? `<button class="btn btn-sm" data-action="edit-project" data-project-id="${escAttr(proj.id)}">编辑</button>
-        <button class="btn btn-danger btn-sm" data-action="delete-project" data-project-id="${escAttr(proj.id)}">删除</button>` : '<span style="font-size:11px;color:var(--text-muted);align-self:center;">🔒 只读模式</span>'}
+        ${canEdit || canDeleteProject ? `
+          ${canEdit ? `<button class="btn btn-sm" data-action="edit-project" data-project-id="${escAttr(proj.id)}">编辑</button>` : ''}
+          ${canDeleteProject ? `<button class="btn btn-danger btn-sm" data-action="delete-project" data-project-id="${escAttr(proj.id)}">删除</button>` : ''}
+        ` : `<span style="font-size:11px;color:var(--text-muted);align-self:center;">🔒 ${featureOn('capabilityLayer') ? '当前权限为只读' : '只读模式'}</span>`}
       </div>
     </div>
     <div class="detail-persons">
@@ -4097,7 +4312,7 @@ function backToDashboard() {
 
 // ===== 阶段快捷更新 =====
 function quickUpdate(pid, stageKey, field, value) {
-  if (!requireWrite('阶段快捷更新')) return;
+  if (!requireCap('editProject', '阶段快捷更新')) return;
   const proj = projects.find(p => p.id === pid);
   if (!proj) return;
   if (!proj.stages) proj.stages = {};
@@ -4111,21 +4326,21 @@ function quickUpdate(pid, stageKey, field, value) {
   saveData(); renderDetail(pid); showToast('已更新');
 }
 function markStageDone(pid, stageKey) {
-  if (!requireWrite('标记阶段完成')) return;
+  if (!requireCap('editProject', '标记阶段完成')) return;
   const proj = projects.find(p => p.id === pid);
   if (!proj?.stages?.[stageKey]) return;
   proj.stages[stageKey].completed = true;
   saveData(); renderDetail(pid); showToast('已标记完成');
 }
 function markStageProgress(pid, stageKey) {
-  if (!requireWrite('启动阶段')) return;
+  if (!requireCap('editProject', '启动阶段')) return;
   const proj = projects.find(p => p.id === pid);
   if (!proj?.stages?.[stageKey]) return;
   proj.stages[stageKey].started = true;
   saveData(); renderDetail(pid); showToast('已启动');
 }
 function markStagePending(pid, stageKey) {
-  if (!requireWrite('回退阶段')) return;
+  if (!requireCap('editProject', '回退阶段')) return;
   const proj = projects.find(p => p.id === pid);
   if (!proj?.stages?.[stageKey]) return;
   proj.stages[stageKey].started = false;
@@ -4133,7 +4348,7 @@ function markStagePending(pid, stageKey) {
   saveData(); renderDetail(pid); showToast('已回退至待启动');
 }
 function revertStage(pid, stageKey) {
-  if (!requireWrite('回退阶段')) return;
+  if (!requireCap('editProject', '回退阶段')) return;
   const proj = projects.find(p => p.id === pid);
   if (!proj?.stages?.[stageKey]) return;
   proj.stages[stageKey].completed = false;
@@ -4142,7 +4357,7 @@ function revertStage(pid, stageKey) {
 
 // ===== 弹窗 =====
 function openModal(id) {
-  if (!requireWrite(id ? '编辑项目' : '新增项目')) return;
+  if (!requireCap('editProject', id ? '编辑项目' : '新增项目')) return;
   editingId = id || null;
   const proj = id ? projects.find(p => p.id === id) : null;
   document.getElementById('modalTitle').textContent = id ? '编辑项目' : '新增项目';
@@ -4205,7 +4420,7 @@ function mergeStageSkeleton(baseStages, patchStages) {
   return out;
 }
 function saveProject() {
-  if (!requireWrite('保存项目')) return;
+  if (!requireCap('editProject', '保存项目')) return;
   const name = document.getElementById('f_name').value.trim();
   if (!name) { showToast('请输入项目名称'); return; }
   const bidResult = document.getElementById('f_bidResult').value;
@@ -4256,7 +4471,7 @@ function confirmDelete(id) {
 }
 function closeConfirm() { document.getElementById('confirmOverlay').classList.remove('active'); deleteTargetId = null; }
 function doDelete() {
-  if (!requireWrite('删除项目')) return;
+  if (!requireCap('delete', '删除项目')) return;
   const id = deleteTargetId;
   if (!id) { closeConfirm(); return; }
   // 旧路径（默认）：仅本机移除，不触碰云端
@@ -4272,7 +4487,7 @@ async function softDeleteProject(id) {
   const p = projects.find(x => x.id === id);
   const name = p ? p.name : id;
   let cloudOk = true;
-  if (sbEnabled() && getEditCode()) {
+  if (sbEnabled() && (getEditCode() || useTokenRpc())) {
     setSaveState('删除中...', true);
     cloudOk = await sbDeleteProject(id);
     setSaveState(cloudOk ? '已保存' : '云端未同步');
@@ -4359,24 +4574,55 @@ function openShareModal() {
 function closeShareModal() { document.getElementById('shareOverlay').classList.remove('active'); }
 
 // ===== 后端连接弹窗 =====
+// 统一应用能力矩阵：按钮隐藏/显示只依赖 can()，不再各自判断口令
+function applyCapabilities() {
+  const layer = featureOn('capabilityLayer');
+  const set = (id, show) => { const el = document.getElementById(id); if (el) el.style.display = show ? '' : 'none'; };
+  const addBtn = document.getElementById('btnAddProject');
+  if (!layer) {
+    // 旧路径：完全保持 v2.1 行为
+    set('authBtn', false);
+    set('printBtn', false);
+    set('changeLogBtn', true);
+    set('backendBtn', true);
+    set('exportBtn', true);
+    set('importBtn', true);
+    if (addBtn) addBtn.style.display = canWrite() ? '' : 'none';
+    return;
+  }
+  set('authBtn', true);
+  set('printBtn', can('print'));
+  set('changeLogBtn', can('changeLog'));
+  set('backendBtn', can('backendConfig'));
+  set('exportBtn', can('export'));
+  set('importBtn', can('import'));
+  if (addBtn) addBtn.style.display = can('editProject') ? '' : 'none';
+  const badge = document.getElementById('authBadge');
+  if (badge) badge.textContent = (TIER_LABELS[authTier()] || authTier()) + (sbEnabled() ? '' : ' · 离线');
+  renderAuthStatus();
+}
 function refreshBackendBadge() {
   const btn = document.getElementById('backendBtn');
   const statusEl = document.getElementById('backendStatus');
   const connected = sbEnabled();
-  const cw = canWrite();
-  if (btn) btn.textContent = connected ? (cw ? '🔌 后端 已连' : '🔌 后端 只读') : '🔌 后端';
+  applyCapabilities();
+  if (btn) btn.textContent = connected ? (canWrite() ? '🔌 后端 已连' : '🔌 后端 只读') : '🔌 后端';
   if (statusEl) {
-    statusEl.innerHTML = connected
-      ? (cw
-          ? '<span style="color:var(--accent-green);">● 已连接云端，可读写（多人协同）</span>'
-          : '<span style="color:var(--accent-gold);">● 已连接云端，只读（未填编辑口令）</span>')
-      : '<span style="color:var(--text-muted);">○ 未连接（仅本机 localStorage）</span>';
+    if (!featureOn('capabilityLayer')) {
+      statusEl.innerHTML = connected
+        ? (canWrite()
+            ? '<span style="color:var(--accent-teal);">● 已连接云端，可读写（多人协同 · 旧路径）</span>'
+            : '<span style="color:var(--accent-gold);">● 已连接云端，只读（未填编辑口令）</span>')
+        : '<span style="color:var(--text-muted);">○ 未连接（仅本机 localStorage）</span>';
+    } else {
+      statusEl.innerHTML = connected
+        ? `<span style="color:${can('editProject') ? 'var(--accent-teal)' : 'var(--accent-gold)'};">● 已连接云端 · 当前 ${esc(TIER_LABELS[authTier()] || authTier())}</span>`
+        : '<span style="color:var(--text-muted);">○ 未连接（离线按 L1 只读）</span>';
+    }
   }
-  // 统一控制首页"新增项目"按钮的可见性
-  const addBtn = document.getElementById('btnAddProject');
-  if (addBtn) addBtn.style.display = cw ? '' : 'none';
 }
 function openBackendModal() {
+  if (!requireCap('backendConfig', '配置后端')) return;
   document.getElementById('backendUrl').textContent = SUPABASE_CONFIG.url;
   // AnonKey 已内置：默认只展示掩码，需要更换时才展开输入框
   const key = getAnonKey();
@@ -4397,6 +4643,123 @@ function toggleKeyEditor() {
   if (el.style.display === 'block') el.focus();
 }
 function closeBackendModal() { document.getElementById('backendOverlay').classList.remove('active'); }
+
+// ===== 身份登录（v2.2）：verify_code → {tier, token, expires_at}；8 小时有效 =====
+function renderAuthStatus() {
+  const el = document.getElementById('authStatus');
+  if (!el) return;
+  if (!featureOn('capabilityLayer')) {
+    el.innerHTML = '未开启 v2.2 权限层：仍按「有口令即可写」旧路径运行。可在「🔌 后端 → 新路径开关」开启。';
+    return;
+  }
+  const tier = authTier();
+  const a = readAuth() || {};
+  el.innerHTML =
+    `<div>当前身份：<b style="color:var(--accent-gold);">${esc(TIER_LABELS[tier] || tier)}</b>${sbEnabled() ? '' : ' · <span style="color:var(--alert-upcoming);">离线（只读）</span>'}</div>` +
+    (a.legacy ? '<div style="color:var(--alert-upcoming);">兼容模式：v2.2 权限 SQL 未部署，L3 走旧口令接口</div>' : '') +
+    (a.expiresAt ? `<div style="font-size:11px;color:var(--text-muted);">凭证到期：${esc(formatLogTime(a.expiresAt))}</div>` : '');
+  const adminBox = document.getElementById('authCodeAdmin');
+  if (adminBox) adminBox.style.display = can('password') ? '' : 'none';
+}
+function openAuthModal() {
+  document.getElementById('authActorInput').value = getRecorder();
+  document.getElementById('authCodeInput').value = '';
+  renderAuthStatus();
+  document.getElementById('authOverlay').classList.add('active');
+}
+function closeAuthModal() { document.getElementById('authOverlay').classList.remove('active'); }
+// 登录后同步云端数据（与「连接并同步」等价，但不改 AnonKey 配置）
+async function syncAfterAuth() {
+  try {
+    const remote = await sbLoadAll();
+    if (remote && remote.length) {
+      projects = filterDeleted(remote);
+      persistLocal(); renderAll();
+      flushPendingWeekly();
+      purgeExpiredRemote();
+    }
+    showToast(`已同步 ${remote ? remote.length : 0} 个项目`);
+  } catch (e) { showToast('数据同步失败：' + e.message); }
+}
+// 兼容期：verify_code 未部署时退回 edit_code_ok，按 L3 处理（无 token，写走旧接口）
+async function legacyLogin(code) {
+  try {
+    const { data, error } = await _sb.rpc('edit_code_ok', { p_code: code });
+    if (error) throw new Error(error.message);
+    if (data !== true) throw new Error('口令不正确');
+    saveAuth({ tier: 'L3', token: '', legacy: true, expiresAt: new Date(Date.now() + 8 * 3600 * 1000).toISOString() });
+    localStorage.setItem(SB_EDIT_CODE_STORE, code);
+    showToast('已登录：L3 岗位编辑（v2.2 权限 SQL 未部署，使用旧口令兼容）');
+    closeAuthModal(); refreshBackendBadge();
+    await syncAfterAuth();
+  } catch (err) {
+    clearAuth();
+    showToast('登录失败：' + err.message);
+    refreshBackendBadge();
+  }
+}
+async function submitAuth() {
+  if (!featureOn('capabilityLayer')) {
+    showToast('v2.2 权限层未开启：请用「🔌 后端」里的编辑口令连接');
+    return;
+  }
+  const code = document.getElementById('authCodeInput').value.trim();
+  const actor = document.getElementById('authActorInput').value.trim();
+  if (actor) localStorage.setItem(SB_RECORDER_STORE, actor);
+  else localStorage.removeItem(SB_RECORDER_STORE);
+  if (!code) {   // 留空 = 主动降为 L1 只读
+    clearAuth();
+    localStorage.removeItem(SB_EDIT_CODE_STORE);
+    showToast('已切换为 L1 只读');
+    closeAuthModal(); refreshBackendBadge(); renderAll();
+    return;
+  }
+  if (!initSupabase()) {
+    clearAuth();
+    showToast('Supabase SDK 未加载，无法登录；离线按 L1 只读');
+    refreshBackendBadge();
+    return;
+  }
+  _rpcMissing = false;
+  try {
+    const { data, error } = await _sb.rpc('verify_code', { p_code: code, p_actor: actorName(), p_client: getClientId() });
+    if (error) throw new Error(error.message);
+    if (!data || data.ok === false) throw new Error((data && data.error) || '口令不正确');
+    if (!data.tier || !data.token) throw new Error('服务端未返回权限等级或凭证');
+    saveAuth({
+      tier: data.tier, token: data.token,
+      expiresAt: data.expires_at || new Date(Date.now() + 8 * 3600 * 1000).toISOString()
+    });
+    localStorage.setItem(SB_EDIT_CODE_STORE, code);   // 兼容期：v2.2 RPC 未部署时回退旧接口需要
+    showToast(`已登录：${TIER_LABELS[data.tier] || data.tier}`);
+    closeAuthModal(); refreshBackendBadge();
+    await syncAfterAuth();
+  } catch (e) {
+    if (isMissingFn(e) || /verify_code/i.test(e.message || '')) { await legacyLogin(code); return; }
+    clearAuth();
+    showToast('登录失败：' + e.message);
+    refreshBackendBadge();
+  }
+}
+function logoutAuth() {
+  clearAuth();
+  localStorage.removeItem(SB_EDIT_CODE_STORE);
+  closeAuthModal();
+  refreshBackendBadge(); renderAll();
+  showToast('已退出登录，回到 L1 只读');
+}
+// L4 口令维护（bcrypt 哈希存库；不落明文、不写代码）
+async function changeAuthCode() {
+  if (!requireCap('password', '维护口令')) return;
+  const which = document.getElementById('authCodeWhich').value;
+  const val = document.getElementById('authNewCode').value.trim();
+  if (val.length < 6) { showToast('新口令至少 6 位'); return; }
+  if (!useTokenRpc()) { showToast('需要 L4 登录凭证（请先执行 v2.2 权限迁移 SQL 并重新登录）'); return; }
+  const { error } = await _sb.rpc('l4_set_code', { p_which: which, p_new_code: val, p_token: capToken() });
+  if (error) { showToast('口令更新失败：' + error.message); return; }
+  document.getElementById('authNewCode').value = '';
+  showToast(`已更新${which === 'admin' ? ' L4 管理' : ' L3 编辑'}口令`);
+}
 
 // 保存 key → 建立连接 → 校验口令 → 拉取云端数据
 async function connectBackend() {
@@ -4490,6 +4853,7 @@ function fieldLabel(k) {
 }
 
 function openChangeLog() {
+  if (!requireCap('changeLog', '查看变更日志')) return;
   const sel = document.getElementById('clProject');
   sel.innerHTML = '<option value="">全部项目</option>' +
     projects.map(p => `<option value="${escAttr(p.id)}">${esc(p.name)}</option>`).join('');
@@ -4506,8 +4870,22 @@ async function loadChangeLog() {
     return;
   }
   list.innerHTML = '<div class="cl-empty">加载中...</div>';
-  let q = _sb.from('change_log').select('*').order('created_at', { ascending: false }).limit(CL_LIMIT);
   const pid = document.getElementById('clProject').value;
+  // 权限层：只经 L4 RPC 读取，不再匿名直查 change_log
+  if (useTokenRpc()) {
+    const { data, error } = await _sb.rpc('l4_change_log', {
+      p_limit: CL_LIMIT, p_project_id: pid || null, p_token: capToken()
+    });
+    if (error) {
+      document.getElementById('clSummary').textContent = '';
+      list.innerHTML = `<div class="cl-empty">读取失败：${esc(error.message)}<br>请确认已执行 v2.2 权限迁移 SQL，且当前为 L4 管理员</div>`;
+      return;
+    }
+    clRows = Array.isArray(data) ? data : [];
+    renderChangeLog();
+    return;
+  }
+  let q = _sb.from('change_log').select('*').order('created_at', { ascending: false }).limit(CL_LIMIT);
   if (pid) q = q.eq('project_id', pid);
   const { data, error } = await q;
   if (error) {
@@ -4660,6 +5038,15 @@ function init() {
   loadData();
   renderAll();
   setSaveState(sbEnabled() ? '已就绪' : '仅本机');   // 初始化不处于保存中，避免指示器一直卡在"保存中"
+  // 离线 + 权限层：显式提示按 L1 只读（每标签页一次）
+  if (featureOn('capabilityLayer') && !sbEnabled()) {
+    try {
+      if (!sessionStorage.getItem('finance_transport_offline_notice')) {
+        sessionStorage.setItem('finance_transport_offline_notice', '1');
+        showToast('离线模式：按 L1 只读（可浏览、打印/PDF，不可编辑、导入或导出 Excel）');
+      }
+    } catch (e) { /* 隐私模式忽略 */ }
+  }
 }
 init();
 </script>
