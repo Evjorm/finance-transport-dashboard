@@ -1,6 +1,6 @@
 # 预发执行单：v2.2 权限（L1/L3/L4）
 
-> 版本：v2.2 · 分支 `integration/v2.1`（合并提交 `d885f7e`）· 开关 `capabilityLayer` 默认关闭
+> 版本：v2.2 · 分支 `integration/v2.1`（部署前以该分支最新提交为准：`git log -1 --oneline`）· 开关 `capabilityLayer` 默认关闭
 > 目标：预发验证权限 SQL、口令 seed、三档登录与 62 条前端回归；**不执行生产库**
 > 代号：`PRE-YYYYMMDD` ｜ 窗口：待定 ｜ DBA：______ ｜ 前端：______ ｜ 项目经理：______ ｜ 观察人：______
 
@@ -203,7 +203,7 @@ psql "$PREPROD_DB_URL" -v ON_ERROR_STOP=1 \
 **R3 代码回退（≤5 分钟）**：
 
 ```bash
-git revert --no-edit -m 1 d885f7e        # 回退 v2.2 合并（仅预发分支，不碰 main）
+git revert --no-edit -m 1 <integration/v2.1 的 v2.2 合并提交>   # 仅预发分支，不碰 main
 ```
 
 - [ ] R1 后刷新：旧口令路径可读写、导出/删除入口恢复。
