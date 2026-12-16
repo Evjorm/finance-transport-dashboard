@@ -85,6 +85,12 @@ body {
 .btn-danger { border-color: rgba(229,57,53,0.4); color: var(--status-terminated); }
 .btn-danger:hover { background: rgba(229,57,53,0.1); border-color: var(--status-terminated); color: var(--status-terminated); }
 .btn-sm { padding: 6px 14px; font-size: 12px; }
+/* ===== L4 负责人缺失提示（L3 可见范围） ===== */
+.owner-hint {
+  margin: 0 32px 12px; padding: 9px 14px; border-radius: 6px;
+  background: rgba(255,152,0,0.08); border: 1px solid rgba(255,152,0,0.3);
+  color: var(--alert-upcoming); font-size: 12px; line-height: 1.7;
+}
 /* ===== 统计概览 ===== */
 .stats-row { display: flex; gap: 16px; margin: 0 32px 16px; }
 .stat-card { flex: 1; padding: 14px 18px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; }
@@ -730,6 +736,8 @@ body {
   <div class="stat-card clickable upcoming" data-action="stat-detail" data-stat-type="upcoming"><span class="stat-label">即将到期（3天内）</span><span class="stat-value" id="statUpcoming">—</span></div>
   <div class="stat-card clickable overdue" data-action="stat-detail" data-stat-type="overdue"><span class="stat-label">已逾期</span><span class="stat-value" id="statOverdue">—</span></div>
 </div>
+<!-- L4 提示：有项目未填负责人时，L3 岗位编辑看不到（试点期可见范围规则） -->
+<div class="owner-hint" id="ownerHint" style="display:none;"></div>
 
 <!-- 阶段进展展示（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stage-progress-row">
@@ -746,8 +754,8 @@ body {
     <span class="issue-board-title">⚠ 问题汇总</span>
     <span class="issue-board-sub">存在的问题 · 解决路径 · 最新每周进展 · 关键节点分解（☐ 勾选完成）· 责任单位/责任人 · 完成时间点（悬停可改期）</span>
     <span class="issue-board-count" id="issueBoardCount">0 项</span>
-    <button class="ib-btn" onclick="event.stopPropagation();exportIssueBoard()">导出</button>
-    <button class="ib-btn" onclick="event.stopPropagation();triggerIssueImport()">导入</button>
+    <button class="ib-btn" id="issueExportBtn" onclick="event.stopPropagation();exportIssueBoard()">导出</button>
+    <button class="ib-btn" id="issueImportBtn" onclick="event.stopPropagation();triggerIssueImport()">导入</button>
     <input type="file" id="issueImportFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="importIssueBoard(event)">
     <span class="issue-board-arrow" id="issueBoardArrow">▲</span>
   </div>
@@ -1433,7 +1441,7 @@ function toggleIssueNode(pid, idx) {
 function renderIssueBoard() {
   const el = document.getElementById('issueBoardBody');
   if (!el) return;
-  const rows = projects.filter(p => p.stages?.delivery?.issue);
+  const rows = visibleProjects(projects).filter(p => p.stages?.delivery?.issue);
   const nodeCount = rows.reduce((n, p) => n + issueItems(p.stages.delivery.issue).length, 0);
   document.getElementById('issueBoardCount').textContent = `${rows.length} 项 · ${nodeCount} 个节点`;
   if (!rows.length) {
@@ -1495,7 +1503,8 @@ function normalizeIssueDate(v) {
 
 // 导出：与跟踪表一致的 8 列，按「关键节点分解」拆行，项目级字段仅首行填写
 function exportIssueBoard() {
-  const rows = projects.filter(p => p.stages?.delivery?.issue);
+  if (!requireCap('export', '导出问题汇总')) return;
+  const rows = visibleProjects(projects).filter(p => p.stages?.delivery?.issue);
   if (!rows.length) { showToast('暂无可导出的问题记录'); return; }
   const data = [];
   rows.forEach(p => {
@@ -1528,6 +1537,7 @@ function triggerIssueImport() { document.getElementById('issueImportFile').click
 
 // 导入：按「项目ID」或「项目」名称匹配，空值保留原内容
 function importIssueBoard(e) {
+  if (!requireCap('import', '导入问题汇总')) { e.target.value = ''; return; }
   const file = e.target.files[0]; if (!file) return;
   const reader = new FileReader();
   reader.onload = () => {
@@ -2202,7 +2212,7 @@ function canWrite() {
 const CAP_ACTIONS = {
   view:         ['L1', 'L3', 'L4'],   // 浏览全部项目/金额/客户全称
   print:        ['L1', 'L3', 'L4'],   // 打印 / 另存 PDF
-  export:       ['L3', 'L4'],         // Excel / JSON 导出（L1 不提供）
+  export:       ['L4'],               // Excel / JSON 导出：试点期 L3 只给打印/PDF，Excel 仅 L4
   editProject:  ['L3', 'L4'],         // 新增/编辑项目、阶段状态、改期、节点
   saveIssue:    ['L3', 'L4'],         // 问题闭环写入
   saveWeekly:   ['L3', 'L4'],         // 周进度录入
@@ -2828,6 +2838,30 @@ function isDeletedId(id) { return !!deletedIds[id]; }
 function filterDeleted(list) {
   return (list || []).filter(p => p && !isDeletedId(p.id) && !p.deletedAt);
 }
+
+// ===== v2.2 试点期 L3 可见范围 =====
+// 规则：L3 只能看到「客户经理」「行业总监」任一与登录 actor 一致的项目；
+// 两项都为空 → L3 不可见（L4 可见并提示补负责人）；L1 只读、L4 管理员可见全部。
+// 归属匹配只在客户端做，服务端归属校验留 v2.2.1。
+function normOwner(v) { return String(v || '').replace(/\s+/g, '').toLowerCase(); }
+function isProjectOwner(p) {
+  const actor = normOwner(actorName());
+  if (!actor || actor === '未署名') return false;
+  const am = normOwner(p && p.accountManager);
+  const id = normOwner(p && p.industryDirector);
+  if (!am && !id) return false;                 // 未填负责人：L3 不可见
+  return (!!am && am === actor) || (!!id && id === actor);
+}
+function canSeeProject(p) {
+  if (!featureOn('capabilityLayer')) return true;   // 旧路径不改变现有行为
+  if (!p) return false;
+  return authTier() === 'L3' ? isProjectOwner(p) : true;
+}
+// 看板 / 统计卡 / 阶段条 / 问题汇总 / 导出 / 详情统一从这里取数
+function visibleProjects(list) { return (list || []).filter(canSeeProject); }
+function projectsWithoutOwner(list) {
+  return (list || []).filter(p => !normOwner(p.accountManager) && !normOwner(p.industryDirector));
+}
 function markDeletedLocal(id, synced, project) {
   if (!id) return;
   deletedIds[id] = {
@@ -2995,7 +3029,14 @@ function esc(s) {
 }
 // 属性位（value / title / data-* 等）统一走 escAttr
 function escAttr(s) { return esc(s); }
-function openDetail(id) { renderDetail(id); }
+function openDetail(id) {
+  const p = projects.find(x => x.id === id);
+  if (p && !canSeeProject(p)) {
+    showToast('该项目「客户经理/行业总监」与当前记录人不符，当前权限不可查看');
+    return;
+  }
+  renderDetail(id);
+}
 function formatDate(d) { return d ? d.replace(/-/g, '/') : '—'; }
 function addDays(dateStr, days) { const d = new Date(dateStr); d.setDate(d.getDate() + days); return d.toISOString().split('T')[0]; }
 function daysBetween(a, b) { return Math.ceil((new Date(b) - new Date(a)) / 86400000); }
@@ -3204,7 +3245,8 @@ function exportData() {
   if (!requireCap('export', '导出 Excel')) return;
   if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return; }
   const stageOrder = ['preSelection','bidding','signing','delivery','payment'];
-  const rows = projects.map(p => {
+  const exportList = visibleProjects(projects);
+  const rows = exportList.map(p => {
     const st = p.stages || {};
     const curIdx = getCurrentStageIndex(p);
     const curKey = stageOrder[curIdx];
@@ -3233,7 +3275,7 @@ function exportData() {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, '项目台账');
   XLSX.writeFile(wb, `金融交通项目台账_${todayStr()}.xlsx`);
-  showToast(`已导出 ${projects.length} 个项目`);
+  showToast(`已导出 ${exportList.length} 个项目`);
 }
 
 // 解析台账 sheet → project 数组
@@ -3792,7 +3834,7 @@ function getStageDeadline(proj, stageKey) {
 function calcReminders() {
   const today = todayStr();
   const reminders = [];
-  projects.forEach(p => {
+  visibleProjects(projects).forEach(p => {
     if (p.status === 'terminated') return;
     const s = p.stages || {};
     // 标前遴选完成
@@ -3894,8 +3936,8 @@ function renderReminder() {
   const urgent = reminders.filter(r => r.type === 'urgent').length;
   const upcoming = reminders.filter(r => r.type === 'upcoming').length;
   const overdue = reminders.filter(r => r.type === 'overdue').length;
-  // 统计
-  document.getElementById('statTotal').textContent = projects.length;
+  // 统计（L3 仅统计本人负责的项目）
+  document.getElementById('statTotal').textContent = visibleProjects(projects).length;
   document.getElementById('statUrgent').textContent = urgent;
   document.getElementById('statUpcoming').textContent = upcoming;
   document.getElementById('statOverdue').textContent = overdue;
@@ -3903,7 +3945,7 @@ function renderReminder() {
   const stageOrder = ['preSelection','bidding','signing','delivery','payment'];
   const stageIds = ['spPre','spBid','spSign','spDeliver','spPay'];
   const counts = { preSelection:0, bidding:0, signing:0, delivery:0, payment:0 };
-  projects.filter(p => p.status !== 'terminated').forEach(p => {
+  visibleProjects(projects).filter(p => p.status !== 'terminated').forEach(p => {
     const idx = getCurrentStageIndex(p);
     counts[stageOrder[idx]]++;
   });
@@ -3927,7 +3969,7 @@ function renderDashboard() {
   const grid = document.getElementById('projectGrid');
   const search = document.getElementById('searchInput').value.toLowerCase();
   const filter = document.getElementById('stageFilter').value;
-  let list = projects.filter(p => {
+  let list = visibleProjects(projects).filter(p => {
     if (search && !p.name.toLowerCase().includes(search) && !p.description?.toLowerCase().includes(search)) return false;
     if (!filter) return true;
     if (filter === 'completed') return p.status === 'completed';
@@ -3938,7 +3980,8 @@ function renderDashboard() {
   const hasIssue = p => !!p.stages?.delivery?.issue;
   list = list.sort((a, b) => hasIssue(b) - hasIssue(a));
   if (!list.length) {
-    grid.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><h3>暂无项目</h3><p>点击右上角"新增项目"开始录入</p></div>`;
+    const l3Scope = featureOn('capabilityLayer') && authTier() === 'L3';
+    grid.innerHTML = `<div class="empty-state"><div class="empty-state-icon">📋</div><h3>暂无项目</h3><p>${l3Scope ? '当前记录人名下没有负责的项目（需「客户经理」或「行业总监」与你填写的记录人一致）' : '点击右上角"新增项目"开始录入'}</p></div>`;
     return;
   }
   grid.innerHTML = list.map(p => {
@@ -4090,6 +4133,7 @@ function renderDetail(id) {
   currentDetailId = id;
   const proj = projects.find(p => p.id === id);
   if (!proj) { backToDashboard(); return; }
+  if (!canSeeProject(proj)) { backToDashboard(); return; }   // L3 不可查看非本人负责项目
   const canEdit = can('editProject');
   const canWeekly = can('saveWeekly');
   const canDeleteProject = can('delete');
@@ -4454,6 +4498,10 @@ function saveProject() {
   }
   saveData(); closeModal(); renderAll();
   if (currentDetailId) renderDetail(currentDetailId);
+  // 试点期：L3 保存后若两项负责人都为空，将看不到该项目，先提醒
+  if (featureOn('capabilityLayer') && authTier() === 'L3' && !normOwner(data.accountManager) && !normOwner(data.industryDirector)) {
+    showToast('未填「客户经理/行业总监」，保存后你将看不到该项目；请填入本人姓名');
+  }
 }
 
 // ===== 删除 =====
@@ -4587,6 +4635,10 @@ function applyCapabilities() {
     set('backendBtn', true);
     set('exportBtn', true);
     set('importBtn', true);
+    set('issueExportBtn', true);
+    set('issueImportBtn', true);
+    const hint = document.getElementById('ownerHint');
+    if (hint) hint.style.display = 'none';
     if (addBtn) addBtn.style.display = canWrite() ? '' : 'none';
     return;
   }
@@ -4596,9 +4648,18 @@ function applyCapabilities() {
   set('backendBtn', can('backendConfig'));
   set('exportBtn', can('export'));
   set('importBtn', can('import'));
+  set('issueExportBtn', can('export'));
+  set('issueImportBtn', can('import'));
   if (addBtn) addBtn.style.display = can('editProject') ? '' : 'none';
   const badge = document.getElementById('authBadge');
   if (badge) badge.textContent = (TIER_LABELS[authTier()] || authTier()) + (sbEnabled() ? '' : ' · 离线');
+  // L4 提示补负责人：两项都为空的项目 L3 不可见
+  const hint = document.getElementById('ownerHint');
+  if (hint) {
+    const missing = authTier() === 'L4' ? projectsWithoutOwner(visibleProjects(projects)).length : 0;
+    hint.style.display = missing ? '' : 'none';
+    if (missing) hint.textContent = `⚠ 有 ${missing} 个项目未填「客户经理/行业总监」，L3 岗位编辑看不到这些项目，请补负责人`;
+  }
   renderAuthStatus();
 }
 function refreshBackendBadge() {
