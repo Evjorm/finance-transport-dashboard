@@ -55,7 +55,7 @@ returns int language sql immutable as $$
 $$;
 
 create or replace function public.app_hash_code(p_code text)
-returns text language sql as $$
+returns text language sql set search_path = public, extensions as $$
   select crypt(p_code, gen_salt('bf', 12))
 $$;
 
@@ -65,7 +65,7 @@ create or replace function public.verify_code(
   p_actor  text default '未署名',
   p_client text default null
 ) returns jsonb
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_fails   int;
   v_tier    text;
@@ -136,7 +136,7 @@ end $$;
 -- token → tier（不足等级直接抛错，服务端不信任前端判定）
 create or replace function public.app_check_token(p_token text, p_min_tier text)
 returns text
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_tier    text;
   v_expires timestamptz;
@@ -162,7 +162,7 @@ begin
 end $$;
 
 create or replace function public.app_token_actor(p_token text)
-returns text language plpgsql security definer set search_path = public as $$
+returns text language plpgsql security definer set search_path = public, extensions as $$
 declare
   v_actor text;
 begin
