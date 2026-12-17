@@ -201,7 +201,7 @@ begin
   if v_id is null then
     raise exception '缺少项目 ID' using errcode = '22023';
   end if;
-  insert into public.projects (
+  insert into public.projects as t (
     id, name, description, account_manager, industry_director, status,
     pre_selection_done, pre_selection_completed, pre_selection_started,
     bid_date, bid_result, bid_completed, bid_started,
@@ -259,8 +259,8 @@ begin
     payment_started        = excluded.payment_started,
     contract_amount        = excluded.contract_amount,
     remarks                = excluded.remarks,
-    version                = coalesce(public.projects.version, 0) + 1
-  returning to_jsonb(public.projects) into v_row;
+    version                = coalesce(t.version, 0) + 1
+  returning to_jsonb(t) into v_row;
 
   perform public.app_log(v_id, v_row->>'name', 'projects', coalesce(p_op, '保存项目'),
                          p_actor, p_client, jsonb_build_object('summary', coalesce(p_op, '保存项目')), p_tier);
@@ -359,9 +359,9 @@ declare
 begin
   v_tier  := public.app_check_token(p_token, 'L3');
   v_actor := coalesce(nullif(p_actor, ''), public.app_token_actor(p_token), '未署名');
-  update public.projects set issue = p_issue
+  update public.projects as t set issue = p_issue
    where id = p_id and deleted_at is null
-   returning to_jsonb(public.projects) into v_row;
+   returning to_jsonb(t) into v_row;
   if v_row is null then
     raise exception '项目不存在或已删除' using errcode = 'P0002';
   end if;
@@ -432,11 +432,11 @@ begin
   v_issue := jsonb_set(v_issue, array['updatedAt'],
                        to_jsonb((extract(epoch from now()) * 1000)::bigint), true);
 
-  update public.projects
+  update public.projects as t
      set issue = v_issue,
          deliver_date = coalesce(p_deliver_date, deliver_date)
    where id = p_id
-   returning to_jsonb(public.projects) into v_row;
+   returning to_jsonb(t) into v_row;
 
   perform public.app_log(p_id, v_row->>'name', 'projects', coalesce(p_op, '问题节点更新'),
                          v_actor, p_client,
@@ -499,10 +499,10 @@ declare
 begin
   v_tier  := public.app_check_token(p_token, 'L4');
   v_actor := coalesce(nullif(p_actor, ''), public.app_token_actor(p_token), '未署名');
-  update public.projects
+  update public.projects as t
      set deleted_at = now(), deleted_by = v_actor, deleted_client = p_client
    where id = p_id and deleted_at is null
-   returning to_jsonb(public.projects) into v_row;
+   returning to_jsonb(t) into v_row;
   if v_row is null then
     return jsonb_build_object('deleted', false, 'id', p_id);
   end if;
@@ -521,10 +521,10 @@ declare
 begin
   v_tier  := public.app_check_token(p_token, 'L4');
   v_actor := coalesce(nullif(p_actor, ''), public.app_token_actor(p_token), '未署名');
-  update public.projects
+  update public.projects as t
      set deleted_at = null, deleted_by = null, deleted_client = null
    where id = p_id and deleted_at is not null
-   returning to_jsonb(public.projects) into v_row;
+   returning to_jsonb(t) into v_row;
   if v_row is null then
     return jsonb_build_object('restored', false, 'id', p_id);
   end if;
