@@ -4,11 +4,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>金融交通项目看板</title>
 <link rel="icon" href="data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;&lt;text y='.9em' font-size='90'&gt;📊&lt;/text&gt;&lt;/svg&gt;">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&amp;family=Noto+Serif+SC:wght@600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<!-- Supabase 后端 SDK（UMD 格式，window.supabase） -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<!-- 运行时配置（可选）：部署时提供 config.js；文件不存在或字段为空时回退内置默认值 -->
+<!-- 静态依赖本地化：vendor/ 为固定版本；缺失时自动回退 CDN（部署包必须自带 vendor/） -->
+<script>
+window.__VENDOR_FALLBACK = {
+  xlsx: 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+  supabase: 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'
+};
+window.__vendorLoading = 0;
+window.__loadVendorFallback = function (name) {
+  var src = window.__VENDOR_FALLBACK[name];
+  if (!src) return;
+  window.__vendorLoading++;
+  var s = document.createElement('script');
+  s.src = src;
+  s.onload = s.onerror = function () { window.__vendorLoading = Math.max(0, window.__vendorLoading - 1); };
+  document.head.appendChild(s);
+};
+</script>
+<script defer src="vendor/xlsx.full.min.js" onerror="__loadVendorFallback('xlsx')"></script>
+<script defer src="vendor/supabase.min.js" onerror="__loadVendorFallback('supabase')"></script>
+<!-- 运行时配置（可选，必须同步先于主脚本执行）：部署时提供 config.js；缺失或字段为空时回退内置默认值 -->
 <script src="./config.js" onerror="window.__APP_CONFIG__ = window.__APP_CONFIG__ || {}"></script>
 <style>
 :root {
@@ -36,10 +51,14 @@
   --alert-urgent: #f44336;
   --alert-upcoming: #ff9800;
   --alert-overdue: #d32f2f;
+  /* 系统字体栈：不依赖外网字体，断网/内网环境显示一致 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+  --font-serif: "Songti SC", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  font-family: 'Noto Sans SC', sans-serif;
+  font-family: var(--font-sans);
   background: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
@@ -57,12 +76,12 @@ body {
   width: 38px; height: 38px; border-radius: 8px;
   background: linear-gradient(135deg, var(--accent-teal), #0a7c72);
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Noto Serif SC', serif; font-size: 18px; font-weight: 700; color: #fff;
+  font-family: var(--font-serif); font-size: 18px; font-weight: 700; color: #fff;
 }
-.topbar-title h1 { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; }
+.topbar-title h1 { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
 .topbar-title span { font-size: 11px; color: var(--text-muted); }
 .topbar-right { display: flex; align-items: center; gap: 10px; }
-.topbar-date { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--accent-gold); font-weight: 500; }
+.topbar-date { font-family: var(--font-mono); font-size: 14px; color: var(--accent-gold); font-weight: 500; }
 .save-indicator { font-size: 11px; color: var(--text-muted); padding: 3px 8px; border-radius: 4px; background: rgba(76,175,80,0.1); }
 .save-indicator.saving { background: rgba(255,152,0,0.15); color: var(--alert-upcoming); }
 /* 版本标记（不可更改） */
@@ -78,7 +97,7 @@ body {
 .btn {
   padding: 8px 20px; border: 1px solid var(--border-light); border-radius: 6px;
   background: var(--bg-tertiary); color: var(--text-primary);
-  font-family: 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 500;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
   cursor: pointer; transition: all 0.2s;
 }
 .btn:hover { border-color: var(--accent-teal); color: var(--accent-teal-light); }
@@ -98,7 +117,7 @@ body {
 .stat-card { flex: 1; padding: 14px 18px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; transition: all 0.2s; }
 .stat-card:hover { border-color: var(--border-light); }
 .stat-card .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
-.stat-card .stat-value { font-family: 'JetBrains Mono', monospace; font-size: 24px; font-weight: 700; }
+.stat-card .stat-value { font-family: var(--font-mono); font-size: 24px; font-weight: 700; }
 .stat-card.total .stat-value { color: var(--accent-gold); }
 .stat-card.urgent .stat-value { color: var(--alert-urgent); }
 .stat-card.upcoming .stat-value { color: var(--alert-upcoming); }
@@ -139,7 +158,7 @@ body {
 .sp-deliver .sp-dot { background: var(--stage-deliver); }
 .sp-pay .sp-dot { background: var(--stage-pay); }
 .sp-label { font-size: 12px; color: var(--text-muted); }
-.sp-value { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; margin-left: auto; }
+.sp-value { font-family: var(--font-mono); font-size: 20px; font-weight: 700; margin-left: auto; }
 .sp-pre .sp-value { color: var(--stage-pre); }
 .sp-bid .sp-value { color: var(--stage-bid); }
 .sp-sign .sp-value { color: var(--stage-sign); }
@@ -157,17 +176,17 @@ body {
   border-left: 3px solid var(--alert-urgent);
 }
 .issue-board-head:hover { background: var(--bg-tertiary); }
-.issue-board-title { font-family: 'Noto Serif SC', serif; font-size: 15px; font-weight: 700; }
+.issue-board-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; }
 .issue-board-sub { font-size: 11px; color: var(--text-muted); }
 .issue-board-count {
-  margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+  margin-left: auto; font-family: var(--font-mono); font-size: 12px;
   color: var(--alert-upcoming); background: rgba(255,152,0,0.12);
   border: 1px solid rgba(255,152,0,0.3); border-radius: 4px; padding: 2px 8px;
 }
 .issue-board-arrow { font-size: 12px; color: var(--text-muted); }
 /* 问题汇总导入 / 导出按钮 */
 .issue-board-head .ib-btn {
-  padding: 4px 12px; font-size: 11px; font-family: 'Noto Sans SC', sans-serif;
+  padding: 4px 12px; font-size: 11px; font-family: var(--font-sans);
   color: var(--text-secondary); background: var(--bg-tertiary);
   border: 1px solid var(--border); border-radius: 4px; cursor: pointer;
   transition: all 0.2s; flex-shrink: 0; margin-left: -4px;
@@ -201,15 +220,15 @@ body {
 .issue-table .it-solution { color: var(--text-primary); }
 .issue-table .it-node { color: var(--text-primary); font-size: 11.5px; }
 .issue-table .it-owners { font-size: 11.5px; }
-.issue-table .it-due { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.issue-table .it-due { font-family: var(--font-mono); font-size: 12px; }
 .issue-table .it-due .due-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .issue-table .it-due .due-tag {
   display: inline-block; margin-top: 4px; padding: 1px 6px; border-radius: 3px;
-  font-size: 10px; font-family: 'Noto Sans SC', sans-serif;
+  font-size: 10px; font-family: var(--font-sans);
 }
 /* 改期按钮：默认隐藏，悬停当前项目行时显现 */
 .issue-table .due-edit-btn {
-  padding: 0 5px; font-size: 10px; line-height: 16px; font-family: 'Noto Sans SC', sans-serif;
+  padding: 0 5px; font-size: 10px; line-height: 16px; font-family: var(--font-sans);
   color: var(--text-muted); background: transparent; border: 1px solid var(--border);
   border-radius: 3px; cursor: pointer; opacity: 0; transition: all 0.2s;
 }
@@ -218,7 +237,7 @@ body {
 /* 延期信息：原到期日 + 延期天数 */
 .issue-table .it-due .due-orig {
   margin-top: 3px; font-size: 10px; line-height: 1.5;
-  color: var(--alert-upcoming); font-family: 'Noto Sans SC', sans-serif;
+  color: var(--alert-upcoming); font-family: var(--font-sans);
 }
 .issue-table .due-edit-input {
   width: 100%; box-sizing: border-box; padding: 4px 6px; font-size: 12px;
@@ -227,7 +246,7 @@ body {
 }
 .issue-table .due-edit-actions { display: flex; gap: 4px; margin-top: 4px; }
 .issue-table .due-edit-actions button {
-  flex: 1; padding: 2px 0; font-size: 10px; font-family: 'Noto Sans SC', sans-serif;
+  flex: 1; padding: 2px 0; font-size: 10px; font-family: var(--font-sans);
   color: var(--text-secondary); background: var(--bg-tertiary);
   border: 1px solid var(--border); border-radius: 3px; cursor: pointer;
 }
@@ -236,13 +255,13 @@ body {
 .issue-table .it-week { font-size: 11.5px; }
 .issue-table .it-week .wk-head {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted);
+  font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted);
 }
 .issue-table .it-week .wk-cur {
   padding: 0 4px; border-radius: 3px; background: rgba(76,175,80,0.15);
-  color: var(--status-done); font-family: 'Noto Sans SC', sans-serif;
+  color: var(--status-done); font-family: var(--font-sans);
 }
-.issue-table .it-week .wk-miss { color: var(--alert-upcoming); font-family: 'Noto Sans SC', sans-serif; }
+.issue-table .it-week .wk-miss { color: var(--alert-upcoming); font-family: var(--font-sans); }
 .issue-table .it-week .wk-text { margin-top: 3px; color: var(--text-primary); line-height: 1.6; }
 .issue-table .it-week .wk-problem { margin-top: 2px; color: var(--alert-upcoming); font-size: 10.5px; }
 /* 关键节点完成勾选 */
@@ -324,7 +343,7 @@ body {
 }
 .issue-row .iv { flex: 1; color: var(--text-primary); white-space: pre-wrap; }
 .issue-row .iv.problem { color: var(--alert-upcoming); }
-.issue-row .iv.due { font-family: 'JetBrains Mono', monospace; display: flex; align-items: center; gap: 8px; }
+.issue-row .iv.due { font-family: var(--font-mono); display: flex; align-items: center; gap: 8px; }
 /* 问题 / 解决路径 / 责任人 / 完成时间点 —— 单行四栏 */
 .issue-line {
   display: flex; align-items: stretch; margin-top: 8px; overflow-x: auto;
@@ -344,7 +363,7 @@ body {
 .il-v { font-size: 12px; line-height: 1.65; color: var(--text-primary); word-break: break-word; }
 .il-v.problem { color: var(--alert-upcoming); }
 .il-v.due {
-  font-family: 'JetBrains Mono', monospace; display: flex; flex-wrap: wrap;
+  font-family: var(--font-mono); display: flex; flex-wrap: wrap;
   align-items: center; gap: 6px;
 }
 
@@ -370,7 +389,7 @@ body {
   height: 100%; background: linear-gradient(90deg, var(--stage-pre), var(--stage-bid));
   border-radius: 5px; transition: width 0.3s;
 }
-.progress-bar-text { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: var(--stage-bid); min-width: 40px; text-align: right; }
+.progress-bar-text { font-family: var(--font-mono); font-size: 14px; font-weight: 600; color: var(--stage-bid); min-width: 40px; text-align: right; }
 .progress-input-row {
   display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
 }
@@ -391,11 +410,11 @@ body {
 .progress-history-item {
   display: flex; align-items: center; gap: 10px; padding: 4px 0; font-size: 12px;
 }
-.progress-history-item .ph-week { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; min-width: 52px; }
+.progress-history-item .ph-week { color: var(--text-muted); font-family: var(--font-mono); min-width: 52px; }
 .progress-history-item .ph-date { color: var(--text-muted); min-width: 80px; }
 .progress-history-item .ph-bar { flex: 1; height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
 .progress-history-item .ph-fill { height: 100%; background: var(--stage-bid); border-radius: 3px; }
-.progress-history-item .ph-percent { font-family: 'JetBrains Mono', monospace; min-width: 40px; text-align: right; color: var(--stage-bid); font-weight: 600; }
+.progress-history-item .ph-percent { font-family: var(--font-mono); min-width: 40px; text-align: right; color: var(--stage-bid); font-weight: 600; }
 .progress-history-item .ph-note { flex: 0 0 auto; max-width: 180px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ===== 首页 v2 流程总览条 ===== */
@@ -438,12 +457,12 @@ body {
 .search-input {
   flex: 1; padding: 9px 16px; background: var(--bg-secondary);
   border: 1px solid var(--border); border-radius: 6px; color: var(--text-primary);
-  font-family: 'Noto Sans SC', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s;
+  font-family: var(--font-sans); font-size: 14px; outline: none; transition: border-color 0.2s;
 }
 .search-input:focus { border-color: var(--accent-teal); }
 .filter-select {
   padding: 9px 14px; background: var(--bg-secondary); border: 1px solid var(--border);
-  border-radius: 6px; color: var(--text-primary); font-family: 'Noto Sans SC', sans-serif; font-size: 13px; outline: none; cursor: pointer;
+  border-radius: 6px; color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; outline: none; cursor: pointer;
 }
 .filter-select:focus { border-color: var(--accent-teal); }
 /* ===== 看板视图 ===== */
@@ -487,7 +506,7 @@ body {
 .si-status.progress { background: rgba(255,152,0,0.15); color: var(--status-progress); }
 .si-status.pending { background: rgba(120,144,156,0.15); color: var(--status-pending); }
 .si-status.terminated { background: rgba(229,57,53,0.15); color: var(--status-terminated); }
-.si-date { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--text-muted); }
+.si-date { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
 .si-days { font-size: 10.5px; font-weight: 600; }
 .si-days.urgent { color: var(--alert-urgent); }
 .si-days.upcoming { color: var(--alert-upcoming); }
@@ -503,10 +522,10 @@ body {
 .detail-view.active { display: block; animation: fadeIn 0.3s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 .detail-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 20px; gap: 16px; }
-.detail-back { background: none; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: 'Noto Sans SC', sans-serif; transition: all 0.2s; white-space: nowrap; }
+.detail-back { background: none; border: 1px solid var(--border); color: var(--text-secondary); padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: var(--font-sans); transition: all 0.2s; white-space: nowrap; }
 .detail-back:hover { border-color: var(--accent-teal); color: var(--accent-teal); }
 .detail-title-block { flex: 1; }
-.detail-title-block h2 { font-family: 'Noto Serif SC', serif; font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+.detail-title-block h2 { font-family: var(--font-serif); font-size: 20px; font-weight: 700; margin-bottom: 6px; }
 .detail-title-block p { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
 .detail-actions { display: flex; gap: 8px; }
 .detail-persons { display: flex; gap: 24px; margin-bottom: 24px; padding: 14px 18px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; }
@@ -538,7 +557,7 @@ body {
 .milestone-left { display: flex; align-items: center; gap: 8px; }
 .milestone-label { color: var(--text-secondary); }
 .milestone-right { display: flex; align-items: center; gap: 10px; }
-.milestone-date { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--text-primary); }
+.milestone-date { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-primary); }
 .milestone-days { font-size: 11px; font-weight: 600; }
 .milestone-days.urgent { color: var(--alert-urgent); }
 .milestone-days.upcoming { color: var(--alert-upcoming); }
@@ -599,7 +618,7 @@ body {
 .modal-overlay.active { display: flex; animation: fadeIn 0.2s ease; }
 .modal { background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 12px; width: 640px; max-width: 100%; max-height: 90vh; overflow-y: auto; }
 .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px 0; }
-.modal-title { font-family: 'Noto Serif SC', serif; font-size: 17px; font-weight: 700; }
+.modal-title { font-family: var(--font-serif); font-size: 17px; font-weight: 700; }
 .modal-close { background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; padding: 4px; line-height: 1; }
 .modal-close:hover { color: var(--text-primary); }
 .modal-body { padding: 20px 24px; }
@@ -611,7 +630,7 @@ body {
 .form-group label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; font-weight: 500; }
 .form-group input[type="text"], .form-group input[type="date"], .form-group textarea, .form-group select {
   width: 100%; padding: 8px 12px; background: var(--bg-tertiary); border: 1px solid var(--border);
-  border-radius: 5px; color: var(--text-primary); font-family: 'Noto Sans SC', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s;
+  border-radius: 5px; color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; outline: none; transition: border-color 0.2s;
 }
 .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--accent-teal); }
 .form-group textarea { resize: vertical; min-height: 60px; }
@@ -641,13 +660,13 @@ body {
 .cl-item:last-child { border-bottom: none; }
 .cl-item:hover { background: rgba(13,148,136,0.06); }
 .cl-line { display: flex; align-items: center; gap: 8px; font-size: 12px; flex-wrap: wrap; }
-.cl-time { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+.cl-time { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
 .cl-op { font-size: 10.5px; padding: 1px 7px; border-radius: 3px; background: rgba(79,195,247,0.12); color: var(--stage-pre); border: 1px solid rgba(79,195,247,0.3); }
 .cl-actor { color: var(--accent-gold); font-size: 11.5px; }
 .cl-proj { color: var(--text-primary); font-weight: 600; font-size: 12px; }
 .cl-detail { display: none; margin-top: 8px; padding: 8px 10px; background: var(--bg-tertiary); border-radius: 4px; font-size: 11.5px; line-height: 1.9; color: var(--text-secondary); word-break: break-all; }
 .cl-item.open .cl-detail { display: block; }
-.cl-field { color: var(--accent-teal-light); font-family: 'JetBrains Mono', monospace; }
+.cl-field { color: var(--accent-teal-light); font-family: var(--font-mono); }
 .cl-old { color: var(--status-terminated); }
 .cl-new { color: var(--status-done); }
 .cl-empty { padding: 28px; text-align: center; color: var(--text-muted); font-size: 12.5px; line-height: 1.8; }
@@ -881,7 +900,7 @@ body {
         <p style="margin-bottom:12px;">看板已部署在公网，把链接发给团队成员即可（手机 / 电脑均可打开）：</p>
         <div style="background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:12px;margin-bottom:12px;">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;">看板公网地址</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-teal);word-break:break-all;" id="shareLocalUrl">https://evjorm.github.io/finance-transport-dashboard/</div>
+          <div style="font-family:var(--font-mono);font-size:12px;color:var(--accent-teal);word-break:break-all;" id="shareLocalUrl">https://evjorm.github.io/finance-transport-dashboard/</div>
         </div>
         <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;">
           <p>💡 权限说明：</p>
@@ -913,19 +932,19 @@ body {
         </div>
         <div style="margin-bottom:14px;">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">Supabase 地址</div>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--accent-teal);word-break:break-all;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;" id="backendUrl"></div>
+          <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--accent-teal);word-break:break-all;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;" id="backendUrl"></div>
         </div>
         <div style="margin-bottom:12px;">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">AnonKey（已内置，无需粘贴）</div>
           <div style="display:flex;align-items:center;gap:8px;">
-            <div id="backendKeyMasked" style="flex:1;font-family:'JetBrains Mono',monospace;font-size:11px;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+            <div id="backendKeyMasked" style="flex:1;font-family:var(--font-mono);font-size:11px;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;color:var(--text-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
             <button class="btn btn-sm" type="button" onclick="toggleKeyEditor()">更换</button>
           </div>
-          <textarea id="backendKeyInput" rows="3" placeholder="粘贴新的 AnonKey（留空则用内置密钥）" style="display:none;margin-top:8px;width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-primary);resize:vertical;"></textarea>
+          <textarea id="backendKeyInput" rows="3" placeholder="粘贴新的 AnonKey（留空则用内置密钥）" style="display:none;margin-top:8px;width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:var(--font-mono);font-size:11px;color:var(--text-primary);resize:vertical;"></textarea>
         </div>
         <div style="margin-bottom:12px;">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">编辑口令（写入云端必需，填一次本机自动记住）</div>
-          <input id="backendCodeInput" type="password" placeholder="输入编辑口令，留空则为只读模式" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-primary);">
+          <input id="backendCodeInput" type="password" placeholder="输入编辑口令，留空则为只读模式" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);">
         </div>
         <div style="margin-bottom:12px;">
           <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">记录人姓名（录入周进度时自动填充）</div>
@@ -946,7 +965,7 @@ body {
         </div>
         <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;background:rgba(59,130,246,0.06);border-left:3px solid var(--accent-blue);padding:10px 12px;border-radius:4px;">
           <p>💡 获取 AnonKey：本机 PowerShell 运行</p>
-          <p style="font-family:'JetBrains Mono',monospace;font-size:10.5px;">byted-supabase-cli projects api-keys --workspace-id super-aster-55016399 --reveal -o json</p>
+          <p style="font-family:var(--font-mono);font-size:10.5px;">byted-supabase-cli projects api-keys --workspace-id super-aster-55016399 --reveal -o json</p>
           <p style="margin-top:6px;">⚠️ 只复制 <b>AnonKey</b>（Public 类型），<b>不要</b>用 ServiceRoleKey 放前端。</p>
         </div>
       </div>
@@ -973,7 +992,7 @@ body {
       </div>
       <div style="margin-bottom:12px;">
         <div style="font-size:11px;color:var(--text-muted);margin-bottom:5px;">口令（L3 编辑口令 / L4 管理口令）</div>
-        <input id="authCodeInput" type="password" placeholder="留空 = L1 只读" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-primary);">
+        <input id="authCodeInput" type="password" placeholder="留空 = L1 只读" style="width:100%;box-sizing:border-box;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:9px;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);">
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;">
         L1 只读（无口令）：可看全部项目、金额与客户全称，可打印/PDF，不提供 Excel 导出。<br>
@@ -988,7 +1007,7 @@ body {
             <option value="edit">L3 编辑口令</option>
             <option value="admin">L4 管理口令</option>
           </select>
-          <input id="authNewCode" type="password" placeholder="新口令（≥6 位）" style="flex:1;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text-primary);">
+          <input id="authNewCode" type="password" placeholder="新口令（≥6 位）" style="flex:1;background:var(--bg-tertiary);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:var(--font-mono);font-size:12px;color:var(--text-primary);">
           <button class="btn btn-sm" type="button" onclick="changeAuthCode()">更新</button>
         </div>
       </div>
@@ -1544,7 +1563,7 @@ function importIssueBoard(e) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return; }
+      if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载：请检查 vendor/xlsx.full.min.js 或网络后刷新'); return; }
       const wb = XLSX.read(new Uint8Array(reader.result), { type: 'array', cellDates: true });
       const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
       // 同一项目跨多行时项目级列留空，按「项目/项目ID」分组并做前向填充
@@ -2196,6 +2215,8 @@ function getAnonKey() {
 // 用当前 key 初始化/重建客户端；返回是否连接成功
 // 核心：只在 key 真正变化时才新建实例，避免 SDK 报 "Multiple GoTrueClient" 警告
 function initSupabase() {
+  // 声明了环境但未提供 URL：按离线运行，避免静默回退到内置生产地址
+  if (APP_ENV !== 'default' && !APP_CONFIG.supabaseUrl) { _sb = null; return false; }
   const key = getAnonKey();
   if (typeof supabase === 'undefined' || !key) { _sb = null; return false; }
   // 已经有实例且 key、URL 都没变 → 直接复用，不重建
@@ -3256,7 +3277,7 @@ function cellToDate(v) {
 // 导出 Excel 项目台账
 function exportData() {
   if (!requireCap('export', '导出 Excel')) return;
-  if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return; }
+  if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载：请检查 vendor/xlsx.full.min.js 或网络后刷新'); return; }
   const stageOrder = ['preSelection','bidding','signing','delivery','payment'];
   const exportList = visibleProjects(projects);
   const rows = exportList.map(p => {
@@ -3514,7 +3535,7 @@ function parseImportPayload(content, isExcel) {
   const deletions = [], head = [];
   let list = null;
   if (isExcel) {
-    if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return null; }
+    if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载：请检查 vendor/xlsx.full.min.js 或网络后刷新'); return null; }
     const wb = XLSX.read(new Uint8Array(content), { type: 'array', cellDates: true });
     const ws = wb.Sheets[wb.SheetNames[0]];
     const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '' });
@@ -4570,7 +4591,7 @@ function downloadMaterial(stageKey, materialName) {
   try {
     if (isWord) buildWord(fileName, tpl);
     else {
-      if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载，请刷新页面'); return; }
+      if (typeof XLSX === 'undefined') { showToast('Excel 组件未加载：请检查 vendor/xlsx.full.min.js 或网络后刷新'); return; }
       buildExcel(fileName, tpl);
     }
     showToast(`已下载：${fileName}`);
@@ -5104,6 +5125,14 @@ function bindEventDelegation() {
 }
 
 // ===== 初始化 =====
+// 离线/依赖缺失提示：每标签页只提示一次，避免重复打扰
+function notifyOfflineOnce(msg) {
+  try {
+    if (sessionStorage.getItem('finance_transport_offline_general')) return;
+    sessionStorage.setItem('finance_transport_offline_general', '1');
+  } catch (e) { /* 隐私模式忽略 */ }
+  showToast(msg);
+}
 function init() {
   updateClock();
   setInterval(updateClock, 1000);
@@ -5113,6 +5142,16 @@ function init() {
   loadData();
   renderAll();
   setSaveState(sbEnabled() ? '已就绪' : '仅本机');   // 初始化不处于保存中，避免指示器一直卡在"保存中"
+  // 断网 / 依赖缺失：明确告知可用范围（Excel 用本地 vendor，仍可导入导出）
+  if (!navigator.onLine) {
+    notifyOfflineOnce('当前网络已断开：页面可浏览与打印，数据仅保存在本机；Excel 导入导出使用本地组件仍可用');
+  } else if (!sbEnabled()) {
+    notifyOfflineOnce(typeof window.supabase === 'undefined'
+      ? 'Supabase 组件未加载：当前离线只读，数据仅保存在本机；Excel 功能不受影响'
+      : '未连接 Supabase：当前使用本机数据，Excel 导入导出仍可用');
+  }
+  window.addEventListener('offline', () => showToast('网络已断开：云端同步暂停，数据仅保存在本机'));
+  window.addEventListener('online', () => showToast('网络已恢复：可重新连接云端同步'));
   // 离线 + 权限层：显式提示按 L1 只读（每标签页一次）
   if (featureOn('capabilityLayer') && !sbEnabled()) {
     try {
@@ -5123,7 +5162,20 @@ function init() {
     } catch (e) { /* 隐私模式忽略 */ }
   }
 }
-init();
+// 等本地 vendor（defer）或 CDN 兜底就绪后再启动；最多 3 秒，超时按离线模式启动
+function bootApp() {
+  if (window.supabase || !(window.__vendorLoading > 0)) { init(); return; }
+  let waited = 0;
+  const timer = setInterval(() => {
+    waited += 100;
+    if (window.supabase || !(window.__vendorLoading > 0) || waited >= 3000) {
+      clearInterval(timer);
+      init();
+    }
+  }, 100);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);
+else bootApp();
 </script>
 </body>
 </html>

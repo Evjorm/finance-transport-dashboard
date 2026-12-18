@@ -1,6 +1,8 @@
 # 运行时配置：部署时生成，不入库（参考 config.example.js）
 config.js
 config.local.js
+# 例外：pilot 部署包内保留空占位 config.js（未填 URL 时强制离线，避免误连生产）
+!pilot/config.js
 
 # 本地系统文件
 .DS_Store
