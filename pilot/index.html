@@ -685,6 +685,212 @@ body {
   .bpm-flow-arrow { display: none; }
   .bpm-flow-card { flex: 1 1 40%; }
 }
+/* ============================================================
+   v2.2-ui-a：深色 AI 驾驶舱视觉层
+   仅叠加样式与交互外观；令牌沿用上方五阶段色 / 状态色，不改业务逻辑
+   ============================================================ */
+:root {
+  --surface-1: #111923;
+  --surface-2: #16202c;
+  --line-soft: #223040;
+  --teal-bright: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.10);
+  --gold-bright: #e0b45c;
+  --radius-panel: 14px;
+  --radius-card: 12px;
+  --shadow-panel: 0 22px 48px -34px rgba(0, 0, 0, 0.95);
+}
+body {
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(880px 380px at 10% -12%, rgba(45, 212, 191, 0.08), transparent 62%),
+    radial-gradient(720px 340px at 92% -8%, rgba(224, 180, 92, 0.06), transparent 64%);
+  background-attachment: fixed;
+}
+/* 顶栏：保持 64px 高度，增加玻璃质感与分隔层次 */
+.topbar {
+  background: rgba(15, 20, 25, 0.9);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-soft);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+.topbar-logo {
+  border-radius: 10px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 20px rgba(45, 212, 191, 0.12);
+}
+.topbar-title h1 { letter-spacing: 0.01em; }
+.version-badge { background: rgba(224, 180, 92, 0.10); border-color: rgba(224, 180, 92, 0.32); }
+/* 统计卡：数字层级加大，卡片顶部一条状态色，投屏更易读 */
+.stats-row { gap: 12px; }
+.stat-card {
+  position: relative;
+  padding: 15px 18px 14px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.008));
+  box-shadow: var(--shadow-panel);
+  overflow: hidden;
+}
+.stat-card::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+  background: var(--border-light); opacity: 0.55;
+}
+.stat-card.total::before { background: var(--accent-gold); }
+.stat-card.urgent::before { background: var(--alert-urgent); }
+.stat-card.upcoming::before { background: var(--alert-upcoming); }
+.stat-card.overdue::before { background: var(--alert-overdue); }
+.stat-card .stat-label { font-size: 11.5px; letter-spacing: 0.02em; }
+.stat-card .stat-value {
+  font-size: 28px; letter-spacing: -0.03em; line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.stat-card.clickable:hover { transform: translateY(-1px); border-color: rgba(45, 212, 191, 0.45); }
+/* 阶段进展卡：沿用五阶段色，当前筛选项用金色描边 */
+.stage-progress-row { gap: 8px; }
+.sp-card {
+  padding: 9px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.018);
+}
+.sp-card:hover { background: rgba(255, 255, 255, 0.035); }
+.sp-card.active { box-shadow: inset 0 0 0 1px rgba(224, 180, 92, 0.55); }
+.sp-value { font-size: 19px; font-variant-numeric: tabular-nums; }
+/* ===== 行动队列（首页）===== */
+.action-queue {
+  margin: 0 32px 14px; padding: 14px 16px 10px;
+  background: linear-gradient(180deg, rgba(22, 31, 42, 0.92), rgba(14, 20, 28, 0.94));
+  border: 1px solid var(--line-soft); border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+.aq-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; margin-bottom: 4px; }
+.aq-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; }
+.aq-sub { font-size: 11px; color: var(--text-muted); }
+.aq-count {
+  margin-left: auto; font-family: var(--font-mono); font-size: 11.5px;
+  color: var(--gold-bright); background: rgba(224, 180, 92, 0.1);
+  border: 1px solid rgba(224, 180, 92, 0.3); border-radius: 999px; padding: 2px 9px;
+}
+.aq-list { display: flex; flex-direction: column; }
+.aq-row {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 11px;
+  align-items: center; padding: 10px 2px; border-top: 1px solid var(--border);
+}
+.aq-row:first-child { border-top: none; }
+.aq-row:hover { background: rgba(45, 212, 191, 0.045); }
+.aq-idx {
+  width: 23px; height: 23px; border-radius: 7px; border: 1px solid var(--border-light);
+  display: grid; place-items: center; font-family: var(--font-mono);
+  font-size: 10.5px; color: var(--text-muted);
+}
+.aq-row.overdue .aq-idx { border-color: rgba(244, 67, 54, 0.45); color: #ff8a80; background: rgba(244, 67, 54, 0.08); }
+.aq-row.urgent .aq-idx { border-color: rgba(255, 152, 0, 0.45); color: #ffb74d; background: rgba(255, 152, 0, 0.08); }
+.aq-title { font-size: 12.8px; font-weight: 600; color: var(--text-primary); line-height: 1.45; }
+.aq-title em { font-style: normal; color: var(--gold-bright); font-weight: 500; }
+.aq-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.aq-meta .aq-sep { opacity: 0.45; }
+.aq-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.aq-btn {
+  height: 27px; padding: 0 10px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--border-light); background: rgba(255, 255, 255, 0.03);
+  color: var(--text-secondary); font-family: var(--font-sans); font-size: 11.5px;
+  transition: border-color 0.16s, color 0.16s, background 0.16s;
+}
+.aq-btn:hover { border-color: rgba(45, 212, 191, 0.5); color: #c9fff8; background: rgba(45, 212, 191, 0.08); }
+.aq-btn.primary { border-color: rgba(45, 212, 191, 0.55); color: #8ff0e6; background: rgba(45, 212, 191, 0.12); }
+.aq-empty { padding: 16px 4px 8px; font-size: 12.5px; color: var(--text-muted); }
+.aq-foot { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 10.5px; color: var(--text-muted); }
+/* ===== 问题汇总：快捷改期 chip ===== */
+.issue-table .due-chips { display: flex; gap: 3px; margin-top: 5px; flex-wrap: wrap; }
+.issue-table .due-chip {
+  padding: 1px 6px; font-size: 10px; line-height: 16px; font-family: var(--font-sans);
+  color: var(--text-secondary); background: rgba(45, 212, 191, 0.06);
+  border: 1px solid rgba(45, 212, 191, 0.28); border-radius: 999px; cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.issue-table .due-chip:hover { background: rgba(45, 212, 191, 0.18); color: #c9fff8; border-color: var(--teal-bright); }
+.issue-table .due-chip.ghost { background: transparent; border-color: var(--border); color: var(--text-muted); }
+.issue-table .due-chip.ghost:hover { border-color: var(--border-light); color: var(--text-secondary); }
+/* 问题汇总表头：投屏时更清晰 */
+.issue-board { border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); }
+.issue-board-head { border-left-width: 3px; }
+.issue-table th { font-size: 11px; letter-spacing: 0.02em; }
+/* 锚点定位时给吸顶栏留出空间 */
+.timeline-stage, .progress-block { scroll-margin-top: 78px; }
+/* ===== 项目卡：五段阶段条可点击直达 ===== */
+.stage-label {
+  font-family: var(--font-sans); border: 0; background: rgba(120, 144, 156, 0.08);
+  cursor: pointer; border-radius: 4px; transition: all 0.18s;
+}
+.stage-label:hover { background: rgba(45, 212, 191, 0.12); color: var(--teal-bright); }
+.stage-label.active { cursor: default; }
+.project-card { border-radius: var(--radius-card); }
+.project-card:hover { border-color: rgba(45, 212, 191, 0.3); }
+.project-card .card-title { letter-spacing: -0.005em; }
+/* ===== 详情页：周报快捷保存 ===== */
+.weekly-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.weekly-actions .btn { padding: 6px 12px; font-size: 12px; }
+.weekly-hint { font-size: 11px; color: var(--text-muted); }
+/* ===== 快速新增（3 字段 + 阶段）===== */
+.quick-form { display: flex; flex-direction: column; gap: 12px; }
+.quick-form .qf-hint { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; }
+.quick-form label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; }
+.quick-form input, .quick-form select {
+  width: 100%; padding: 9px 11px; border-radius: 7px;
+  background: var(--bg-primary); border: 1px solid var(--border);
+  color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; outline: none;
+}
+.quick-form input:focus, .quick-form select:focus { border-color: var(--accent-teal); }
+.quick-form .qf-row { display: flex; gap: 10px; }
+.quick-form .qf-row > div { flex: 1; }
+/* ===== 导入预检（差异预览）===== */
+.ip-modal .modal { width: 780px; max-width: 95vw; }
+.ip-summary { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+.ip-chip {
+  font-size: 11.5px; padding: 3px 10px; border-radius: 999px;
+  border: 1px solid var(--border-light); color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.02); font-variant-numeric: tabular-nums;
+}
+.ip-chip b { font-family: var(--font-mono); margin-left: 4px; }
+.ip-chip.added { color: var(--stage-pay); border-color: rgba(129, 199, 132, 0.45); }
+.ip-chip.updated { color: var(--teal-bright); border-color: rgba(45, 212, 191, 0.45); }
+.ip-chip.conflict, .ip-chip.deleted { color: #ff8a80; border-color: rgba(244, 67, 54, 0.45); }
+.ip-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.8; margin: 8px 0 2px; }
+.ip-alert {
+  border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.8;
+  border: 1px solid rgba(229, 57, 53, 0.4); background: rgba(229, 57, 53, 0.1); color: #ff8a80;
+}
+.ip-warn {
+  border-radius: 8px; padding: 10px 12px; font-size: 12px; line-height: 1.8;
+  border: 1px solid rgba(255, 152, 0, 0.35); background: rgba(255, 152, 0, 0.08); color: #ffb74d;
+}
+.ip-group { margin-top: 12px; }
+.ip-group-head {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600;
+  margin-bottom: 5px; color: var(--text-primary);
+}
+.ip-group-head .ip-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.ip-list { max-height: 168px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: rgba(0, 0, 0, 0.18); }
+.ip-item { padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 12px; }
+.ip-item:last-child { border-bottom: none; }
+.ip-item .ip-name { font-weight: 600; color: var(--text-primary); }
+.ip-item .ip-id { color: var(--text-muted); font-size: 10.5px; margin-left: 4px; font-family: var(--font-mono); }
+.ip-item .ip-reason { color: #ff8a80; font-size: 11px; margin-top: 2px; }
+.ip-item .ip-changes { color: var(--text-secondary); font-size: 11px; margin-top: 3px; line-height: 1.8; }
+.ip-item .ip-changes .from { color: var(--text-muted); }
+.ip-more { padding: 8px 10px; font-size: 11px; color: var(--text-muted); }
+/* 拖拽导入：整页落区提示 */
+body.import-drag::after {
+  content: '松开即导入 Excel / JSON · 先看差异预览，再确认执行';
+  position: fixed; inset: 12px; z-index: 9999; display: grid; place-items: center;
+  border: 2px dashed rgba(45, 212, 191, 0.65); border-radius: 16px;
+  background: rgba(8, 12, 17, 0.82); color: #8ff0e6; font-size: 15px;
+  letter-spacing: 0.04em; pointer-events: none;
+}
+@media (max-width: 900px) {
+  .action-queue { margin-left: 16px; margin-right: 16px; }
+  .aq-row { grid-template-columns: 22px minmax(0, 1fr); }
+  .aq-actions { grid-column: 1 / -1; justify-content: flex-start; padding-left: 33px; }
+}
 /* ===== 打印（v2.1）：白底黑字，隐藏操作区，卡片与问题行避免跨页 ===== */
 @media print {
   @page { margin: 12mm; }
@@ -699,14 +905,17 @@ body {
     --text-secondary: #222222;
     --text-muted: #555555;
   }
-  body { background: #ffffff !important; color: #000000 !important; }
+  body { background: #ffffff !important; color: #000000 !important; background-image: none !important; }
   /* 顶栏只保留标题与日期，隐藏操作区（变更日志/后端/分享/物料/导入导出/新增） */
   .topbar { position: static; background: #ffffff; border-bottom: 1px solid #999999; }
   .topbar-right, .save-indicator, .version-badge,
   .filter-bar, .issue-board-head .ib-btn, .bpm-flow-toggle, .issue-board-sub,
   .detail-back, .detail-actions, .stage-actions, .progress-input-row,
   .materials-block, .due-edit-btn, .node-check, .issue-board-arrow,
+  .action-queue, .due-chips, .weekly-actions,
   .modal-overlay, .toast { display: none !important; }
+  /* 阶段标签在纸上按普通文字呈现，避免按钮底色影响阅读 */
+  .stage-label { border: 0 !important; background: transparent !important; color: #000 !important; }
   /* 卡片纵向排列，避免网格压缩导致的截断 */
   .project-grid { display: block !important; }
   /* 卡片、问题行、阶段块不跨页断开 */
@@ -746,7 +955,7 @@ body {
     <button class="btn btn-sm" onclick="exportData()" id="exportBtn" title="导出为 Excel 项目台账">📤 导出 Excel</button>
     <button class="btn btn-sm" onclick="document.getElementById('importFile').click()" id="importBtn" title="从 Excel 项目台账导入">📥 导入 Excel</button>
     <input type="file" id="importFile" accept=".xlsx,.xls,.json" style="display:none" onchange="importData(event)">
-    <button class="btn btn-primary" id="btnAddProject" onclick="openModal()" style="display: none;">新增项目</button>
+    <button class="btn btn-primary" id="btnAddProject" onclick="openQuickAdd()" style="display: none;">新增项目</button>
   </div>
 </div>
 
@@ -759,6 +968,17 @@ body {
 </div>
 <!-- L4 提示：有项目未填负责人时，L3 岗位编辑看不到（试点期可见范围规则） -->
 <div class="owner-hint" id="ownerHint" style="display:none;"></div>
+
+<!-- 行动队列（v2.2-ui-a）：按紧急度聚合「待改期节点 + 待更新周报」，一步直达 -->
+<section class="action-queue" id="actionQueue" aria-label="行动队列">
+  <div class="aq-head">
+    <span class="aq-title">⚡ 行动队列</span>
+    <span class="aq-sub">逾期/临期节点与本周待更新周报 · 直接处理，不跳转多级菜单</span>
+    <span class="aq-count" id="aqCount">0 项</span>
+  </div>
+  <div class="aq-list" id="aqList"></div>
+  <div class="aq-foot" id="aqFoot"></div>
+</section>
 
 <!-- 阶段进展展示（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stage-progress-row">
@@ -869,7 +1089,7 @@ body {
     <div class="modal-body" id="modalBody"></div>
     <div class="modal-footer">
       <button class="btn" onclick="closeModal()">取消</button>
-      <button class="btn btn-primary" onclick="saveProject()">保存</button>
+      <button class="btn btn-primary" id="modalSaveBtn" onclick="saveProject()">保存</button>
     </div>
   </div>
 </div>
@@ -1357,10 +1577,11 @@ function dueTag(dateStr) {
 function issueItems(it) {
   const list = (it.items && it.items.length)
     ? it.items
-    : [{ node: '—', owner: it.owners || '—', due: it.dueDate || '' }];
+    : [{ node: '—', owner: it.owners || '—', due: it.dueDate || '', virtual: true }];
   return list;
 }
 // 完成时间点单元格：当前到期日 + 到期状态 + 原计划/延期天数 + 改期入口
+// v2.2-ui-a：有写权限时提供「+3天 / +1周」一键改期 chip，点一下即落库，减少「开日期框→选日期→保存」
 function dueCell(x, pid, idx) {
   const due = x.due;
   // 已完成节点：绿色完成标签 + 完成日期，不再计算逾期、不再提供改期
@@ -1368,15 +1589,22 @@ function dueCell(x, pid, idx) {
     return `<div class="due-main">${due ? formatDate(due) : '—'}</div>
       <span class="due-tag done">已完成${/^\d{4}-\d{2}-\d{2}$/.test(x.doneDate || '') ? ' ' + formatDate(x.doneDate).slice(5) : ''}</span>`;
   }
-  const btn = `<button class="due-edit-btn" title="修改完成时间点" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">改期</button>`;
-  if (!due) return `<span>未设定</span>${btn}`;
+  const btn = x.virtual ? '' : `<button class="due-edit-btn" title="修改完成时间点" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">改期</button>`;
+  const quick = () => (!x.virtual && can('saveIssue')) ? `
+    <div class="due-chips">
+      <button class="due-chip" title="在当前日期上加 3 天" data-action="due-plus" data-project-id="${escAttr(pid)}" data-node-index="${idx}" data-days="3">+3天</button>
+      <button class="due-chip" title="在当前日期上加 7 天" data-action="due-plus" data-project-id="${escAttr(pid)}" data-node-index="${idx}" data-days="7">+1周</button>
+      <button class="due-chip ghost" title="自选日期" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">自定义</button>
+    </div>` : '';
+  if (!due) return `<span>未设定</span>${btn}${quick()}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) return `<span>${esc(due)}</span>${btn}`;  // 文本型时间点不参与逾期计算
   const tag = dueTag(due);
   // 延期天数：仅当记录过原到期日且新日期晚于原日期时展示
   const delay = /^\d{4}-\d{2}-\d{2}$/.test(x.origDue || '') ? daysBetween(x.origDue, due) : 0;
   return `<div class="due-main">${formatDate(due)}${btn}</div>
     <span class="due-tag ${tag.cls}">${tag.text}</span>
-    ${delay > 0 ? `<div class="due-orig">原 ${formatDate(x.origDue)}<br>延期 ${delay} 天</div>` : ''}`;
+    ${delay > 0 ? `<div class="due-orig">原 ${formatDate(x.origDue)}<br>延期 ${delay} 天</div>` : ''}
+    ${quick()}`;
 }
 
 // 交付阶段最新每周进展：优先取最近一条周报，无记录时回退到「当前进展」描述
@@ -1420,12 +1648,13 @@ function editIssueDue(pid, idx) {
 }
 
 // 保存改期：首次改期留存原到期日，用于计算并展示延期天数
-function saveIssueDue(pid, idx, val) {
+// opts.silent：由上层（快捷 chip / 行动队列）统一提示时，跳过本函数的 toast
+function saveIssueDue(pid, idx, val, opts) {
   const p = projects.find(x => x.id === pid);
   const it = p?.stages?.delivery?.issue;
   const item = it?.items?.[idx];
   if (!item) return;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(val || '')) { showToast('请选择有效日期'); return; }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(val || '')) { if (!(opts && opts.silent)) showToast('请选择有效日期'); return; }
   if (val === item.due) { renderIssueBoard(); return; }
   if (!item.origDue && /^\d{4}-\d{2}-\d{2}$/.test(item.due || '')) item.origDue = item.due;
   item.due = val;
@@ -1439,7 +1668,25 @@ function saveIssueDue(pid, idx, val) {
   touchIssue(it);            // 打上修改时间，用于和云端比较新旧
   saveIssueData(p.id, { op: '节点改期', summary: `完成时间点改期：${item.origDue || '未设定'} → ${val}` }); renderAll();
   const delay = /^\d{4}-\d{2}-\d{2}$/.test(item.origDue || '') ? daysBetween(item.origDue, val) : 0;
-  showToast(delay > 0 ? `已改期至 ${formatDate(val)}（延期 ${delay} 天）` : `已改期至 ${formatDate(val)}`);
+  if (!(opts && opts.silent)) {
+    showToast(delay > 0 ? `已改期至 ${formatDate(val)}（延期 ${delay} 天）` : `已改期至 ${formatDate(val)}`);
+  }
+}
+
+// v2.2-ui-a：快捷改期（+N 天），一步落库；toast 内提供「撤销」还原为原日期
+function quickReschedule(pid, idx, days) {
+  if (!requireCap('saveIssue', '修改完成时间点')) return;
+  const p = projects.find(x => x.id === pid);
+  const item = p?.stages?.delivery?.issue?.items?.[idx];
+  if (!item) return;
+  const prev = item.due || '';
+  const base = /^\d{4}-\d{2}-\d{2}$/.test(prev) ? prev : todayStr();
+  const next = addDays(base, Number(days) || 0);
+  saveIssueDue(pid, idx, next, { silent: true });
+  const label = Number(days) === 7 ? '1 周' : `${Number(days) || 0} 天`;
+  showToastAction(`已改期至 ${formatDate(next)}（+${label}）`, prev ? '撤销' : '', () => {
+    if (prev) saveIssueDue(pid, idx, prev, { silent: true });
+  });
 }
 
 // 标记/取消关键节点完成：记录完成日期，持久化到本地与云端
@@ -3567,17 +3814,16 @@ function runImportMerge(parsed) {
 // ===== v2.1 导入预检：差异预览 → 确认执行 → 快照回滚 =====
 function importPreviewList(items, kind) {
   const list = items.filter(i => i.kind === kind);
-  if (!list.length) return '<div style="padding:8px 10px;font-size:11.5px;color:var(--text-muted);">无</div>';
+  if (!list.length) return '<div class="ip-more">无</div>';
   return list.slice(0, 100).map(i => `
-    <div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;">
-      <span style="font-weight:600;color:var(--text-primary);">${esc(i.name || i.id)}</span>
-      <span style="color:var(--text-muted);font-size:10.5px;"> ${esc(i.id)}</span>
-      ${i.reason ? `<div style="color:var(--alert-urgent);font-size:11px;margin-top:2px;">${esc(i.reason)}</div>` : ''}
-      ${i.changes && i.changes.length ? `<div style="color:var(--text-secondary);font-size:11px;margin-top:3px;line-height:1.8;">${
-        i.changes.slice(0, 6).map(c => `${esc(c.label)}：<span style="color:var(--text-muted);">${esc(c.from)}</span> → ${esc(c.to)}`).join('<br>')
+    <div class="ip-item">
+      <span class="ip-name">${esc(i.name || i.id)}</span><span class="ip-id">${esc(i.id)}</span>
+      ${i.reason ? `<div class="ip-reason">${esc(i.reason)}</div>` : ''}
+      ${i.changes && i.changes.length ? `<div class="ip-changes">${
+        i.changes.slice(0, 6).map(c => `${esc(c.label)}：<span class="from">${esc(c.from)}</span> → ${esc(c.to)}`).join('<br>')
       }${i.changes.length > 6 ? `<br>… 共 ${i.changes.length} 项变更` : ''}</div>` : ''}
     </div>`).join('') +
-    (list.length > 100 ? `<div style="padding:8px 10px;font-size:11px;color:var(--text-muted);">仅显示前 100 条，共 ${list.length} 条</div>` : '');
+    (list.length > 100 ? `<div class="ip-more">仅显示前 100 条，共 ${list.length} 条</div>` : '');
 }
 
 function closeImportPrecheck() { document.getElementById('importPrecheckModal')?.remove(); }
@@ -3591,54 +3837,51 @@ function openImportPrecheck(parsed, fileName) {
     return;
   }
   const c = diff.counts;
-  const chip = (label, n, color) => `<span style="font-size:11.5px;padding:3px 9px;border-radius:4px;border:1px solid ${color};color:${color};">${label} ${n}</span>`;
-  const section = (title, kind, color) => `
-    <div style="margin-top:12px;">
-      <div style="font-size:12px;font-weight:600;color:${color};margin-bottom:5px;">${title}</div>
-      <div style="max-height:170px;overflow-y:auto;border:1px solid var(--border);border-radius:6px;background:var(--bg-tertiary);">
-        ${importPreviewList(diff.items, kind)}
-      </div>
+  const chip = (label, n, cls) => `<span class="ip-chip ${cls}">${label}<b>${n}</b></span>`;
+  const section = (title, kind, cls, color) => `
+    <div class="ip-group">
+      <div class="ip-group-head" style="color:${color};"><span class="ip-dot"></span>${title}</div>
+      <div class="ip-list">${importPreviewList(diff.items, kind)}</div>
     </div>`;
   closeImportPrecheck();
   const el = document.createElement('div');
-  el.className = 'modal-overlay active';
+  el.className = 'modal-overlay active ip-modal';
   el.id = 'importPrecheckModal';
   el.innerHTML = `
-    <div class="modal" style="width:760px;max-width:95vw;">
+    <div class="modal">
       <div class="modal-header">
         <div class="modal-title">📥 导入预检${fileName ? ` · ${esc(fileName)}` : ''}</div>
         <button class="modal-close" onclick="closeImportPrecheck()">×</button>
       </div>
       <div class="modal-body" style="max-height:64vh;overflow-y:auto;">
         ${blocking.length ? `
-          <div style="background:rgba(229,57,53,0.1);border:1px solid rgba(229,57,53,0.4);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--status-terminated);line-height:1.8;">
+          <div class="ip-alert">
             缺少必需列：<b>${blocking.map(esc).join('、')}</b>，无法安全匹配项目，已禁止执行。请使用「导出 Excel」的模板重新填写。
           </div>` : ''}
         ${diff.missingCols.length && !blocking.length ? `
-          <div style="background:rgba(255,152,0,0.1);border:1px solid rgba(255,152,0,0.35);border-radius:6px;padding:10px 12px;font-size:12px;color:var(--alert-upcoming);line-height:1.8;">
+          <div class="ip-warn">
             缺列提醒：<b>${diff.missingCols.map(esc).join('、')}</b>。不影响按 ID 合并，但对应字段不会被更新，也无法识别删除清单。
           </div>` : ''}
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px;">
-          ${chip('新增', c.added, 'var(--stage-pay)')}
-          ${chip('更新', c.updated, 'var(--accent-teal-light)')}
-          ${chip('冲突', c.conflict, 'var(--alert-urgent)')}
-          ${chip('删除', c.deleted, 'var(--status-terminated)')}
-          ${chip('无变化', c.unchanged, 'var(--text-muted)')}
+        <div class="ip-summary">
+          ${chip('新增', c.added, 'added')}
+          ${chip('更新', c.updated, 'updated')}
+          ${chip('冲突', c.conflict, 'conflict')}
+          ${chip('删除', c.deleted, 'deleted')}
+          ${chip('无变化', c.unchanged, '')}
         </div>
-        <div style="font-size:11.5px;color:var(--text-muted);line-height:1.8;">
+        <div class="ip-note">
           冲突项（ID 重复或同名不同名）会被跳过，不会覆盖任何数据；未在表内的本机项目保持不动。
           执行前会自动留存一份本机快照，可在「🔌 后端 → 数据安全」一键回滚。
         </div>
-        ${section('新增项目', 'added', 'var(--stage-pay)')}
-        ${section('更新项目（仅覆盖表中出现的字段）', 'updated', 'var(--accent-teal-light)')}
-        ${section('冲突项目（跳过）', 'conflict', 'var(--alert-urgent)')}
+        ${section('新增项目', 'added', 'added', 'var(--stage-pay)')}
+        ${section('更新项目（仅覆盖表中出现的字段）', 'updated', 'updated', 'var(--accent-teal-light)')}
+        ${section('冲突项目（跳过）', 'conflict', 'conflict', 'var(--alert-urgent)')}
         ${diff.deletions.length ? `
-          <div style="margin-top:12px;">
-            <div style="font-size:12px;font-weight:600;color:var(--status-terminated);margin-bottom:5px;">删除清单（状态列=已删除）</div>
-            <div style="border:1px solid var(--border);border-radius:6px;background:var(--bg-tertiary);">
-              ${diff.deletions.map(d => `<div style="padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px;">
-                <span style="font-weight:600;color:var(--text-primary);">${esc(d.name)}</span>
-                <span style="color:var(--text-muted);font-size:10.5px;"> ${esc(d.id)}</span></div>`).join('')}
+          <div class="ip-group">
+            <div class="ip-group-head" style="color:#ff8a80;"><span class="ip-dot"></span>删除清单（状态列=已删除）</div>
+            <div class="ip-list">
+              ${diff.deletions.map(d => `<div class="ip-item">
+                <span class="ip-name">${esc(d.name)}</span><span class="ip-id">${esc(d.id)}</span></div>`).join('')}
             </div>
           </div>` : ''}
       </div>
@@ -3737,9 +3980,15 @@ function rollbackImportSnapshot() {
 }
 
 // 导入：支持 Excel（.xlsx/.xls）与 JSON（.json / 全量备份文件）
+// 文件选择与整页拖拽共用 handleImportFile，保证「预检 → 确认 → 快照」路径一致
 function importData(e) {
-  if (!requireCap('import', '导入台账')) { e.target.value = ''; return; }
-  const file = e.target.files[0]; if (!file) return;
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (file) handleImportFile(file);
+}
+function handleImportFile(file) {
+  if (!requireCap('import', '导入台账')) return;
+  if (!file) return;
   const isExcel = /\.(xlsx|xls)$/i.test(file.name);
   const reader = new FileReader();
   reader.onload = () => {
@@ -3761,7 +4010,34 @@ function importData(e) {
     } catch (err) { showToast('解析失败：' + err.message); }
   };
   if (isExcel) reader.readAsArrayBuffer(file); else reader.readAsText(file);
-  e.target.value = '';
+}
+// 整页拖拽导入：有导入权限时，拖入 Excel/JSON 直接进入差异预览（比「点按钮 → 选文件」少一步）
+function bindImportDrop() {
+  if (window.__importDropBound) return;
+  window.__importDropBound = true;
+  let depth = 0;
+  const hasFiles = e => !!(e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') >= 0);
+  window.addEventListener('dragenter', e => {
+    if (!can('import') || !hasFiles(e)) return;
+    e.preventDefault(); depth++; document.body.classList.add('import-drag');
+  });
+  window.addEventListener('dragover', e => {
+    if (!can('import') || !hasFiles(e)) return;
+    e.preventDefault();
+  });
+  window.addEventListener('dragleave', e => {
+    if (!can('import') || !hasFiles(e)) return;
+    depth = Math.max(0, depth - 1);
+    if (!depth) document.body.classList.remove('import-drag');
+  });
+  window.addEventListener('drop', e => {
+    if (!can('import') || !hasFiles(e)) return;
+    e.preventDefault(); depth = 0; document.body.classList.remove('import-drag');
+    const file = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    if (!/\.(xlsx|xls|json)$/i.test(file.name)) { showToast('仅支持拖入 .xlsx / .xls / .json 文件'); return; }
+    handleImportFile(file);
+  });
 }
 
 window.addEventListener('beforeunload', () => persistLocal());
@@ -3798,11 +4074,12 @@ function saveWeeklyProgress(pid, stageKey, progress, problem) {
   if (exist) { exist.progress = progress; exist.problem = problem; exist.recorder = recorder; exist.date = today; rec = exist; }
   else { rec = { weekKey: wk, date: today, progress, problem, recorder }; list.push(rec); }
   // 新路径：等云端结果再提示；失败保留记录并可重试
-  if (featureOn('weeklySave')) { saveWeeklyCloud(pid, stageKey, wk, rec); return; }
+  if (featureOn('weeklySave')) { return saveWeeklyCloud(pid, stageKey, wk, rec); }
   // 旧路径（默认）：先提示成功，云端异步补写
   saveData(); renderDetail(pid);
   showToast(`进度已保存（${wk}）`);
   sbUpsertWeekly(pid, stageKey, wk, progress, problem, recorder, today);
+  return true;
 }
 
 // 周报真保存：await save_weekly 成功后才提示成功；失败记录 synced=false 并给重试入口
@@ -3923,6 +4200,7 @@ function calcReminders() {
 function renderAll() {
   // 内置种子只在 loadData 首次播种，渲染阶段不再改写业务数据
   renderReminder();
+  renderActionQueue();
   renderDashboard();
   renderBpmFlow();
   renderIssueBoard();
@@ -4001,6 +4279,97 @@ function filterByStage(stageKey) {
   renderAll();
 }
 
+// ===== 行动队列（v2.2-ui-a）=====
+// 汇总「逾期/临期节点」与「本周待更新周报」，首页一步直达；数据口径与统计卡、问题汇总一致
+function calcActionQueue() {
+  const out = [];
+  const today = todayStr();
+  visibleProjects(projects).forEach(p => {
+    const issue = p.stages?.delivery?.issue;
+    if (issue) {
+      issueItems(issue).forEach((x, i) => {
+        if (x.done || x.virtual) return;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(x.due || '')) return;
+        const days = daysBetween(today, x.due);
+        if (days > 3) return;
+        out.push({ kind: 'due', pid: p.id, idx: i, name: p.name, node: x.node || '', owner: x.owner || '', due: x.due, days });
+      });
+    }
+    if (p.status === 'terminated') return;
+    const idx = getCurrentStageIndex(p);
+    const stage = STAGE_CONFIG[idx];
+    if (!stage) return;
+    if (getStageStatus(p, stage.key) !== 'progress') return;
+    if (isWeeklySubmitted(p, stage.key)) return;
+    const weeks = (p.stages?.[stage.key]?.weeklyProgress || []).slice()
+      .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    out.push({ kind: 'weekly', pid: p.id, stageKey: stage.key, stageName: stage.name, name: p.name, due: weeks[0]?.date || '', days: null });
+  });
+  const rank = it => it.kind === 'due' ? (it.days < 0 ? 0 : it.days === 0 ? 1 : 2) : 3;
+  out.sort((a, b) => rank(a) - rank(b)
+    || (a.days == null ? 99 : a.days) - (b.days == null ? 99 : b.days)
+    || String(a.name).localeCompare(String(b.name), 'zh'));
+  return out;
+}
+function renderActionQueue() {
+  const box = document.getElementById('aqList');
+  if (!box) return;
+  const list = calcActionQueue();
+  const count = document.getElementById('aqCount');
+  const foot = document.getElementById('aqFoot');
+  if (count) count.textContent = `${list.length} 项`;
+  if (!list.length) {
+    box.innerHTML = `<div class="aq-empty">✓ 当前没有逾期/临期节点，本周周报也已更新。</div>`;
+    if (foot) foot.textContent = '';
+    return;
+  }
+  const canIssue = can('saveIssue');
+  const canWeekly = can('saveWeekly');
+  box.innerHTML = list.slice(0, 6).map((it, i) => {
+    if (it.kind === 'due') {
+      const cls = it.days < 0 ? 'overdue' : it.days === 0 ? 'urgent' : 'upcoming';
+      const daysText = it.days < 0 ? `逾期 ${-it.days} 天` : it.days === 0 ? '今日到期' : `${it.days} 天后到期`;
+      return `
+      <div class="aq-row ${cls}">
+        <span class="aq-idx">${i + 1}</span>
+        <div>
+          <div class="aq-title">${esc(it.name)} <em>· ${esc(it.node || '关键节点')}</em></div>
+          <div class="aq-meta">
+            <span>${daysText}</span><span class="aq-sep">|</span>
+            <span>完成时间点 ${formatDate(it.due)}</span>
+            ${it.owner ? `<span class="aq-sep">|</span><span>${esc(it.owner)}</span>` : ''}
+          </div>
+        </div>
+        <div class="aq-actions">
+          ${canIssue ? `<button class="aq-btn primary" data-action="aq-due" data-project-id="${escAttr(it.pid)}" data-node-index="${it.idx}" data-days="3">+3天</button>
+          <button class="aq-btn" data-action="aq-due" data-project-id="${escAttr(it.pid)}" data-node-index="${it.idx}" data-days="7">+1周</button>` : ''}
+          <button class="aq-btn" data-action="aq-open" data-project-id="${escAttr(it.pid)}">查看</button>
+        </div>
+      </div>`;
+    }
+    return `
+      <div class="aq-row">
+        <span class="aq-idx">${i + 1}</span>
+        <div>
+          <div class="aq-title">${esc(it.name)} <em>· ${esc(it.stageName)}周报</em></div>
+          <div class="aq-meta">
+            <span>本周（${getISOWeek()}）尚未提交</span><span class="aq-sep">|</span>
+            <span>${it.due ? `上次更新 ${formatDate(it.due)}` : '暂无周报记录'}</span>
+          </div>
+        </div>
+        <div class="aq-actions">
+          ${canWeekly ? `<button class="aq-btn primary" data-action="aq-weekly" data-project-id="${escAttr(it.pid)}" data-stage-key="${escAttr(it.stageKey)}">填周报</button>` : ''}
+          <button class="aq-btn" data-action="aq-open" data-project-id="${escAttr(it.pid)}">查看</button>
+        </div>
+      </div>`;
+  }).join('');
+  if (foot) {
+    foot.textContent = list.length > 6
+      ? `共 ${list.length} 项，先列最紧急的 6 项；其余见「问题汇总」与项目卡「本周待更新」标记。`
+      : `共 ${list.length} 项 · 与「问题汇总」「项目卡」同口径，处理后排在最前。`;
+  }
+}
+
 function renderDashboard() {
   const grid = document.getElementById('projectGrid');
   const search = document.getElementById('searchInput').value.toLowerCase();
@@ -4048,7 +4417,8 @@ function renderDashboard() {
       let cls = '';
       if (st === 'done') cls = 'done';
       else if (i === currentIdx && p.status !== 'terminated') cls = 'active';
-      return `<div class="stage-label ${cls}" data-stage="${s.key}">${s.name}</div>`;
+      // v2.2-ui-a：五段阶段条可直接点进对应阶段，替代「先开项目再滚动查找」
+      return `<button type="button" class="stage-label ${cls}" data-stage="${s.key}" data-action="open-stage" data-project-id="${escAttr(p.id)}" data-stage-key="${escAttr(s.key)}" title="查看${escAttr(s.name)}阶段">${s.name}</button>`;
     }).join('');
     const stageSegs = STAGE_CONFIG.map(s => {
       const st = getStageStatus(p, s.key);
@@ -4316,20 +4686,24 @@ function renderDetail(id) {
       // 只读模式下去掉输入框和保存按钮，只留展示
       const inputRow = canWeekly ? `
         <div class="progress-input-row" style="flex-direction:column;align-items:stretch;gap:8px;">
-          <textarea id="progProgress_${escAttr(pid)}_${escAttr(sk)}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
+          <textarea id="progProgress_${escAttr(pid)}_${escAttr(sk)}" placeholder="本周进展（必填）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;" onkeydown="if((e.ctrlKey||e.metaKey)&&e.key==='Enter')this.closest('.progress-block').querySelector('[data-action=save-weekly]').click()"></textarea>
           <textarea id="progProblem_${escAttr(pid)}_${escAttr(sk)}" placeholder="遇到的问题（可选）" rows="2" style="width:100%;box-sizing:border-box;background:var(--bg-primary);border:1px solid var(--border);border-radius:4px;padding:8px;font-size:13px;color:var(--text-primary);resize:vertical;"></textarea>
-          <button class="btn btn-sm" data-action="save-weekly" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">保存本周</button>
+          <div class="weekly-actions">
+            <button class="btn btn-sm" data-action="save-weekly" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">保存本周</button>
+            <button class="btn btn-sm btn-primary" data-action="save-weekly-next" data-project-id="${escAttr(pid)}" data-stage-key="${escAttr(sk)}">保存并下一条 →</button>
+            <span class="weekly-hint">Ctrl / ⌘ + Enter 快速保存</span>
+          </div>
         </div>` : `
         <div style="font-size:12px;color:var(--text-muted);margin-top:6px;">🔒 ${featureOn('capabilityLayer') ? '当前权限不可录入周进度（需 L3 及以上）' : '只读模式：输入编辑口令后可录入本周进度'}</div>`;
       progressBlock = `
-      <div class="progress-block">
+      <div class="progress-block" id="weeklyBlock_${escAttr(pid)}_${escAttr(sk)}">
         <div class="progress-block-title">📈 每周进度${submitted ? '<span class="weekly-badge">本周已提交 ✓</span>' : '<span class="weekly-badge" style="background:var(--alert-upcoming)">本周待更新</span>'}</div>
         ${inputRow}
         ${historyHtml ? `<div class="progress-history" style="max-height:300px;overflow-y:auto;">${historyHtml}</div>` : ''}
       </div>`;
     }
     return `
-      <div class="timeline-stage ${status}">
+      <div class="timeline-stage ${status}" id="stageCard_${escAttr(pid)}_${escAttr(sk)}">
         <div class="stage-header">
           <div class="stage-header-left">
             <div class="stage-dot" style="background:${stageDotColor[status]}"></div>
@@ -4375,6 +4749,8 @@ function renderDetail(id) {
   document.querySelector('.stage-progress-row').style.display = 'none';
   document.getElementById('bpmFlow').style.display = 'none';
   document.getElementById('issueBoard').style.display = 'none';
+  const aq = document.getElementById('actionQueue');
+  if (aq) aq.style.display = 'none';
   document.querySelector('.filter-bar').style.display = 'none';
 }
 
@@ -4386,8 +4762,53 @@ function backToDashboard() {
   document.querySelector('.stage-progress-row').style.display = '';
   document.getElementById('bpmFlow').style.display = '';
   document.getElementById('issueBoard').style.display = '';
+  const aq = document.getElementById('actionQueue');
+  if (aq) aq.style.display = '';
   document.querySelector('.filter-bar').style.display = '';
   renderAll();
+}
+
+// ===== 行动队列 / 阶段直达（v2.2-ui-a）=====
+// 打开项目并定位到对应阶段卡，省去「进详情后滚动查找」
+function openStage(pid, stageKey) {
+  const p = projects.find(x => x.id === pid);
+  if (!p || !canSeeProject(p)) return;
+  openDetail(pid);
+  setTimeout(() => {
+    const el = document.getElementById(`stageCard_${pid}_${stageKey}`);
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' });
+  }, 40);
+}
+// 打开项目的本周周报输入区并聚焦，点「填周报」即可直接打字
+function openWeekly(pid, stageKey) {
+  const p = projects.find(x => x.id === pid);
+  if (!p || !canSeeProject(p)) return;
+  openDetail(pid);
+  setTimeout(() => {
+    const box = document.getElementById(`weeklyBlock_${pid}_${stageKey}`);
+    if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center' });
+    const ta = document.getElementById(`progProgress_${pid}_${stageKey}`);
+    if (ta) ta.focus();
+  }, 40);
+}
+// 保存本周并跳到下一条待更新周报：一次保存 + 一次前进，避免反复返回看板找人
+function saveWeeklyAndNext(pid, stageKey) {
+  if (!requireCap('saveWeekly', '录入每周进度')) return;
+  const prog = document.getElementById(`progProgress_${pid}_${stageKey}`);
+  const prob = document.getElementById(`progProblem_${pid}_${stageKey}`);
+  const ok = saveWeeklyProgress(pid, stageKey, prog ? prog.value : '', prob ? prob.value : '');
+  const next = () => {
+    const rest = calcActionQueue().filter(it => it.kind === 'weekly' && it.pid !== pid);
+    if (!rest.length) {
+      backToDashboard();
+      showToast('本周待更新周报已处理完');
+      return;
+    }
+    const n = rest[0];
+    openWeekly(n.pid, n.stageKey);
+    showToast(`已保存，跳到下一条：${n.name}`);
+  };
+  if (ok && typeof ok.then === 'function') ok.then(next); else next();
 }
 
 // ===== 阶段快捷更新 =====
@@ -4436,11 +4857,73 @@ function revertStage(pid, stageKey) {
 }
 
 // ===== 弹窗 =====
+// v2.2-ui-a：快速新增（名称 / 客户经理 / 当前阶段 / 阶段日期），其余字段进项目后补
+function openQuickAdd() {
+  if (!requireCap('editProject', '新增项目')) return;
+  editingId = null;
+  document.getElementById('modalTitle').textContent = '新增项目 · 快速录入';
+  document.getElementById('modalBody').innerHTML = `
+    <div class="quick-form">
+      <div>
+        <label for="q_name">项目名称 *</label>
+        <input type="text" id="q_name" placeholder="输入项目名称">
+      </div>
+      <div class="qf-row">
+        <div>
+          <label for="q_am">客户经理</label>
+          <input type="text" id="q_am" value="${escAttr(getRecorder())}" placeholder="默认取当前记录人">
+        </div>
+        <div>
+          <label for="q_stage">当前阶段</label>
+          <select id="q_stage">
+            ${STAGE_CONFIG.map(s => `<option value="${s.key}">${s.name}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="q_date">当前阶段日期</label>
+        <input type="date" id="q_date" value="${todayStr()}">
+      </div>
+      <div class="qf-hint">只填 4 项即可创建；简介、行业总监与其他阶段日期可在项目详情「编辑」里补充。前置阶段按已完成处理，便于阶段条定位。</div>
+    </div>`;
+  const save = document.getElementById('modalSaveBtn');
+  if (save) save.onclick = saveQuickProject;
+  document.getElementById('modalOverlay').classList.add('active');
+  const inp = document.getElementById('q_name');
+  if (inp) inp.focus();
+}
+function saveQuickProject() {
+  if (!requireCap('editProject', '保存项目')) return;
+  const name = document.getElementById('q_name').value.trim();
+  if (!name) { showToast('请输入项目名称'); return; }
+  const am = document.getElementById('q_am').value.trim();
+  const stageKey = document.getElementById('q_stage').value;
+  const date = document.getElementById('q_date').value;
+  const idx = STAGE_CONFIG.findIndex(s => s.key === stageKey);
+  const dateField = { preSelection: 'preSelectionDone', bidding: 'bidDate', signing: 'signDate', delivery: 'deliverDate', payment: 'paymentDate' };
+  const stages = {};
+  STAGE_CONFIG.forEach((s, i) => {
+    if (i < idx) { stages[s.key] = { started: true, completed: true }; return; }
+    if (i === idx) { stages[s.key] = { started: !!date, completed: false, [dateField[s.key]]: date }; return; }
+    stages[s.key] = {};
+  });
+  const data = { id: 'p_' + Date.now(), name, description: '', accountManager: am, industryDirector: '', status: 'active', stages };
+  projects.push(data);
+  saveData(); closeModal(); renderAll();
+  showToast(`已创建「${name}」`);
+  // 试点期：L3 两项负责人都为空时保存后不可见，先提醒
+  if (featureOn('capabilityLayer') && authTier() === 'L3' && !normOwner(am)) {
+    showToast('未填「客户经理/行业总监」，保存后你将看不到该项目；请填入本人姓名');
+  }
+}
+
 function openModal(id) {
   if (!requireCap('editProject', id ? '编辑项目' : '新增项目')) return;
   editingId = id || null;
   const proj = id ? projects.find(p => p.id === id) : null;
   document.getElementById('modalTitle').textContent = id ? '编辑项目' : '新增项目';
+  const save = document.getElementById('modalSaveBtn');
+  if (save) save.onclick = saveProject;
   const s = proj ? proj.stages : { preSelection: {}, bidding: {}, signing: {}, delivery: {}, payment: {} };
   document.getElementById('modalBody').innerHTML = `
     <div class="form-section">
@@ -5074,6 +5557,24 @@ function showToastRetry(msg, onRetry) {
   setTimeout(() => t.remove(), 10000);
 }
 
+// 带「撤销 / 查看」动作的提示：快捷改期等一步操作后使用，5 秒内可反悔
+function showToastAction(msg, actionLabel, onAction) {
+  if (!actionLabel) { showToast(msg); return; }
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.style.cssText = 'display:flex;align-items:center;gap:10px;max-width:460px;border-color:rgba(45,212,191,0.45);';
+  const span = document.createElement('span');
+  span.textContent = msg;
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-sm';
+  btn.textContent = actionLabel;
+  btn.style.cssText = 'flex-shrink:0;border-color:rgba(45,212,191,0.5);color:var(--accent-teal-light);';
+  btn.onclick = () => { t.remove(); if (typeof onAction === 'function') onAction(); };
+  t.appendChild(span); t.appendChild(btn);
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 5000);
+}
+
 // ===== 实时时钟 =====
 function updateClock() {
   const now = new Date();
@@ -5090,6 +5591,12 @@ function updateClock() {
 const DELEGATED_ACTIONS = {
   'open-detail': el => openDetail(el.dataset.projectId),
   'open-detail-from-stat': el => openDetailFromStat(el.dataset.projectId),
+  'open-stage': el => openStage(el.dataset.projectId, el.dataset.stageKey),
+  'aq-open': el => openDetail(el.dataset.projectId),
+  'aq-due': el => quickReschedule(el.dataset.projectId, Number(el.dataset.nodeIndex), Number(el.dataset.days)),
+  'aq-weekly': el => openWeekly(el.dataset.projectId, el.dataset.stageKey),
+  'due-plus': el => quickReschedule(el.dataset.projectId, Number(el.dataset.nodeIndex), Number(el.dataset.days)),
+  'save-weekly-next': el => saveWeeklyAndNext(el.dataset.projectId, el.dataset.stageKey),
   'edit-project': el => openModal(el.dataset.projectId),
   'delete-project': el => confirmDelete(el.dataset.projectId),
   'stat-detail': el => openStatDetail(el.dataset.statType),
@@ -5139,6 +5646,7 @@ function init() {
   updateClock();
   setInterval(updateClock, 1000);
   bindEventDelegation();
+  bindImportDrop();
   initSupabase();          // 用 localStorage 里的 key 尝试连接云端
   refreshBackendBadge();
   loadData();
