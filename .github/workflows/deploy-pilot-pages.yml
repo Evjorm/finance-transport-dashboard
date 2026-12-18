@@ -1,0 +1,85 @@
+name: Deploy pilot to GitHub Pages
+
+# 只发布 pilot/ 目录：根 index.html 含内置 anon key，不进入 Pages 站点。
+# 触发分支与 pilot/README.md 的说明保持一致；合并到 main 后再调整 branches。
+
+on:
+  push:
+    branches:
+      - feat/v2.2-permissions
+    paths:
+      - 'pilot/**'
+      - '.github/workflows/deploy-pilot-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate required secrets
+        env:
+          SUPABASE_PILOT_URL: ${{ secrets.SUPABASE_PILOT_URL }}
+          SUPABASE_PILOT_ANON_KEY: ${{ secrets.SUPABASE_PILOT_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_PILOT_URL}" ]; then
+            echo "::error::缺少 secret SUPABASE_PILOT_URL（Settings → Secrets and variables → Actions）"
+            exit 1
+          fi
+          if [ -z "${SUPABASE_PILOT_ANON_KEY}" ]; then
+            echo "::error::缺少 secret SUPABASE_PILOT_ANON_KEY"
+            exit 1
+          fi
+          case "${SUPABASE_PILOT_URL}" in
+            https://*.supabase.co) ;;
+            *) echo "::error::SUPABASE_PILOT_URL 必须是 https://<ref>.supabase.co"; exit 1 ;;
+          esac
+
+      - name: Generate pilot/config.js from secrets
+        env:
+          SUPABASE_PILOT_URL: ${{ secrets.SUPABASE_PILOT_URL }}
+          SUPABASE_PILOT_ANON_KEY: ${{ secrets.SUPABASE_PILOT_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os
+          cfg = {
+              "env": "pilot",
+              "supabaseUrl": os.environ["SUPABASE_PILOT_URL"],
+              "supabaseAnonKey": os.environ["SUPABASE_PILOT_ANON_KEY"],
+          }
+          with open("pilot/config.js", "w", encoding="utf-8") as f:
+              f.write("window.__APP_CONFIG__ = " + json.dumps(cfg, ensure_ascii=False) + ";\n")
+          print("pilot/config.js generated")
+          PY
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload pilot artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: pilot
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

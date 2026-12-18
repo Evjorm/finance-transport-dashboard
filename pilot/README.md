@@ -28,6 +28,7 @@ pilot/
    ```
    - `config.js` 当前为空占位；未填 `supabaseUrl` 时页面会**强制离线运行**（只读本机），不会连生产库。
    - 本包已移除源码内置的生产地址与 anon key，**不存在可用的内置密钥**，必须通过 `config.js` 注入。
+   - 本包**默认开启 v2.2 权限层**（新浏览器首次打开即为 L1 只读，需 L3/L4 口令登录）；源码根目录 `index.html` 仍默认关闭。
    - 只放 anon key；**严禁** service_role。
 2. 确认 `vendor/` 两个文件随包上传（缺失时会尝试 CDN，内网通常不可达）。
 3. 全部文件放在同一静态目录，`index.html` 与 `config.js`、`vendor/` 平级。
@@ -114,3 +115,50 @@ sudo systemctl reload nginx
 - `config.js` 与 `vendor/` 都是公开静态资源；anon key 本就公开，安全边界依赖 Supabase RLS/RPC。
 - 本包不含数据库迁移脚本，SQL 在仓库 `supabase/migrations/`，由 DBA 单独执行。
 - 试点期权限（L1/L3/L4）为界面 + RPC 约束；`hard_lock` 未执行前，匿名直写基表仍可能绕过界面，请勿对外公开地址与 anon key。
+
+## 8. GitHub Pages 部署（可选）
+
+仓库已提供 `.github/workflows/deploy-pilot-pages.yml`，只发布 `pilot/` 目录；根目录 `index.html` 不会进入站点。
+
+### 前提条件
+
+- **仓库可见性**：GitHub Pages 对 **public** 仓库免费；**private 仓库 + Free 计划不支持 Pages**，需 Pro/Team/Enterprise。请在 GitHub 仓库 Settings 中确认。
+- 需要仓库管理员权限，能修改 Settings → Pages 与 Actions secrets。
+- 当前 workflow 触发分支为 `feat/v2.2-permissions`；合并到 main 后需同步修改 `branches`。
+
+### 首次部署
+
+1. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**（不是 “Deploy from a branch”）。
+2. **Settings → Secrets and variables → Actions → New repository secret**，添加：
+   - `SUPABASE_PILOT_URL`：`https://<pilot-ref>.supabase.co`
+   - `SUPABASE_PILOT_ANON_KEY`：对应 anon key（**不是** service_role）
+3. 推送 `pilot/` 或 workflow 改动到 `feat/v2.2-permissions`，触发 **Deploy pilot to GitHub Pages**；也可在 **Actions** 页手动 **Run workflow**。
+4. 首次成功后，Pages 地址为：
+   `https://<owner>.github.io/<repo>/`
+   在 **Actions → 对应 run → deploy** 中可看到 `page_url`。
+
+> workflow 在构建时生成 `pilot/config.js`，仓库内该文件始终是空占位，不会提交真实 key。
+
+### 自定义域名（可选）
+
+1. Settings → Pages → Custom domain 填域名并保存；
+2. DNS 添加 `CNAME` 指向 `<owner>.github.io`（或按 GitHub 提示配置）；
+3. 等待证书签发后勾选 **Enforce HTTPS**；
+4. 若使用自定义域名，建议在 `pilot/` 下增加 `CNAME` 文件（内容为域名），随部署发布。
+
+### 回滚
+
+- **最快**：Actions → 找到上一个成功的 **Deploy pilot to GitHub Pages** → **Re-run all jobs**，重新发布上一版 artifact。
+- **按提交**：`git revert` 目标提交并推送，触发一次新部署；不要强推历史。
+- **仅回退配置**：修改 `SUPABASE_PILOT_*` secrets 后重新 Run workflow（改回旧 Supabase 项目/密钥）。
+- Pages 部署历史可在仓库 **Environments → github-pages** 查看；artifact 保留期受仓库 Actions 设置限制，过期后需用提交回滚。
+
+### 排错
+
+| 现象 | 处理 |
+| --- | --- |
+| workflow 报缺少 secret | 检查 Settings → Secrets → Actions 名称是否完全一致 |
+| Pages 页面 404 | 确认 Pages Source 已选 GitHub Actions，且 deploy job 成功 |
+| 页面能开但连不上 Supabase | 查看构建日志中 URL 校验；确认 anon key 与 URL 同项目 |
+| 私有仓库无法启用 Pages | 升级计划或将仓库设为 public（注意代码与历史中的 key） |
+

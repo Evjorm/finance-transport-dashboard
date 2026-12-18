@@ -2788,10 +2788,12 @@ const FEATURE_DEFS = {
 let FEATURES = (() => {
   const base = {};
   Object.keys(FEATURE_DEFS).forEach(k => { base[k] = false; });
+  base.capabilityLayer = true;   // pilot 包默认开启 v2.2 权限层（源码 index.html 仍默认关闭）
   try {
     const saved = JSON.parse(localStorage.getItem(FEATURE_FLAG_KEY) || '{}');
-    Object.keys(base).forEach(k => { if (saved[k] === true) base[k] = true; });
-  } catch (e) { /* 配置损坏按默认全关处理 */ }
+    // pilot：尊重用户显式保存的布尔值（含手动关闭），新浏览器无记录时用上面的默认值
+    Object.keys(base).forEach(k => { if (typeof saved[k] === 'boolean') base[k] = saved[k]; });
+  } catch (e) { /* 配置损坏按默认处理 */ }
   return base;
 })();
 function featureOn(name) { return FEATURES[name] === true; }
