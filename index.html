@@ -2997,7 +2997,7 @@ function openRecycleBin() {
                 ${e.synced ? '' : ' · <span style="color:var(--alert-urgent);">云端未同步</span>'}
               </div>
             </div>
-            <button class="btn btn-sm" onclick="restoreProject('${escAttr(e.id)}')">恢复</button>
+            <button class="btn btn-sm" data-action="restore-project" data-project-id="${escAttr(e.id)}">恢复</button>
           </div>`).join('') : '<div style="padding:24px;text-align:center;color:var(--text-muted);font-size:12.5px;">回收站为空</div>'}
       </div>
       <div class="modal-footer">
@@ -5068,6 +5068,7 @@ const DELEGATED_ACTIONS = {
   'stage-progress': el => markStageProgress(el.dataset.projectId, el.dataset.stageKey),
   'stage-pending': el => markStagePending(el.dataset.projectId, el.dataset.stageKey),
   'revert-stage': el => revertStage(el.dataset.projectId, el.dataset.stageKey),
+  'restore-project': el => restoreProject(el.dataset.projectId),
   'save-weekly': el => {
     const pid = el.dataset.projectId, sk = el.dataset.stageKey;
     const prog = document.getElementById(`progProgress_${pid}_${sk}`);
