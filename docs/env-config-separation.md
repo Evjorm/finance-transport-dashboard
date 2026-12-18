@@ -1,6 +1,6 @@
 # Supabase 运行时配置分离方案（config.js / window.__APP_CONFIG__）
 
-> 状态：**方案，仅文档，未改代码**
+> 状态：**已实施**（分支 `feat/env-config-separation`）：`index.html` 已改为运行时优先 + 内置兜底，新增 `config.example.js`，`.gitignore` 忽略 `config.js`；部署 workflow 与可选的缺失防护尚未实施。
 > 目标：把硬编码的 Supabase URL / AnonKey 改为运行时配置，预发与生产各用一套；**未提供配置时行为与现在完全一致**（继续用内置值）。
 > 现状：[index.html:2170-2173](../index.html#L2170-L2173) 硬编码 `SUPABASE_CONFIG { url, anonKey }`；[index.html:2192](../index.html#L2192) 用它 `createClient`；[index.html:2174](../index.html#L2174) / [2179-2183](../index.html#L2179-L2183) 仅允许本机覆盖 AnonKey，URL 无法覆盖。
 
