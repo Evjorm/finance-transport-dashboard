@@ -7,7 +7,7 @@ name: Deploy pilot to GitHub Pages
 on:
   push:
     branches:
-      - feat/v2.2-permissions
+      - 'feat/v2.2-*'
     paths:
       - 'pilot/**'
       - '.github/workflows/deploy-pilot-pages.yml'
