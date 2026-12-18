@@ -1,12 +1,13 @@
 name: Deploy pilot to GitHub Pages
 
 # 只发布 pilot/ 目录：根 index.html 含内置 anon key，不进入 Pages 站点。
+# 配置自举：优先用 secrets；缺失时从根 index.html 的 SUPABASE_CONFIG 提取。
 # 触发分支与 pilot/README.md 的说明保持一致；合并到 main 后再调整 branches。
 
 on:
   push:
     branches:
-      - feat/v2.2-permissions
+      - 'feat/v2.2-*'
     paths:
       - 'pilot/**'
       - '.github/workflows/deploy-pilot-pages.yml'
@@ -28,45 +29,72 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Validate required secrets
-        env:
-          SUPABASE_PILOT_URL: ${{ secrets.SUPABASE_PILOT_URL }}
-          SUPABASE_PILOT_ANON_KEY: ${{ secrets.SUPABASE_PILOT_ANON_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -z "${SUPABASE_PILOT_URL}" ]; then
-            echo "::error::缺少 secret SUPABASE_PILOT_URL（Settings → Secrets and variables → Actions）"
-            exit 1
-          fi
-          if [ -z "${SUPABASE_PILOT_ANON_KEY}" ]; then
-            echo "::error::缺少 secret SUPABASE_PILOT_ANON_KEY"
-            exit 1
-          fi
-          case "${SUPABASE_PILOT_URL}" in
-            https://*.supabase.co) ;;
-            *) echo "::error::SUPABASE_PILOT_URL 必须是 https://<ref>.supabase.co"; exit 1 ;;
-          esac
-
-      - name: Generate pilot/config.js from secrets
+      - name: Generate pilot/config.js (secrets → root config fallback)
         env:
           SUPABASE_PILOT_URL: ${{ secrets.SUPABASE_PILOT_URL }}
           SUPABASE_PILOT_ANON_KEY: ${{ secrets.SUPABASE_PILOT_ANON_KEY }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import json, os
-          cfg = {
-              "env": "pilot",
-              "supabaseUrl": os.environ["SUPABASE_PILOT_URL"],
-              "supabaseAnonKey": os.environ["SUPABASE_PILOT_ANON_KEY"],
-          }
+          import json, os, re, sys
+
+          url = (os.environ.get("SUPABASE_PILOT_URL") or "").strip()
+          key = (os.environ.get("SUPABASE_PILOT_ANON_KEY") or "").strip()
+          source = "secrets"
+
+          # 两个 secret 任一缺失时，整体回退到根 index.html 的内置配置
+          if not url or not key:
+              html = open("index.html", encoding="utf-8").read()
+              mu = re.search(r"url:\s*APP_CONFIG\.supabaseUrl\s*\|\|\s*'([^']+)'", html)
+              mk = re.search(r"anonKey:\s*APP_CONFIG\.supabaseAnonKey\s*\|\|\s*'([^']+)'", html)
+              if not mu or not mk:
+                  sys.exit("::error::secrets 缺失，且无法从根 index.html 提取 SUPABASE_CONFIG")
+              url, key = mu.group(1).strip(), mk.group(1).strip()
+              source = "root-index"
+              print("已从根配置提取：url 长度 %d / anonKey 长度 %d" % (len(url), len(key)))
+
+          if not url or not key:
+              sys.exit("::error::缺少 Supabase URL/AnonKey：secrets 与根配置均为空")
+          if not re.match(r"^https://[a-z0-9-]+\.supabase\.co$", url):
+              sys.exit("::error::Supabase URL 格式不合法（需 https://<ref>.supabase.co）")
+
+          cfg = {"env": "pilot", "supabaseUrl": url, "supabaseAnonKey": key}
           with open("pilot/config.js", "w", encoding="utf-8") as f:
               f.write("window.__APP_CONFIG__ = " + json.dumps(cfg, ensure_ascii=False) + ";\n")
-          print("pilot/config.js generated")
+          print("pilot/config.js 已生成，来源：%s" % source)
           PY
+
+      - name: Enable Pages via API (best effort)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          code=$(curl -sS -o /tmp/pages_api_body.json -w '%{http_code}' \
+            -X PUT \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            -d '{"build_type":"workflow"}' \
+            "https://api.github.com/repos/${REPO}/pages" || echo "000")
+          echo "Pages API PUT status: ${code}"
+          case "${code}" in
+            200|201|204)
+              echo "Pages 已确认使用 workflow 构建模式"
+              ;;
+            404|409)
+              echo "Pages API 返回 ${code}，继续依赖 configure-pages enablement"
+              ;;
+            *)
+              echo "::warning::Pages API 未成功（status ${code}），继续依赖 configure-pages enablement"
+              ;;
+          esac
+          exit 0
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload pilot artifact
         uses: actions/upload-pages-artifact@v3

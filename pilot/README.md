@@ -29,7 +29,7 @@ pilot/
    - `config.js` 当前为空占位；未填 `supabaseUrl` 时页面会**强制离线运行**（只读本机），不会连生产库。
    - 本包已移除源码内置的生产地址与 anon key，**不存在可用的内置密钥**，必须通过 `config.js` 注入。
    - 本包**默认开启 v2.2 权限层**（新浏览器首次打开即为 L1 只读，需 L3/L4 口令登录）；源码根目录 `index.html` 仍默认关闭。
-   - 只放 anon key；**严禁** service_role。
+   - 只放 anon key；**严禁** 服务端高权限密钥。
 2. 确认 `vendor/` 两个文件随包上传（缺失时会尝试 CDN，内网通常不可达）。
 3. 全部文件放在同一静态目录，`index.html` 与 `config.js`、`vendor/` 平级。
 
@@ -131,7 +131,7 @@ sudo systemctl reload nginx
 1. 仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**（不是 “Deploy from a branch”）。
 2. **Settings → Secrets and variables → Actions → New repository secret**，添加：
    - `SUPABASE_PILOT_URL`：`https://<pilot-ref>.supabase.co`
-   - `SUPABASE_PILOT_ANON_KEY`：对应 anon key（**不是** service_role）
+   - `SUPABASE_PILOT_ANON_KEY`：对应 anon key（**不是**服务端高权限密钥）
 3. 推送 `pilot/` 或 workflow 改动到 `feat/v2.2-permissions`，触发 **Deploy pilot to GitHub Pages**；也可在 **Actions** 页手动 **Run workflow**。
 4. 首次成功后，Pages 地址为：
    `https://<owner>.github.io/<repo>/`
