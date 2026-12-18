@@ -2192,8 +2192,8 @@ ${sections}
 const APP_CONFIG = (typeof window !== 'undefined' && window.__APP_CONFIG__) || {};
 const APP_ENV = APP_CONFIG.env || 'default';
 const SUPABASE_CONFIG = {
-  url: APP_CONFIG.supabaseUrl || 'https://dvkuppytthuaankknzbu.supabase.co',
-  anonKey: APP_CONFIG.supabaseAnonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2a3VwcHl0dGh1YWFua2tuemJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzQ3NDgsImV4cCI6MjEwODgxMDc0OH0.zmTwL9wwJG0IVEjK7oQ1M6Jeft5wIPLVU2qpPTOu3-A'
+  url: APP_CONFIG.supabaseUrl || '',
+  anonKey: APP_CONFIG.supabaseAnonKey || ''
 };
 if (APP_ENV !== 'default' && !APP_CONFIG.supabaseUrl) {
   console.warn('[config] env=' + APP_ENV + ' 但未提供 supabaseUrl，已回退内置默认地址');

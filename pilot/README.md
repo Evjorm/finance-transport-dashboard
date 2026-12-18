@@ -27,6 +27,7 @@ pilot/
    };
    ```
    - `config.js` 当前为空占位；未填 `supabaseUrl` 时页面会**强制离线运行**（只读本机），不会连生产库。
+   - 本包已移除源码内置的生产地址与 anon key，**不存在可用的内置密钥**，必须通过 `config.js` 注入。
    - 只放 anon key；**严禁** service_role。
 2. 确认 `vendor/` 两个文件随包上传（缺失时会尝试 CDN，内网通常不可达）。
 3. 全部文件放在同一静态目录，`index.html` 与 `config.js`、`vendor/` 平级。

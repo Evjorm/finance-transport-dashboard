@@ -20,7 +20,7 @@ window.__APP_CONFIG__ = {
 /* ---- 生产示例（另存为 config.prod.js，部署时重命名为 config.js）----
 window.__APP_CONFIG__ = {
   env: 'prod',
-  supabaseUrl: 'https://dvkuppytthuaankknzbu.supabase.co',
+  supabaseUrl: 'https://<prod-ref>.supabase.co',
   supabaseAnonKey: '<prod-anon-key>'
 };
 */
