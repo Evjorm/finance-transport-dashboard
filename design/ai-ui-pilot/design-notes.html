@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 风格 + 少操作 · UI 设计方案（试点评审稿）</title>
+<style>
+:root{
+  --ink:#16202c; --ink2:#415164; --muted:#6b7787;
+  --line:#e3e8ef; --line2:#d3dbe4;
+  --bg:#f2f5f8; --card:#ffffff;
+  --teal:#0f766e; --teal-soft:#e8f5f2;
+  --gold:#a16207; --gold-soft:#fffbeb;
+  --red:#b91c1c; --red-soft:#fef2f2;
+  --green:#15803d; --green-soft:#f0fdf4;
+  --mono:"SFMono-Regular","JetBrains Mono",ui-monospace,Consolas,monospace;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,-apple-system,sans-serif;
+  --serif:"Noto Serif CJK SC","Songti SC","SimSun",serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;line-height:1.72;
+  background-image:radial-gradient(900px 320px at 8% -8%, rgba(15,118,110,.06), transparent 62%);
+}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.shell{max-width:1200px;margin:0 auto;padding:30px 24px 70px;display:grid;grid-template-columns:208px minmax(0,1fr);gap:32px}
+.toc{position:sticky;top:22px;align-self:start;font-size:12px}
+.toc .t{font-size:10px;letter-spacing:.16em;color:var(--muted);margin-bottom:10px}
+.toc a{display:block;padding:5px 9px;border-left:2px solid transparent;color:#334155;border-radius:0 6px 6px 0}
+.toc a:hover{background:#fff;border-left-color:var(--teal);text-decoration:none;color:var(--teal)}
+.toc .tools{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.toc .tools a{display:flex;gap:6px;align-items:center;font-size:11.5px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;margin-bottom:6px;background:#fff;color:#334155}
+.toc .tools a:hover{border-color:var(--teal)}
+.report{
+  background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:46px 52px 52px;box-shadow:0 24px 60px -40px rgba(15,23,42,.35);
+}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:var(--teal);margin-bottom:12px}
+h1{font-family:var(--serif);font-size:34px;line-height:1.24;font-weight:700;letter-spacing:-.01em}
+.subtitle{font-size:14px;color:var(--ink2);margin-top:8px}
+.quicklinks{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.quicklinks a{
+  display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line2);
+  border-radius:8px;background:#fff;font-size:11.5px;color:#334155;
+}
+.quicklinks a:hover{border-color:var(--teal);color:var(--teal);text-decoration:none}
+.quicklinks a.primary{background:var(--teal);border-color:var(--teal);color:#fff}
+.quicklinks a.primary:hover{background:#115e59;color:#fff}
+.meta{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0 26px}
+.meta div{border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:#fbfcfd}
+.meta .k{font-size:9.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.meta .v{font-size:12px;font-weight:600;margin-top:2px}
+h2{font-family:var(--serif);font-size:21px;font-weight:700;margin:38px 0 12px;padding-top:8px;line-height:1.4}
+h2 .no{font-family:var(--mono);font-size:11px;color:var(--teal);letter-spacing:.08em;margin-right:8px;vertical-align:2px}
+h3{font-size:14px;font-weight:650;margin:20px 0 7px;color:var(--ink)}
+h4{font-size:12.5px;font-weight:600;margin:14px 0 5px}
+p{font-size:13px;color:var(--ink2);margin:7px 0}
+ul,ol{margin:7px 0 10px 20px;color:var(--ink2);font-size:12.8px}
+li{margin:3px 0}
+strong{color:var(--ink);font-weight:650}
+code{font-family:var(--mono);font-size:11px;background:#f1f5f9;border:1px solid #e5eaf0;border-radius:4px;padding:1px 5px;color:#334155}
+.small{font-size:11.5px;color:var(--muted)}
+.callout{border:1px solid #bfe5dd;background:#f0fbf9;border-radius:12px;padding:14px 16px;margin:14px 0}
+.callout .h{font-size:11px;letter-spacing:.1em;color:var(--teal);font-weight:600;margin-bottom:5px}
+.callout p{margin:3px 0;color:#334155}
+.warnbox{border:1px solid #fde68a;background:var(--gold-soft);border-radius:12px;padding:14px 16px;margin:14px 0}
+.warnbox .h{font-size:11px;letter-spacing:.1em;color:var(--gold);font-weight:600;margin-bottom:5px}
+.warnbox p{color:#92400e}
+.recommend{display:grid;grid-template-columns:64px 1fr;gap:16px;border:1px solid #a7d8d0;background:linear-gradient(120deg,#eefaf7,#fffdf6);border-radius:14px;padding:18px 20px;margin:18px 0 6px}
+.recommend .badge{width:56px;height:56px;border-radius:14px;background:var(--teal);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:26px;font-weight:700}
+.recommend h3{margin:0 0 4px;font-size:16px}
+.recommend p{margin:4px 0;font-size:12.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.dir{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}
+.dir .head{padding:13px 15px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.dir .head b{font-size:14px}
+.dir .tag{font-size:9px;padding:2px 6px;border-radius:4px;background:var(--teal-soft);color:var(--teal);border:1px solid #bfe5dd;letter-spacing:.05em}
+.dir .body{padding:12px 15px}
+.dir ul{margin-left:18px;font-size:12px}
+.dir .thumb{display:block;width:100%;height:150px;object-fit:cover;object-position:top;border-bottom:1px solid var(--line);background:#0b1016}
+table{width:100%;border-collapse:collapse;margin:10px 0 12px;font-size:12px}
+th{text-align:left;background:#f7f9fb;color:#5b6b7e;font-weight:600;font-size:10.5px;letter-spacing:.03em;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:bottom}
+td{padding:8px 9px;border-bottom:1px solid #eef2f6;color:var(--ink2);vertical-align:top}
+tr:last-child td{border-bottom:0}
+td.num,th.num{font-family:var(--mono);white-space:nowrap}
+td.task{font-weight:600;color:var(--ink);white-space:nowrap}
+.cut{display:inline-block;font-size:9.5px;font-family:var(--mono);color:var(--green);background:var(--green-soft);border:1px solid #bbf7d0;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.cut.zero{color:var(--muted);background:#f8fafc;border-color:var(--line)}
+.total td{background:#fbfcfd;font-weight:600;color:var(--ink)}
+.bar{height:4px;border-radius:3px;background:#eef2f6;margin-top:5px;overflow:hidden;width:86px;display:inline-block;vertical-align:middle}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0f766e,#22c55e)}
+.swatches{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.sw{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.sw .c{height:38px}
+.sw .l{padding:5px 7px;font-size:9.5px;color:var(--muted);line-height:1.45}
+.sw .l b{display:block;font-family:var(--mono);font-size:10px;color:var(--ink);font-weight:600}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+figure{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff;break-inside:avoid;page-break-inside:avoid}
+figure img{display:block;width:100%;height:auto;max-height:430px;object-fit:cover;object-position:top;background:#0b1016}
+figcaption{padding:7px 10px;font-size:10.5px;color:var(--muted);border-top:1px solid #eef2f6;line-height:1.5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:6px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{border:1px solid var(--line);border-radius:11px;padding:12px 14px;background:#fbfcfd}
+.box h4{margin-top:0}
+.box p,.box ul{font-size:11.8px}
+.checklist{list-style:none;margin-left:0}
+.checklist li{position:relative;padding-left:20px;font-size:12.2px;margin:5px 0}
+.checklist li::before{content:"";position:absolute;left:0;top:5px;width:11px;height:11px;border:1.5px solid #9bd3ca;border-radius:3px}
+.risk td:first-child{font-weight:600;color:var(--ink);white-space:nowrap}
+.pill{display:inline-block;font-size:9.5px;border:1px solid var(--line2);border-radius:20px;padding:1px 7px;color:var(--muted);white-space:nowrap}
+.footer{margin-top:34px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:10.5px;color:var(--muted)}
+.top-link{font-size:10.5px;color:var(--muted)}
+.print-only{display:none}
+
+@media (max-width:980px){
+  .shell{grid-template-columns:1fr;padding:16px}
+  .toc{position:static;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:-10px}
+  .toc .t,.toc .tools{display:none}
+  .toc a{border:1px solid var(--line);border-radius:6px;background:#fff;padding:4px 8px}
+  .report{padding:28px 20px}
+  .meta,.swatches{grid-template-columns:1fr 1fr}
+  .two,.shots,.grid2{grid-template-columns:1fr}
+  h1{font-size:26px}
+}
+@media print{
+  @page{size:A4 portrait;margin:14mm 12mm}
+  body{background:#fff!important;font-size:10pt;line-height:1.6}
+  .shell{display:block;max-width:none;padding:0}
+  .toc,.top-link,.tools,.quicklinks{display:none!important}
+  .report{border:0;box-shadow:none;border-radius:0;padding:0}
+  h1{font-size:22pt}
+  h2{font-size:14pt;page-break-after:avoid}
+  h3{page-break-after:avoid}
+  p,li{font-size:9.5pt}
+  table{font-size:8.5pt}
+  .shots{grid-template-columns:1fr 1fr}
+  figure img{max-height:300px}
+  .callout,.warnbox,.recommend,.dir,.box,table,figure{break-inside:avoid;page-break-inside:avoid}
+  .print-only{display:block}
+  a{color:inherit;text-decoration:none}
+  .meta{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav class="toc" aria-label="目录">
+    <div class="t">CONTENTS</div>
+    <a href="#s1">01 目标与边界</a>
+    <a href="#s2">02 两版方向</a>
+    <a href="#s3">03 关键页面</a>
+    <a href="#s4">04 操作步数</a>
+    <a href="#s5">05 设计令牌</a>
+    <a href="#s6">06 组件规范</a>
+    <a href="#s7">07 交互与权限</a>
+    <a href="#s8">08 无障碍</a>
+    <a href="#s9">09 打印与投屏</a>
+    <a href="#s10">10 落地与验收</a>
+    <div class="tools">
+      <a href="prototype-a-dark.html" target="_blank">打开原型 A →</a>
+      <a href="prototype-b-light.html" target="_blank">打开原型 B →</a>
+      <a href="step-comparison.csv" download>下载步数表 CSV</a>
+    </div>
+  </nav>
+
+  <main class="report">
+    <div class="kicker">UI DELIVERY / PILOT REVIEW</div>
+    <h1>AI 风格 + 少操作</h1>
+    <p class="subtitle">金融交通项目看板 · 试点上线前 UI 设计方案（两版视觉方向 + 三个关键页面 + 五任务步数对比）</p>
+    <div class="quicklinks">
+      <a class="primary" href="prototype-a-dark.html" target="_blank">打开原型 A · 深色驾驶舱 ↗</a>
+      <a href="prototype-b-light.html" target="_blank">打开原型 B · 浅色工作台 ↗</a>
+      <a href="step-comparison.csv" download>下载步数对比表 CSV ↓</a>
+    </div>
+    <div class="meta">
+      <div><div class="k">基线版本</div><div class="v">v2.2 · L1/L3/L4</div></div>
+      <div><div class="k">评审日期</div><div class="v">2026-12-18</div></div>
+      <div><div class="k">交付</div><div class="v">UI 交付经理</div></div>
+      <div><div class="k">改动范围</div><div class="v">仅新增 design/，不改生产</div></div>
+    </div>
+
+    <div class="recommend">
+      <div class="badge">A</div>
+      <div>
+        <h3>明确推荐：方向 A · 深色 AI 驾驶舱</h3>
+        <p>试点上线先落 A。理由是<strong>场景匹配 + 迁移成本最低 + 操作压缩已达标</strong>：汇报/投屏是主场景，A 沿用现有深色底，视觉资产与用户认知可延续；五个高频任务 38 步 → 14 步（−63%），已超过减半目标。</p>
+        <p class="small">B 版步数更低（38 → 12，−68%），但优势集中在一次性录入，且需要整体换肤。建议把 B 作为后续「录入模式」储备，而不是本次切换主线。</p>
+      </div>
+    </div>
+
+    <div class="warnbox">
+      <div class="h">前提与差异（请项目经理确认）</div>
+      <p>任务单描述为 v2.2 三级权限 L1/L3/L4；当前仓库快照 <code>index.html</code> 标记 v2.0，写权限仍是「编辑口令 = 可写」的二元判断。两版原型按 <strong>L1 只读 / L3 编辑 / L4 管理</strong> 模拟门控，但生产落地前需确认三级权限矩阵与后端 RPC 校验口径。原型不新增接口、不写入真实数据。</p>
+    </div>
+
+    <!-- ================= 01 ================= -->
+    <h2 id="s1"><span class="no">01</span>目标与边界</h2>
+    <p>这版方案解决两个问题：一是汇报场景的<strong>信息层级与投屏/打印可读性</strong>，二是 weekly 运营中的<strong>高频录入摩擦</strong>。视觉上保留「政府/企业项目汇报」需要的克制感，不做影响阅读的动效与装饰。</p>
+    <div class="grid2">
+      <div class="box">
+        <h4>设计目标</h4>
+        <ul>
+          <li>首页 3 秒内看清：总量、风险、本周要做什么。</li>
+          <li>五个高频任务步数至少减半，且不增加二级菜单。</li>
+          <li>L1/L3/L4 在同一界面内可辨识，不靠隐藏功能制造困惑。</li>
+          <li>深色可投屏，打印自动转白底；浅色适合长时间录入。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>本次交付</h4>
+        <ul>
+          <li><a href="prototype-a-dark.html" target="_blank">原型 A · 深色 AI 驾驶舱</a>（standalone）</li>
+          <li><a href="prototype-b-light.html" target="_blank">原型 B · 浅色智能工作台</a>（standalone）</li>
+          <li>本设计说明（配色/字号/组件/交互/无障碍/打印）</li>
+          <li><a href="step-comparison.csv" download>操作步数对比表（CSV）</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="small">原型为单文件 HTML，无外部字体、无 CDN、无构建依赖；断网可打开。演示数据只用于评审，结构与现有 <code>stages / weeklyProgress / issue.items</code> 一致。</p>
+
+    <!-- ================= 02 ================= -->
+    <h2 id="s2"><span class="no">02</span>两版视觉方向</h2>
+    <div class="two">
+      <div class="dir">
+        <img class="thumb" src="screenshots/a-home.png" alt="原型 A 深色驾驶舱首页">
+        <div class="head"><b>A · 深色 AI 驾驶舱</b><span class="tag">推荐</span></div>
+        <div class="body">
+          <ul>
+            <li>深墨底 + 青绿主色 + 金色总量，数字用等宽字体，适合投屏。</li>
+            <li>首页「今日行动队列」把逾期节点与待更新周报前置。</li>
+            <li>卡片五段阶段条可直点切换；详情用阶段步进器与摘要卡。</li>
+            <li>打印自动切白底，隐藏交互控件。</li>
+          </ul>
+          <p class="small">适合：汇报、投屏、领导巡览、打印。</p>
+        </div>
+      </div>
+      <div class="dir">
+        <img class="thumb" src="screenshots/b-home.png" alt="原型 B 浅色工作台首页">
+        <div class="head"><b>B · 浅色智能工作台</b><span class="tag">备选</span></div>
+        <div class="body">
+          <ul>
+            <li>左侧导航 + 白底表格，信息密度更高，适合日常录入。</li>
+            <li>首页内嵌「快速录入周报」，默认第一条待更新，保存并下一条。</li>
+            <li>项目表内联阶段下拉，切换 1 步生效，5 秒可撤销。</li>
+            <li>周报页采用「队列 + 编辑器」双栏，像处理收件箱。</li>
+          </ul>
+          <p class="small">适合：项目经理日常维护、批量录入、台账核对。</p>
+        </div>
+      </div>
+    </div>
+    <table>
+      <thead><tr><th style="width:110px">维度</th><th>A · 深色驾驶舱</th><th>B · 浅色工作台</th></tr></thead>
+      <tbody>
+        <tr><td class="task">主场景</td><td>汇报 / 投屏 / 打印；兼顾录入</td><td>日常录入 / 核对；也可打印</td></tr>
+        <tr><td class="task">信息密度</td><td>中：卡片 + 队列，呼吸感强</td><td>高：表格 + 双栏编辑器</td></tr>
+        <tr><td class="task">视觉记忆</td><td>延续现有深色，辨识度高</td><td>换肤明显，更像新工作台</td></tr>
+        <tr><td class="task">迁移成本</td><td>低：沿用现有色板与结构</td><td>中：需全量浅色令牌与表格布局</td></tr>
+        <tr><td class="task">五任务合计</td><td>38 → 14 步（−63%）</td><td>38 → 12 步（−68%）</td></tr>
+        <tr><td class="task">主要风险</td><td>暗环境久读疲劳；投影仪黑位差异</td><td>换肤争议；内联阶段切换误触</td></tr>
+      </tbody>
+    </table>
+
+    <!-- ================= 03 ================= -->
+    <h2 id="s3"><span class="no">03</span>三个关键页面</h2>
+    <p>两版共享同一信息架构：<strong>首页看板 → 项目详情 → 周报与问题闭环</strong>。差别在首页形态（卡片 vs 表格）与录入入口位置，而不是功能集合。</p>
+
+    <h3>3.1 首页看板：先回答「今天要做什么」</h3>
+    <ul>
+      <li><strong>KPI 行</strong>：总数 / 进行中 / 本周周报 / 未闭环节点 / 逾期节点。数字用 28–30px 等宽字体，标签 10–11px，保持 3:1 的层级差。</li>
+      <li><strong>行动队列</strong>：把逾期节点与待更新周报放在同一列表，按截止时间排序；每行直接给「处理 / 录入」和预计步数。</li>
+      <li><strong>阶段分布</strong>：一条堆叠条 + 五个计数，替代原来的五张独立卡，减少横向占用。</li>
+      <li><strong>项目区</strong>：A 用卡片承载阶段条与周报状态；B 用表格承载内联阶段下拉，便于批量浏览。</li>
+    </ul>
+    <div class="shots">
+      <figure><img src="screenshots/a-home.png" alt="原型 A 首页看板"><figcaption>A · 首页：KPI、行动队列、五阶段分布、项目卡片（阶段条可直点）。</figcaption></figure>
+      <figure><img src="screenshots/b-home.png" alt="原型 B 首页工作台"><figcaption>B · 首页：问候 + 快速录入 + 阶段分布 + 项目表格（内联阶段下拉）。</figcaption></figure>
+    </div>
+
+    <h3>3.2 项目详情：一屏看清「阶段 + 问题 + 周报」</h3>
+    <ul>
+      <li><strong>AI 摘要</strong>：由现有字段规则生成（阶段、周报是否提交、未闭环节点数、逾期数），明确标注「规则生成 · 不外发」，不调用外部模型。</li>
+      <li><strong>阶段步进器</strong>：五段可点击，状态用文字 + 颜色双编码；点击直接打开切换确认。</li>
+      <li><strong>当前阶段卡</strong>：阶段推进百分比、本周周报、未闭环节点、距交付天数四个关键值 + 快捷动作。</li>
+      <li><strong>问题闭环</strong>：保留「问题 / 解决路径 / 责任人 / 完成时间点」四栏与节点清单；时间点可在原位顺延。</li>
+      <li><strong>本周进度</strong>：进展必填、问题选填；快捷标签与「沿用上周」减少输入。</li>
+    </ul>
+    <div class="shots">
+      <figure><img src="screenshots/a-detail.png" alt="原型 A 项目详情"><figcaption>A · 详情：AI 摘要、阶段步进器、当前阶段卡、问题闭环、周报输入。</figcaption></figure>
+      <figure><img src="screenshots/b-detail.png" alt="原型 B 项目详情"><figcaption>B · 详情：浅色阶段步进器、问题四栏与周报表单，右侧为阶段说明与物料。</figcaption></figure>
+    </div>
+
+    <h3>3.3 周报 / 问题闭环：连续处理，不来回跳转</h3>
+    <ul>
+      <li><strong>周报队列</strong>：左侧按「全部 / 待更新 / 已更新」筛选，显示阶段、负责人、逾期节点数。</li>
+      <li><strong>编辑器</strong>：进展 + 问题 + 快捷标签；「保存并下一条」保持上下文，不退回首页。</li>
+      <li><strong>问题节点表</strong>：项目、节点、责任人、完成时间点、状态、操作六列；点时间点原位展开「+3 天 / +1 周 / 自定义」。</li>
+      <li><strong>撤销</strong>：改期、完成、阶段切换均给出 5 秒撤销，避免「少操作」变成「高风险」。</li>
+    </ul>
+    <div class="shots">
+      <figure><img src="screenshots/a-weekly.png" alt="原型 A 周报与问题页"><figcaption>A · 周报/问题：深色双栏编辑器与问题节点表。</figcaption></figure>
+      <figure><img src="screenshots/b-weekly.png" alt="原型 B 周报与问题页"><figcaption>B · 周报/问题：浅色「队列 + 编辑器」，问题表内联改期。</figcaption></figure>
+    </div>
+    <!-- ================= 04 ================= -->
+    <h2 id="s4"><span class="no">04</span>五个高频任务：步数对比</h2>
+    <p>口径：一次点击 / 输入 / 日期选择 / 滚动定位 / 确认各计 1 步；打开页面与页面返回不计。当前步数按现有界面路径统计，新方案按原型可完成路径统计。</p>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:112px">高频任务</th>
+          <th class="num" style="width:66px">当前</th>
+          <th class="num" style="width:100px">A 方案</th>
+          <th class="num" style="width:100px">B 方案</th>
+          <th style="width:74px">减少</th>
+          <th>少操作的关键机制</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="task">更新周报</td>
+          <td class="num">7 步</td>
+          <td class="num">3 步<div class="bar"><i style="width:43%"></i></div></td>
+          <td class="num">2 步<div class="bar"><i style="width:29%"></i></div></td>
+          <td><span class="cut">−57% / −71%</span></td>
+          <td>首页行动队列直达并自动聚焦；「保存并下一条」连续录入；B 版首页内嵌录入，默认第一条待更新。</td>
+        </tr>
+        <tr>
+          <td class="task">改问题节点</td>
+          <td class="num">6 步</td>
+          <td class="num">2 步<div class="bar"><i style="width:33%"></i></div></td>
+          <td class="num">2 步<div class="bar"><i style="width:33%"></i></div></td>
+          <td><span class="cut">−67%</span></td>
+          <td>队列「处理」深链到该节点并展开改期；+3 天 / +1 周一键生效，自动留痕原日期，5 秒可撤销。</td>
+        </tr>
+        <tr>
+          <td class="task">新增项目</td>
+          <td class="num">15 步</td>
+          <td class="num">5 步<div class="bar"><i style="width:33%"></i></div></td>
+          <td class="num">5 步<div class="bar"><i style="width:33%"></i></div></td>
+          <td><span class="cut">−67%</span></td>
+          <td>只保留名称 / 客户经理 / 当前阶段 3 个必填项；五阶段结构自动带出，简介与总监后补。</td>
+        </tr>
+        <tr>
+          <td class="task">导入台账</td>
+          <td class="num">6 步</td>
+          <td class="num">2 步<div class="bar"><i style="width:33%"></i></div></td>
+          <td class="num">2 步<div class="bar"><i style="width:33%"></i></div></td>
+          <td><span class="cut">−67%</span></td>
+          <td>拖入文件即校验，先看「新增 / 更新 / 冲突」差异，再确认合并；失败不覆盖。点击选择作为键盘/触屏回退。</td>
+        </tr>
+        <tr>
+          <td class="task">查看 / 切换阶段</td>
+          <td class="num">4 步</td>
+          <td class="num">2 步<div class="bar"><i style="width:50%"></i></div></td>
+          <td class="num">1 步<div class="bar"><i style="width:25%"></i></div></td>
+          <td><span class="cut">−50% / −75%</span></td>
+          <td>A：卡片五段条直点 + 一次确认，无需进详情；B：项目表内联下拉直接切换，5 秒可撤销。</td>
+        </tr>
+        <tr class="total">
+          <td>合计</td>
+          <td class="num">38 步</td>
+          <td class="num">14 步</td>
+          <td class="num">12 步</td>
+          <td><span class="cut">−63% / −68%</span></td>
+          <td>五个任务均至少减半；没有新增二级菜单、隐藏手势或必须记忆的快捷命令。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>路径对照（当前 → 新方案）</h3>
+    <table>
+      <thead><tr><th style="width:104px">任务</th><th>当前路径（v2.2 界面）</th><th>新路径（A / B）</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="task">更新周报</td>
+          <td>首页定位项目卡 → 进详情 → 滚动到进行中阶段 → 点进展框 → 输入 → 点问题框 → 输入 → 保存（7 步）</td>
+          <td>A：点队列「录入」→ 输入 → 保存并下一条（3 步）。<br>B：首页快速录入默认第一条 → 输入 → 保存并下一条（2 步；换项目 +1）。</td>
+        </tr>
+        <tr>
+          <td class="task">改问题节点</td>
+          <td>滚动到问题汇总 → 找节点行 → 悬停出「改期」→ 点改期 → 选日期 → 点确定（6 步）</td>
+          <td>点队列「处理」→ 点 +3 天（2 步；自定义日期为 3 步）。</td>
+        </tr>
+        <tr>
+          <td class="task">新增项目</td>
+          <td>新增 → 名称 → 简介 → 客户经理 → 行业总监 → 滚动遴选 → 日期 → 勾完成 → 滚动投标 → 日期 → 结果 → 滚动签约 → 日期 → 勾完成 → 保存（15 步）</td>
+          <td>新增 → 名称 → 客户经理 → 阶段 → 创建（5 步）。交付/回款日期可后补，不计入。</td>
+        </tr>
+        <tr>
+          <td class="task">导入台账</td>
+          <td>找入口 → 打开文件选择器 → 定位文件 → 选中 → 等待解析 → 事后人工核对（可能重导）（6 步）</td>
+          <td>拖入文件 → 预览差异后确认合并（2 步）。</td>
+        </tr>
+        <tr>
+          <td class="task">查看/切换阶段</td>
+          <td>首页找项目 → 进详情 → 滚动到阶段卡 → 点启动/完成（跨阶段需逐级操作，4 步起）</td>
+          <td>A：点卡片阶段段 → 确认「设为当前阶段」（2 步）。<br>B：项目表阶段下拉选择（1 步，自动生效 + 撤销）。</td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="small">说明：B 版「更新周报」的 2 步以默认第一条待更新为起点；若需切换项目再加 1 步。A 版「改问题节点」的 2 步为快捷顺延；填写自定义日期为 3 步。切换阶段在两版中都会把前置阶段标记完成，生产环境应复用现有阶段动作并写审计，不能只改一个字段。</p>
+
+    <!-- ================= 05 ================= -->
+    <h2 id="s5"><span class="no">05</span>设计令牌</h2>
+    <h3>5.1 配色：A 深色</h3>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:#080c11"></div><div class="l"><b>#080C11</b>页面底色</div></div>
+      <div class="sw"><div class="c" style="background:#101720"></div><div class="l"><b>#101720</b>面板 / 卡片</div></div>
+      <div class="sw"><div class="c" style="background:#202c39"></div><div class="l"><b>#202C39</b>描边 / 分隔</div></div>
+      <div class="sw"><div class="c" style="background:#E8EEF6"></div><div class="l"><b>#E8EEF6</b>主文字</div></div>
+      <div class="sw"><div class="c" style="background:#A3B2C4"></div><div class="l"><b>#A3B2C4</b>次文字</div></div>
+      <div class="sw"><div class="c" style="background:#7F90A3"></div><div class="l"><b>#7F90A3</b>弱文字</div></div>
+      <div class="sw"><div class="c" style="background:#2DD4BF"></div><div class="l"><b>#2DD4BF</b>主强调 / 进行中</div></div>
+      <div class="sw"><div class="c" style="background:#E0B45C"></div><div class="l"><b>#E0B45C</b>总量 / 日期</div></div>
+      <div class="sw"><div class="c" style="background:#4ADE80"></div><div class="l"><b>#4ADE80</b>完成</div></div>
+      <div class="sw"><div class="c" style="background:#FBBF24"></div><div class="l"><b>#FBBF24</b>待办 / 即将到期</div></div>
+      <div class="sw"><div class="c" style="background:#F87171"></div><div class="l"><b>#F87171</b>逾期 / 危险</div></div>
+      <div class="sw"><div class="c" style="background:linear-gradient(90deg,#4fc3f7,#ffb74d,#ba68c8,#4db6ac,#81c784)"></div><div class="l"><b>五阶段色</b>沿用现有</div></div>
+    </div>
+
+    <h3>5.2 配色：B 浅色</h3>
+    <div class="swatches">
+      <div class="sw"><div class="c" style="background:#F4F6F9"></div><div class="l"><b>#F4F6F9</b>页面底色</div></div>
+      <div class="sw"><div class="c" style="background:#FFFFFF"></div><div class="l"><b>#FFFFFF</b>面板 / 卡片</div></div>
+      <div class="sw"><div class="c" style="background:#E5EAF0"></div><div class="l"><b>#E5EAF0</b>描边 / 分隔</div></div>
+      <div class="sw"><div class="c" style="background:#16202C"></div><div class="l"><b>#16202C</b>主文字</div></div>
+      <div class="sw"><div class="c" style="background:#4B5B6D"></div><div class="l"><b>#4B5B6D</b>次文字</div></div>
+      <div class="sw"><div class="c" style="background:#64748B"></div><div class="l"><b>#64748B</b>弱文字</div></div>
+      <div class="sw"><div class="c" style="background:#0F766E"></div><div class="l"><b>#0F766E</b>主强调</div></div>
+      <div class="sw"><div class="c" style="background:#A16207"></div><div class="l"><b>#A16207</b>总量 / 日期</div></div>
+      <div class="sw"><div class="c" style="background:#15803D"></div><div class="l"><b>#15803D</b>完成 / 回款</div></div>
+      <div class="sw"><div class="c" style="background:#B45309"></div><div class="l"><b>#B45309</b>待办 / 投标</div></div>
+      <div class="sw"><div class="c" style="background:#B91C1C"></div><div class="l"><b>#B91C1C</b>逾期 / 危险</div></div>
+      <div class="sw"><div class="c" style="background:linear-gradient(90deg,#0369a1,#b45309,#7e22ce,#0f766e,#15803d)"></div><div class="l"><b>五阶段色</b>为白底加深</div></div>
+    </div>
+
+    <h3>5.3 对比度实测（WCAG 2.1）</h3>
+    <table>
+      <thead><tr><th>组合</th><th class="num">对比度</th><th>结论</th></tr></thead>
+      <tbody>
+        <tr><td>A 主文字 #E8EEF6 / 底 #080C11</td><td class="num">16.8:1</td><td>AAA</td></tr>
+        <tr><td>A 次文字 #A3B2C4 / 面板 #101720</td><td class="num">8.34:1</td><td>AAA</td></tr>
+        <tr><td>A 弱文字 #7F90A3 / 面板 #101720</td><td class="num">5.51:1</td><td>AA</td></tr>
+        <tr><td>A 强调 #2DD4BF / 面板 #101720</td><td class="num">9.68:1</td><td>AAA</td></tr>
+        <tr><td>B 主文字 #16202C / 白 #FFFFFF</td><td class="num">16.44:1</td><td>AAA</td></tr>
+        <tr><td>B 次文字 #4B5B6D / 白</td><td class="num">6.96:1</td><td>AA / AAA 大字</td></tr>
+        <tr><td>B 弱文字 #64748B / 白</td><td class="num">4.76:1</td><td>AA（正文级）</td></tr>
+        <tr><td>B 小字 #6B7787 / 白</td><td class="num">4.55:1</td><td>AA（10–11px 小字）</td></tr>
+        <tr><td>B 主强调 #0F766E / 白</td><td class="num">5.47:1</td><td>AA</td></tr>
+        <tr><td>B 阶段色 #0369A1 / 白</td><td class="num">5.02:1 起</td><td>AA（其余四色更高）</td></tr>
+      </tbody>
+    </table>
+
+    <h3>5.4 字号与字重</h3>
+    <table>
+      <thead><tr><th style="width:132px">层级</th><th>A（1440 基准）</th><th>B（1440 基准）</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td class="task">页面标题</td><td>24px / 650</td><td>26px / 650</td><td>首页与周报页主标题</td></tr>
+        <tr><td class="task">区块标题</td><td>14–16px / 600</td><td>13.5–15.5px / 600</td><td>面板、卡片、阶段名</td></tr>
+        <tr><td class="task">正文</td><td>12–13px / 400</td><td>12–12.5px / 400</td><td>说明、问题描述、周报</td></tr>
+        <tr><td class="task">表格</td><td>12px / 400</td><td>12px / 400</td><td>问题节点、项目清单</td></tr>
+        <tr><td class="task">辅助文字</td><td>10.5–11px / 500</td><td>10.5–11px / 500</td><td>标签、负责人、日期</td></tr>
+        <tr><td class="task">数字</td><td>30px / 700 等宽</td><td>27px / 700 等宽</td><td>KPI、百分比、日期</td></tr>
+        <tr><td class="task">微标签</td><td>9.5–10px / 500</td><td>9.5–10px / 500</td><td>阶段简称、权限徽章（仅装饰）</td></tr>
+      </tbody>
+    </table>
+    <p class="small">数字使用 <code>font-variant-numeric: tabular-nums</code> 的等宽字体（SF Mono / JetBrains Mono / Consolas 回退），保证表格与 KPI 对齐。正文不使用 9px 以下字号；微标签不承载唯一信息。</p>
+
+    <h3>5.5 间距、圆角与阴影</h3>
+    <table>
+      <thead><tr><th style="width:120px">令牌</th><th>A</th><th>B</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td class="task">间距基数</td><td>4px</td><td>4px</td><td>8 / 12 / 16 / 24 / 32，面板内边距 15–18px</td></tr>
+        <tr><td class="task">圆角</td><td>16 / 11 / 7</td><td>14 / 10 / 7</td><td>面板 / 控件 / 小标签</td></tr>
+        <tr><td class="task">描边</td><td>1px #202C39</td><td>1px #E5EAF0</td><td>不用 2px 以上粗描边制造噪音</td></tr>
+        <tr><td class="task">阴影</td><td>仅悬浮 1 层</td><td>0 1px 2px 低对比</td><td>汇报场景避免大面积发光</td></tr>
+        <tr><td class="task">栅格</td><td>12–14px gap</td><td>12–14px gap</td><td>首页左右 1.6 : 0.75</td></tr>
+      </tbody>
+    </table>
+    <p class="small">五阶段色只表示阶段，不表示好坏；逾期、即将到期、完成另有状态色。所有状态同时给文字标签（如「逾期 2 天」「已完成」），不依赖颜色单独传达。</p>
+
+    <!-- ================= 06 ================= -->
+    <h2 id="s6"><span class="no">06</span>组件规范</h2>
+    <table>
+      <thead><tr><th style="width:112px">组件</th><th style="width:210px">结构与尺寸</th><th style="width:150px">状态</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="task">KPI 卡</td>
+          <td>标签 11px + 数字 28–30px 等宽 + 说明 10.5–11px；内边距 14–16px；最小宽 150px。</td>
+          <td>默认 / 可点击 / 悬浮</td>
+          <td>只有存在明细的任务型 KPI 才可点击；点击后进入对应队列，不做无意义跳转。</td>
+        </tr>
+        <tr>
+          <td class="task">行动队列行</td>
+          <td>24px 序号 + 两行文本 + 右侧动作；行高 44–48px；分隔线 1px。</td>
+          <td>普通 / 逾期（红序号）/ 悬浮 / 键盘焦点</td>
+          <td>整行可点，Enter 等价；动作按钮显示预计步数（2 步 / 3 步），降低不确定感。</td>
+        </tr>
+        <tr>
+          <td class="task">阶段条（卡片）</td>
+          <td>5 等分，每段 32px 高；简称 9.5px + 3px 进度条。</td>
+          <td>已完成 / 进行中（描边 + 微光）/ 待启动</td>
+          <td>点击任意段打开切换确认；L1 只读时提示申请权限；不把「切换」做成拖拽。</td>
+        </tr>
+        <tr>
+          <td class="task">阶段步进器</td>
+          <td>5 列，12–13px 阶段名 + 状态；顶部 3px 阶段色条；当前阶段浅色底。</td>
+          <td>已完成 / 进行中 / 待启动 / 已终止</td>
+          <td>状态文字必须存在；仅颜色变化不合格。终止态用红色 + 文案「已终止」。</td>
+        </tr>
+        <tr>
+          <td class="task">时间点 chip</td>
+          <td>26px 高，日期 + 剩余天数；快捷面板按钮 24px、日期输入 24px。</td>
+          <td>逾期（红）/ 3 日内（琥珀）/ 正常 / 已完成（绿）</td>
+          <td>点击原位展开，不弹全屏弹窗；首次改期自动记录原日期；5 秒撤销。</td>
+        </tr>
+        <tr>
+          <td class="task">周报编辑器</td>
+          <td>进展 88px、问题 46–58px；快捷标签 24px；主按钮「保存并下一条」。</td>
+          <td>待更新 / 已提交 / 草稿 / 校验失败</td>
+          <td>进展必填；问题可空；输入即存草稿；保存后自动切换下一条并聚焦；⌘/Ctrl+Enter 快捷保存。</td>
+        </tr>
+        <tr>
+          <td class="task">项目表（B）</td>
+          <td>表头 10px、正文 12px、行高 42–46px；阶段下拉 27px；最小宽 940px。</td>
+          <td>悬浮 / 本周待更新 / 逾期 / L1 只读</td>
+          <td>内联下拉即选即生效，5 秒撤销；L1 时下拉禁用并降低对比；表格横向滚动而非压缩列。</td>
+        </tr>
+        <tr>
+          <td class="task">问题节点表</td>
+          <td>6 列：项目 / 节点 / 责任人 / 时间点 / 状态 / 操作；最小宽 860px。</td>
+          <td>未闭环 / 已逾期 / 已完成（划线）/ 悬浮</td>
+          <td>已完成节点降低不透明度但仍可读；改期与完成都写操作日志（复用 <code>saveIssueData</code>）。</td>
+        </tr>
+        <tr>
+          <td class="task">导入预览</td>
+          <td>拖拽区 26px 图标 + 两行说明；差异 chip；三行样例表；确认按钮默认禁用。</td>
+          <td>空 / 拖入中 / 已校验 / 冲突 / 失败</td>
+          <td>未选文件不可确认；失败不覆盖；冲突默认保留云端并明示；支持点击选择文件作为回退。</td>
+        </tr>
+        <tr>
+          <td class="task">权限标识</td>
+          <td>L1 顶部琥珀只读条；L4 动作带 9px「L4」徽章；权限下拉 28px。</td>
+          <td>L1 / L3 / L4 / 越权提示</td>
+          <td>L1 隐藏写入口而不是禁用后无解释；越权操作 toast 说明所需级别并提供一键切换（演示）。</td>
+        </tr>
+        <tr>
+          <td class="task">Toast + 撤销</td>
+          <td>底部居中，10px 内边距，圆角 10px；操作按钮右侧；5.2 秒消失。</td>
+          <td>成功 / 提示 / 错误 / 带撤销</td>
+          <td><code>role="status" aria-live="polite"</code>；文案包含结果与下一步；撤销必须真正回滚状态。</td>
+        </tr>
+        <tr>
+          <td class="task">弹窗 / 抽屉</td>
+          <td>760px 上限、88vh、头部与底部吸附；移动端 94vw。</td>
+          <td>打开 / 关闭 / 滚动</td>
+          <td>Esc 关闭、焦点陷阱、关闭后焦点返回触发元素；危险操作二次确认。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- ================= 07 ================= -->
+    <h2 id="s7"><span class="no">07</span>交互与权限规则</h2>
+    <h3>7.1 少操作的七条规则</h3>
+    <table>
+      <thead><tr><th style="width:112px">规则</th><th>做法</th><th style="width:210px">反例（不做）</th></tr></thead>
+      <tbody>
+        <tr><td class="task">入口前置</td><td>把「本周待更新 / 逾期节点」聚合到首页行动队列，不要求用户先找项目。</td><td>首页只放统计，操作全部藏进详情。</td></tr>
+        <tr><td class="task">深链直达</td><td>点队列「录入」直接到输入框并聚焦；点「处理」直接展开该节点的改期面板。</td><td>先跳详情，再让用户自己滚动寻找。</td></tr>
+        <tr><td class="task">内联编辑</td><td>时间点、阶段、周报在原位完成，不离开当前上下文。</td><td>改一个日期要打开三级弹窗。</td></tr>
+        <tr><td class="task">连续录入</td><td>「保存并下一条」保持队列上下文，适合周五集中更新。</td><td>保存后退回首页，重新找下一个项目。</td></tr>
+        <tr><td class="task">智能默认</td><td>新增项目默认带出五阶段；周报可引用上周；阶段切换默认当前阶段。</td><td>让用户从零填写 15 个字段。</td></tr>
+        <tr><td class="task">可撤销</td><td>改期、完成、阶段切换提供 5 秒撤销；危险操作二次确认。</td><td>一键生效且无法回退。</td></tr>
+        <tr><td class="task">明确反馈</td><td>toast 说明「改了什么 + 下一步」；保存状态可见；导入先给差异。</td><td>静默保存、无进度、失败覆盖。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>7.2 三级权限矩阵（建议）</h3>
+    <table>
+      <thead><tr><th style="width:220px">能力</th><th style="width:90px">L1 只读</th><th style="width:90px">L3 编辑</th><th style="width:90px">L4 管理</th><th>界面表现</th></tr></thead>
+      <tbody>
+        <tr><td class="task">查看 / 搜索 / 筛选</td><td>✓</td><td>✓</td><td>✓</td><td>全量可读；不隐藏数据。</td></tr>
+        <tr><td class="task">打印 / 导出</td><td>✓</td><td>✓</td><td>✓</td><td>打印按钮常显；导出沿用现有 Excel。</td></tr>
+        <tr><td class="task">周报录入</td><td>—</td><td>✓</td><td>✓</td><td>L1 顶部只读条 + 编辑器替换为说明。</td></tr>
+        <tr><td class="task">问题节点改期 / 完成</td><td>—</td><td>✓</td><td>✓</td><td>L1 点击 toast 提示所需权限。</td></tr>
+        <tr><td class="task">项目新增 / 编辑</td><td>—</td><td>✓</td><td>✓</td><td>L1 隐藏主按钮；保留查看详情。</td></tr>
+        <tr><td class="task">阶段切换</td><td>—</td><td>✓</td><td>✓</td><td>A 卡片阶段条 / B 表格下拉在 L1 禁用或提示。</td></tr>
+        <tr><td class="task">导入台账</td><td>—</td><td>—</td><td>✓</td><td>L3 显示「L4」徽章；点击说明并引导切换。</td></tr>
+        <tr><td class="task">删除 / 口令 / 权限</td><td>—</td><td>—</td><td>✓</td><td>仅 L4；删除二次确认，不做批量删除。</td></tr>
+      </tbody>
+    </table>
+    <p class="small">说明：该矩阵是按任务单 L1/L3/L4 语义给出的<strong>建议</strong>。当前仓库快照只有「编辑口令 = 可写」的二元判断，落地前需与项目经理、后端确认 L3 是否可导入、L4 是否包含删除与权限管理，以及服务端 RPC 的最终校验。</p>
+
+    <h3>7.3 反馈与撤销</h3>
+    <ul>
+      <li><strong>保存状态</strong>：编辑器显示「输入即存草稿 / 草稿已保存（会话）」；保存后 toast 显示周次与下一条项目名。</li>
+      <li><strong>撤销窗口</strong>：改期、完成、阶段切换均保留 5 秒；撤销恢复完整快照（含原到期日），不是只改显示。</li>
+      <li><strong>危险操作</strong>：删除、覆盖导入必须二次确认；导入未选文件时确认按钮禁用。</li>
+      <li><strong>越权反馈</strong>：不用灰色死按钮，而是可点击并说明「需要 L4 管理权限」，提供切换到演示视角的入口。</li>
+      <li><strong>无数据</strong>：首页队列清空、问题筛选为空、本周无需周报，都有明确空态文案，不留白板。</li>
+    </ul>
+
+    <h3>7.4 明确不做</h3>
+    <ul>
+      <li>不做隐藏手势、长按菜单、拖拽排序等需要学习的交互。</li>
+      <li>不做自动提交、自动改期；所有写操作必须由人触发。</li>
+      <li>不新增二级导航与设置页；L1/L3/L4 只改变能力，不改变信息架构。</li>
+      <li>不引入外部字体、图标库、UI 框架；原型全部内联，断网可用。</li>
+      <li>不用「AI」包装不确定能力：摘要明确标注规则生成，不调用外部模型。</li>
+    </ul>
+
+    <!-- ================= 08 ================= -->
+    <h2 id="s8"><span class="no">08</span>无障碍注意事项</h2>
+    <div class="grid2">
+      <div class="box">
+        <h4>可读性</h4>
+        <ul>
+          <li>正文与背景 ≥ 4.5:1；大字 ≥ 3:1；实测见 5.3。</li>
+          <li>正文不小于 12px；10px 以下只用于装饰性微标签，不承载唯一信息。</li>
+          <li>状态不只靠颜色：逾期同时有「逾期 2 天」文字，完成同时有勾选与「已完成」。</li>
+          <li>支持浏览器 200% 缩放；表格改为横向滚动，不压缩到不可读。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>键盘与焦点</h4>
+        <ul>
+          <li>所有可点击项可 Tab 到达；卡片行支持 Enter。</li>
+          <li>焦点环 2px 青色 + 2px 偏移，深色/浅色都可见。</li>
+          <li>弹窗打开后焦点进入首个控件；Tab 循环；Esc 关闭；关闭后焦点返回触发按钮。</li>
+          <li>周报支持 ⌘/Ctrl + Enter 保存并下一条。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>语义与辅助技术</h4>
+        <ul>
+          <li>弹窗 <code>role="dialog" aria-modal="true"</code>，标题用 <code>aria-labelledby</code>。</li>
+          <li>toast <code>role="status" aria-live="polite"</code>，不打断读屏。</li>
+          <li>图标按钮提供 <code>aria-label</code>；表格使用 <code>th</code> 表头。</li>
+          <li>阶段切换、改期等写操作使用 button，不用 div 模拟。</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h4>触屏与动效</h4>
+        <ul>
+          <li>桌面目标 ≥ 26–28px；触屏版本建议提升到 44px，尤其时间点 chip。</li>
+          <li>动效仅 0.15–0.25s 的淡入/位移；无无限脉冲、无视差。</li>
+          <li>尊重 <code>prefers-reduced-motion</code>，关闭过渡。</li>
+          <li>导入支持点击选择文件，不依赖拖拽。</li>
+        </ul>
+      </div>
+    </div>
+    <h3>已知缺口（试点前处理）</h3>
+    <ul>
+      <li>时间点 chip 当前 26px，触屏偏小；移动端应单独提升到 32–44px。</li>
+      <li>问题表在 900px 以下横向滚动；需在真实手机上与 PM 确认是否接受。</li>
+      <li>深色投屏的对比度受投影仪黑位影响，需在会议室实测并准备「提高对比度」开关（可选）。</li>
+      <li>原型用原生 <code>&lt;select&gt;</code> 做阶段切换，触屏体验依赖系统；生产可换成同尺寸的自定义菜单，但必须保留键盘操作。</li>
+    </ul>
+
+    <!-- ================= 09 ================= -->
+    <h2 id="s9"><span class="no">09</span>打印与投屏</h2>
+    <h3>9.1 打印规则（原型已内置）</h3>
+    <table>
+      <thead><tr><th style="width:120px">项目</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td class="task">纸张</td><td>项目看板 A4 横向、页边距 10mm；本说明 A4 纵向、14mm。</td></tr>
+        <tr><td class="task">底色</td><td>A 在 <code>@media print</code> 内切换为白底黑字，避免整页墨色；B 本身为浅色。</td></tr>
+        <tr><td class="task">隐藏</td><td>顶栏、侧栏、筛选、按钮、导入入口、Toast、弹窗、撤销提示不打印。</td></tr>
+        <tr><td class="task">保留</td><td>KPI、阶段条、项目卡、问题四栏、节点清单、周报文本、页眉标题与日期。</td></tr>
+        <tr><td class="task">字号</td><td>正文 11px；KPI 20px；表格 8.5–9pt；标题 15px。</td></tr>
+        <tr><td class="task">分页</td><td>卡片、面板、表格行、截图避免跨页切断；标题后不加空页。</td></tr>
+        <tr><td class="task">颜色</td><td>允许 <code>print-color-adjust: exact</code> 保留阶段色；同时给文字标签，黑白打印仍可读。</td></tr>
+        <tr><td class="task">输出</td><td>A4 横向实测：看板 2 页（摘要 + 项目卡片），项目详情 3–4 页，周报/问题 3 页。汇报建议只打印看板；详情与问题清单按需打印。建议打印时勾选「背景图形」。</td></tr>
+      </tbody>
+    </table>
+
+    <h3>9.2 投屏规则</h3>
+    <ul>
+      <li><strong>基准</strong>：1440×900 设计；会议室 1920×1080 建议浏览器缩放 110–125%，不要全屏拉伸。</li>
+      <li><strong>对比</strong>：A 主文字 16.8:1、次文字 8.34:1；投影仪黑位偏高时，把面板描边从 #202C39 提到 #2A3441。</li>
+      <li><strong>密度</strong>：首页 9 张卡在 1920 下为 3×3，不滚动即可看到总量、风险与阶段分布；详情单列宽 860–960px，避免行长过宽。</li>
+      <li><strong>字号</strong>：投屏场景辅助文字不低于 11px，正文不低于 12px；9.5px 只用于阶段简称等可推断信息。</li>
+      <li><strong>动效</strong>：无自动轮播、无呼吸灯；避免在汇报时出现画面变化分散注意。</li>
+    </ul>
+
+    <h3>9.3 打印验收清单</h3>
+    <ul class="checklist">
+      <li>看板在 A4 横向 2 页内完成（摘要页 + 卡片页），项目卡未被切断。</li>
+      <li>深色版打印为白底黑字，阶段色仍有文字标签。</li>
+      <li>问题闭环四栏文字完整，未出现纵向溢出或遮挡。</li>
+      <li>周报文本可读，输入框边框打印为浅灰。</li>
+      <li>页眉包含「金融交通事业部 · 项目看板」与日期。</li>
+      <li>关闭「背景图形」后仍能区分已完成 / 进行中 / 逾期。</li>
+    </ul>
+
+    <!-- ================= 10 ================= -->
+    <h2 id="s10"><span class="no">10</span>落地与验收</h2>
+    <h3>10.1 与现有 index.html 的映射</h3>
+    <table>
+      <thead><tr><th style="width:170px">原型能力</th><th style="width:260px">复用现有位置</th><th>落地方式</th></tr></thead>
+      <tbody>
+        <tr><td class="task">色板与字号</td><td><code>index.html</code> 样式区 <code>:root</code> 变量</td><td>只替换/追加变量值，不重命名现有变量；新增 <code>--action-*</code> 前缀。</td></tr>
+        <tr><td class="task">五阶段定义</td><td><code>STAGE_CONFIG</code>、<code>BPM_SHORT</code></td><td>直接读取，不复制第二份阶段配置。</td></tr>
+        <tr><td class="task">周报保存</td><td><code>saveWeeklyProgress(pid, stageKey, progress, problem)</code></td><td>新编辑器调用同一函数；「保存并下一条」只做 UI 切换。</td></tr>
+        <tr><td class="task">节点改期 / 完成</td><td><code>saveIssueDue</code>、<code>toggleIssueNode</code>、<code>saveIssueData</code></td><td>快捷 +3 天调用 <code>saveIssueDue</code>；保留原日期留痕与操作日志。</td></tr>
+        <tr><td class="task">阶段切换</td><td><code>markStageDone</code>、<code>markStageProgress</code>、<code>revertStage</code></td><td>按顺序调用现有动作，不新增「一键跳阶段」RPC。</td></tr>
+        <tr><td class="task">新增项目</td><td><code>saveProject</code>、<code>openModal</code></td><td>三步表单仍写入现有 <code>stages</code> 结构；高级字段折叠到「更多」。</td></tr>
+        <tr><td class="task">导入台账</td><td><code>importData</code>、<code>parseProjectSheet</code></td><td>在现有解析前加预览步骤；确认后才替换 <code>projects</code>。</td></tr>
+        <tr><td class="task">权限</td><td><code>canWrite</code>、<code>requireWrite</code></td><td>扩展为 L1/L3/L4 判定；UI 与函数内双重门控，服务端仍需 RPC 校验。</td></tr>
+        <tr><td class="task">打印</td><td>现有样式区末尾</td><td>新增 <code>@media print</code>，不改屏幕样式；先验证 A4 横向。</td></tr>
+      </tbody>
+    </table>
+    <p class="small">新增选择器统一前缀或限定作用域（<code>.view .action-queue</code>、<code>.pcard .stage-strip</code>），避免全局元素选择器误伤现有模块。所有原型文件在 <code>design/ai-ui-pilot/</code>，不改生产 <code>index.html</code>、不合并分支。</p>
+
+    <h3>10.2 建议落地顺序</h3>
+    <ol>
+      <li><strong>阶段 1：视觉与首页</strong>——替换令牌、KPI、阶段分布、行动队列；先只读上线，不改数据逻辑。</li>
+      <li><strong>阶段 2：少操作</strong>——节点快捷改期、周报「保存并下一条」、导入差异预览；每项都带撤销。</li>
+      <li><strong>阶段 3：权限与打印</strong>——L1/L3/L4 门控、只读条、打印样式与 A4 验收；确认审计日志。</li>
+    </ol>
+    <p class="small">每一步都可独立回退；先评审原型，再由项目经理拆任务给前端/后端。不要直接在生产 <code>index.html</code> 上试样式。</p>
+
+    <h3>10.3 验收清单</h3>
+    <ul class="checklist">
+      <li>五个高频任务按原型路径可完成，步数不超过表中数字（允许 −1，不允许 +1）。</li>
+      <li>L1 看不到可用的写入口；L3 不能导入/删除；L4 全部可用。</li>
+      <li>改期、完成、阶段切换均可 5 秒撤销，撤销后数据与界面一致。</li>
+      <li>周报保存后，首页 KPI、队列、项目状态同步更新。</li>
+      <li>导入未选文件时不可确认；冲突默认保留云端；失败不覆盖。</li>
+      <li>1440×900 与 1920×1080 无横向滚动；900px 以下表格可横向滚动。</li>
+      <li>打印 A4 横向无截断，深色版自动白底。</li>
+      <li>键盘可完成：切页、进详情、录入周报、保存、关闭弹窗。</li>
+      <li>控制台无报错；断网打开无字体/图标缺失。</li>
+      <li>不新增后端接口、不改变现有字段语义。</li>
+    </ul>
+
+    <h3>10.4 风险与应对</h3>
+    <table class="risk">
+      <thead><tr><th style="width:170px">风险</th><th>影响</th><th>应对</th></tr></thead>
+      <tbody>
+        <tr><td>权限口径不一致</td><td>L3 是否可导入、L4 是否含删除未定；仓库快照仍是二元口令。</td><td>试点前由 PM + 后端确认矩阵；原型只做演示门控，服务端仍以 RPC 校验为准。</td></tr>
+        <tr><td>内联阶段切换误触</td><td>B 版下拉即选即生效，可能误改阶段。</td><td>保留 5 秒撤销 + 操作日志；L1 禁用；生产可加二次确认开关。</td></tr>
+        <tr><td>「一键顺延」被滥用</td><td>节点日期频繁后移，失去预警意义。</td><td>保留原到期日与延期天数；操作日志记录改期人与时间；周报中暴露逾期数。</td></tr>
+        <tr><td>深色久读疲劳</td><td>日常录入体验下降。</td><td>先落 A 用于汇报；若一线反馈录入疲劳，再把 B 作为「录入模式」增量上线。</td></tr>
+        <tr><td>AI 摘要被误解为模型结论</td><td>用户以为系统自动判断风险。</td><td>明确标注「规则生成 · 仅用现有字段 · 不外发」，摘要只复述事实。</td></tr>
+        <tr><td>演示数据被当成真实台账</td><td>评审误读数字。</td><td>页脚与文档均标注演示数据；试点接入真实 Supabase 后再验收。</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout">
+      <div class="h">请拍板</div>
+      <p><strong>推荐 A（深色 AI 驾驶舱）</strong>作为试点主方案：场景匹配、迁移成本最低、五任务已减 63%。若更看重日常录入效率、且愿意承担整体换肤与误触风险，则选 B（减 68%）。两者共用同一字段与交互契约，后续可把 B 的「快速录入」作为 A 的补充模式，而不必二选一永久绑定。</p>
+    </div>
+
+    <div class="footer">
+      <span>金融交通项目看板 · AI UI Pilot · 2026-12-18</span>
+      <span>原型 A / B + 设计说明 + 步数对比表 · 仅新增 design/，未修改生产代码</span>
+    </div>
+  </main>
+</div>
+</body>
+</html>
