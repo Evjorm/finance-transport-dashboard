@@ -146,3 +146,26 @@ location.reload();
 > 另：软删除行仍可被匿名 `select` 读到（RLS 未按 `deleted_at` 过滤），前端只是不展示；若删除涉及敏感数据下架，需要后端补 RLS 或视图层过滤。
 >
 > 回收站定时清理依赖前端加载/连接时触发，若长期无人打开看板，云端超期行不会被自动清；如需强保证，可在数据库侧加 pg_cron 定时调用 `purge_deleted_projects`（需另行授权）。
+
+## 6. v2.2 权限层（分支 `feat/v2.2-permissions`）
+
+| 项 | 开关 | SQL 迁移 |
+| --- | --- | --- |
+| L1/L3/L4 三档能力 + token 写 RPC | `capabilityLayer`（默认关） | `supabase/migrations/20261216_v2.2_permissions.sql` / `_down.sql` |
+| 硬锁（可选，灰度后再上） | 跟随 `capabilityLayer` | `supabase/migrations/20261216_v2.2_hard_lock.sql` / `_down.sql` |
+
+**回滚步骤**
+
+1. 关开关（推荐，秒级）：「🔌 后端 → v2.1 新路径开关 → v2.2 权限层」取消勾选；前端立即回到 v2.1「有口令即可写」，所有按钮恢复旧可见性。
+2. 服务端退场：执行 `20261216_v2.2_permissions_down.sql`；开关仍开时前端会自动回退 `edit_code_ok`（兼容模式，L3，无 token）。
+3. 已执行 hard_lock 的，先执行 `20261216_v2.2_hard_lock_down.sql` 恢复匿名读基表，否则旧路径读不到 `projects`。
+4. 代码级回退：`git revert <v2.2 提交>`。
+5. 清理本机登录态（可选）：
+   ```js
+   sessionStorage.removeItem('finance_transport_auth');
+   location.reload();
+   ```
+
+**验证**：L1 看不到导出/导入/删除/变更日志/后端配置；L3 只能看到本人负责的项目、无 Excel 导出、能编辑但删除提示无权；L4 删除落墓碑、变更日志可读、可见全部项目并提示补负责人；过期 token 提示重新登录；关开关后旧口令路径可正常读写。
+
+> 详见 `docs/permissions-v2.2.md`（能力矩阵、实现位置、自测结论、剩余风险）。
