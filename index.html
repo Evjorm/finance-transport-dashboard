@@ -1577,7 +1577,7 @@ function dueTag(dateStr) {
 function issueItems(it) {
   const list = (it.items && it.items.length)
     ? it.items
-    : [{ node: '—', owner: it.owners || '—', due: it.dueDate || '' }];
+    : [{ node: '—', owner: it.owners || '—', due: it.dueDate || '', virtual: true }];
   return list;
 }
 // 完成时间点单元格：当前到期日 + 到期状态 + 原计划/延期天数 + 改期入口
@@ -1589,8 +1589,8 @@ function dueCell(x, pid, idx) {
     return `<div class="due-main">${due ? formatDate(due) : '—'}</div>
       <span class="due-tag done">已完成${/^\d{4}-\d{2}-\d{2}$/.test(x.doneDate || '') ? ' ' + formatDate(x.doneDate).slice(5) : ''}</span>`;
   }
-  const btn = `<button class="due-edit-btn" title="修改完成时间点" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">改期</button>`;
-  const quick = () => can('saveIssue') ? `
+  const btn = x.virtual ? '' : `<button class="due-edit-btn" title="修改完成时间点" data-action="edit-due" data-project-id="${escAttr(pid)}" data-node-index="${idx}">改期</button>`;
+  const quick = () => (!x.virtual && can('saveIssue')) ? `
     <div class="due-chips">
       <button class="due-chip" title="在当前日期上加 3 天" data-action="due-plus" data-project-id="${escAttr(pid)}" data-node-index="${idx}" data-days="3">+3天</button>
       <button class="due-chip" title="在当前日期上加 7 天" data-action="due-plus" data-project-id="${escAttr(pid)}" data-node-index="${idx}" data-days="7">+1周</button>
@@ -4286,7 +4286,7 @@ function calcActionQueue() {
     const issue = p.stages?.delivery?.issue;
     if (issue) {
       issueItems(issue).forEach((x, i) => {
-        if (x.done) return;
+        if (x.done || x.virtual) return;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(x.due || '')) return;
         const days = daysBetween(today, x.due);
         if (days > 3) return;
