@@ -8,6 +8,8 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <!-- Supabase 后端 SDK（UMD 格式，window.supabase） -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<!-- 运行时配置（可选）：部署时提供 config.js；文件不存在或字段为空时回退内置默认值 -->
+<script src="./config.js" onerror="window.__APP_CONFIG__ = window.__APP_CONFIG__ || {}"></script>
 <style>
 :root {
   --bg-primary: #0f1419;
@@ -2166,17 +2168,27 @@ ${sections}
 }
 
 // ===== Supabase 后端连接 =====
-// AnonKey 存在浏览器 localStorage，不进源码、不进对话；也可直接写死在 anonKey 里
+// 运行时配置优先：config.js 中 window.__APP_CONFIG__ = { env, supabaseUrl, supabaseAnonKey }
+// 未提供配置时回退内置默认值，默认行为与改造前一致
+const APP_CONFIG = (typeof window !== 'undefined' && window.__APP_CONFIG__) || {};
+const APP_ENV = APP_CONFIG.env || 'default';
 const SUPABASE_CONFIG = {
-  url: 'https://dvkuppytthuaankknzbu.supabase.co',
-  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2a3VwcHl0dGh1YWFua2tuemJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzQ3NDgsImV4cCI6MjEwODgxMDc0OH0.zmTwL9wwJG0IVEjK7oQ1M6Jeft5wIPLVU2qpPTOu3-A'
+  url: APP_CONFIG.supabaseUrl || 'https://dvkuppytthuaankknzbu.supabase.co',
+  anonKey: APP_CONFIG.supabaseAnonKey || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR2a3VwcHl0dGh1YWFua2tuemJ1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyMzQ3NDgsImV4cCI6MjEwODgxMDc0OH0.zmTwL9wwJG0IVEjK7oQ1M6Jeft5wIPLVU2qpPTOu3-A'
 };
+if (APP_ENV !== 'default' && !APP_CONFIG.supabaseUrl) {
+  console.warn('[config] env=' + APP_ENV + ' 但未提供 supabaseUrl，已回退内置默认地址');
+}
+console.info('[config] env=' + APP_ENV + ' url=' + SUPABASE_CONFIG.url);
 const SB_KEY_STORE = 'finance_transport_sb_anon_key';
 const SB_EDIT_CODE_STORE = 'finance_transport_edit_code'; // 编辑口令，仅存本机
 const SB_RECORDER_STORE = 'finance_transport_recorder'; // 记录人姓名，仅存本机
 let _sb = null;
+let _sbUrl = '';
 
 function getAnonKey() {
+  // 运行时配置优先，避免本机旧 key 覆盖新环境；未配置时保持 localStorage → 内置 的旧顺序
+  if (APP_CONFIG.supabaseAnonKey) return APP_CONFIG.supabaseAnonKey;
   const stored = localStorage.getItem(SB_KEY_STORE);
   if (stored) return stored;
   return SUPABASE_CONFIG.anonKey || '';
@@ -2186,12 +2198,13 @@ function getAnonKey() {
 function initSupabase() {
   const key = getAnonKey();
   if (typeof supabase === 'undefined' || !key) { _sb = null; return false; }
-  // 已经有实例且 key 没变 → 直接复用，不重建
-  if (_sb && _sb.supabaseKey === key) return true;
+  // 已经有实例且 key、URL 都没变 → 直接复用，不重建
+  if (_sb && _sb.supabaseKey === key && _sbUrl === SUPABASE_CONFIG.url) return true;
   try {
     _sb = supabase.createClient(SUPABASE_CONFIG.url, key, {
       auth: { persistSession: false, autoRefreshToken: false } // 我们完全不用 Auth，关掉防告警
     });
+    _sbUrl = SUPABASE_CONFIG.url;
     return true;
   } catch (e) { console.warn('[Supabase] 初始化失败:', e.message); _sb = null; return false; }
 }
