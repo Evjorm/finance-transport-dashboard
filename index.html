@@ -141,11 +141,17 @@ body {
 .stat-detail-item .sd-go { margin-left: auto; font-size: 11px; color: var(--text-muted); font-weight: 400; }
 
 /* ===== 阶段进展展示 ===== */
+/* 阶段条：桌面 6 列（五阶段 + 已终止）；窄屏退化为 3 列 / 2 列，避免挤压 */
 .stage-progress-row {
-  display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap;
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px; margin-top: 10px;
 }
+.stage-progress-row .sp-head { grid-column: 1 / -1; }
+.sp-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.sp-head-title { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+.sp-head-note { font-size: 11px; color: var(--text-muted); line-height: 1.6; }
 .sp-card {
-  flex: 1; min-width: 110px; padding: 10px 14px; background: var(--bg-secondary);
+  min-width: 0; padding: 10px 14px; background: var(--bg-secondary);
   border: 1px solid var(--border); border-radius: 8px; display: flex;
   align-items: center; gap: 8px; transition: all 0.2s;
 }
@@ -164,6 +170,17 @@ body {
 .sp-sign .sp-value { color: var(--stage-sign); }
 .sp-deliver .sp-value { color: var(--stage-deliver); }
 .sp-pay .sp-value { color: var(--stage-pay); }
+/* 已终止：中性灰 + 虚线描边，明确区别于五阶段强色；不计入五阶段口径 */
+.sp-terminated { border-style: dashed; }
+.sp-terminated .sp-dot { background: #94a3b8; }
+.sp-terminated .sp-value { color: #94a3b8; }
+/* 阶段条响应式：≤1100px 3×2，≤768px 2×3 */
+@media (max-width: 1100px) {
+  .stage-progress-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .stage-progress-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 /* ===== 问题汇总面板 ===== */
 .issue-board {
@@ -982,11 +999,16 @@ body.import-drag::after {
 
 <!-- 阶段进展展示（数值由 renderAll 输出，初始占位不写死） -->
 <div class="stage-progress-row">
+  <div class="sp-head">
+    <span class="sp-head-title">阶段分布</span>
+    <span class="sp-head-note">口径：按项目当前所处阶段归类；已终止单独计灰、不计入五阶段，故「五阶段 + 已终止 = 项目总数」</span>
+  </div>
   <div class="sp-card sp-pre" data-stage="preSelection" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">标前遴选</span><span class="sp-value" id="spPre">—</span></div>
   <div class="sp-card sp-bid" data-stage="bidding" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">投标</span><span class="sp-value" id="spBid">—</span></div>
   <div class="sp-card sp-sign" data-stage="signing" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">签约</span><span class="sp-value" id="spSign">—</span></div>
   <div class="sp-card sp-deliver" data-stage="delivery" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">交付</span><span class="sp-value" id="spDeliver">—</span></div>
   <div class="sp-card sp-pay" data-stage="payment" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">回款</span><span class="sp-value" id="spPay">—</span></div>
+  <div class="sp-card sp-terminated" data-stage="terminated" data-action="filter-stage"><span class="sp-dot"></span><span class="sp-label">已终止</span><span class="sp-value" id="spTerminated">—</span></div>
 </div>
 
 <!-- 问题汇总（重点项目问题闭环） -->
@@ -4262,6 +4284,9 @@ function renderReminder() {
     counts[stageOrder[idx]]++;
   });
   stageOrder.forEach((k, i) => { document.getElementById(stageIds[i]).textContent = counts[k]; });
+  // 已终止单独计数（中性灰）：五阶段合计 + 已终止 = 项目总数，口径见阶段条标题说明
+  document.getElementById('spTerminated').textContent =
+    visibleProjects(projects).filter(p => p.status === 'terminated').length;
   // 同步阶段卡选中高亮
   const curFilter = document.getElementById('stageFilter').value;
   document.querySelectorAll('.sp-card').forEach(el => {
