@@ -1,0 +1,19 @@
+{
+  "before": {
+    "badge": "L4 管理员",
+    "tier": "L4",
+    "online": true
+  },
+  "after": {
+    "badge": "L1 只读 · 离线",
+    "tier": "L1",
+    "online": false,
+    "off": true,
+    "edit": false,
+    "export": false,
+    "print": true,
+    "changeLog": false,
+    "addHidden": true
+  },
+  "waitedSec": 56
+}
