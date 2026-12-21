@@ -1,0 +1,45 @@
+{
+  "site": "https://evjorm.github.io/finance-transport-dashboard/",
+  "checks": [
+    {
+      "id": "O1",
+      "name": "线上首页可用",
+      "expected": "版本 v2.2；项目卡与阶段条正常",
+      "actual": "version=v2.2 · 金融交通事业部；cards=8；stageCards=6；stages=[0,0,4,4,0,0]；sum=8",
+      "pass": true
+    },
+    {
+      "id": "O2",
+      "name": "变更日志权限级别列（渲染校验）",
+      "expected": "每行有权限级别；L4/L3/历史显示 —",
+      "actual": "tiers=[\"L4\",\"L3\",\"—\"]；line0=2026-12-21 16:00:00 update 渲染校验（注入L4） 管理员 L4 #demo4",
+      "pass": true
+    },
+    {
+      "id": "O3",
+      "name": "离线角标（阻断云端域名后重载）",
+      "expected": "徽标含「离线」且写入口隐藏",
+      "actual": "badge=L1 只读 · 离线；tier=L1；cards=8；add隐藏=true；export隐藏=true；print可见=true",
+      "pass": true
+    },
+    {
+      "id": "O4",
+      "name": "恢复连通后离线标识消失",
+      "expected": "徽标不含「离线」",
+      "actual": "badge=L1 只读",
+      "pass": true
+    },
+    {
+      "id": "O5",
+      "name": "线上 Console error",
+      "expected": "0 条",
+      "actual": "count=0；sample=",
+      "pass": true
+    }
+  ],
+  "consoleErrors": [],
+  "realChangeLogProbe": {
+    "error": "缺少登录凭证，请重新登录",
+    "rows": -1
+  }
+}
