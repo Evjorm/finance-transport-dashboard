@@ -1,0 +1,109 @@
+{
+  "target": "https://evjorm.github.io/finance-transport-dashboard/",
+  "tag": "online",
+  "facts": {
+    "version": "v2.2 · 金融交通事业部",
+    "authBadge": "L1 只读",
+    "stageCardCount": 6,
+    "cardLabels": [
+      "标前遴选",
+      "投标",
+      "签约",
+      "交付",
+      "回款",
+      "已终止"
+    ],
+    "cardValues": [
+      "0",
+      "0",
+      "3",
+      "6",
+      "0",
+      "1"
+    ],
+    "fiveStages": [
+      0,
+      0,
+      3,
+      6,
+      0
+    ],
+    "sumFive": 9,
+    "terminated": 1,
+    "statTotal": 10,
+    "invariantOk": true,
+    "gridColumns": 6,
+    "head": {
+      "title": "阶段分布",
+      "note": "口径：按项目当前所处阶段归类；已终止单独计灰、不计入五阶段，故「五阶段 + 已终止 = 项目总数」"
+    },
+    "terminatedStyle": {
+      "dotBg": "rgb(148, 163, 184)",
+      "valueColor": "rgb(148, 163, 184)",
+      "borderStyle": "dashed"
+    },
+    "rowOverflow": 0,
+    "cardTextOverflow": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "layout": {
+    "620": {
+      "cols": 2,
+      "cardWidths": [
+        306,
+        306,
+        306,
+        306,
+        306,
+        306
+      ],
+      "rowScrollOverflow": 0,
+      "anyCardOverflow": false
+    },
+    "980": {
+      "cols": 3,
+      "cardWidths": [
+        321,
+        321,
+        321,
+        321,
+        321,
+        321
+      ],
+      "rowScrollOverflow": 0,
+      "anyCardOverflow": false
+    },
+    "1600": {
+      "cols": 6,
+      "cardWidths": [
+        260,
+        260,
+        260,
+        260,
+        260,
+        260
+      ],
+      "rowScrollOverflow": 0,
+      "anyCardOverflow": false
+    }
+  },
+  "filterTest": {
+    "before": 10,
+    "filterValue": "terminated",
+    "after": 1,
+    "activeClass": true,
+    "resetCards": 10,
+    "resetFilter": ""
+  },
+  "consoleErrors": [],
+  "exceptions": [],
+  "failedRequests": [],
+  "screenshot": "/workspace/finance-transport-dashboard-y1wo8jzz/smoke-artifacts/l1-terminated-online.png",
+  "stageScreenshot": "/workspace/finance-transport-dashboard-y1wo8jzz/smoke-artifacts/stage-bar-6-online.png"
+}
