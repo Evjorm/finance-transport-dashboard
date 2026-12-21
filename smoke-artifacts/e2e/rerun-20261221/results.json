@@ -1,0 +1,159 @@
+{
+  "generatedAt": "2026-12-21T08:31:56.186Z",
+  "base": "pilot/index.html @ /tmp/e2e/app",
+  "results": [
+    {
+      "id": "S1.1",
+      "role": "L1 部门负责人",
+      "scenario": "全部项目与统计可见",
+      "expected": "cards=10；statTotal=10",
+      "actual": "cards=10；statTotal=10；badge=L1 只读",
+      "pass": true
+    },
+    {
+      "id": "S1.2",
+      "role": "L1",
+      "scenario": "阶段条 6 项含已终止，合计=总数",
+      "expected": "6 项；已终止 1；合计 10",
+      "actual": "stageCards=6；stages=[1,2,2,4,0,1]；sum=10",
+      "pass": true
+    },
+    {
+      "id": "S1.3",
+      "role": "L1",
+      "scenario": "写入口隐藏、打印可见",
+      "expected": "新增/导出/导入/变更日志/后端隐藏；打印可见",
+      "actual": "add=false export=false import=false changeLog=false backend=false print=true",
+      "pass": true
+    },
+    {
+      "id": "S1.4",
+      "role": "L1",
+      "scenario": "打印隐藏操作区、正文可打印",
+      "expected": "操作区/筛选栏/行动队列隐藏；项目区可见",
+      "actual": "topbarRight=none；filterBar=none；actionQueue=none；grid=block",
+      "pass": true
+    },
+    {
+      "id": "S10.1",
+      "role": "L1",
+      "scenario": "点击「已终止」筛选",
+      "expected": "只剩 1 张",
+      "actual": "after=1",
+      "pass": true
+    },
+    {
+      "id": "S10.2",
+      "role": "L1",
+      "scenario": "再次点击取消筛选",
+      "expected": "恢复 10 张",
+      "actual": "after=10",
+      "pass": true
+    },
+    {
+      "id": "S2.1",
+      "role": "L3 张三",
+      "scenario": "只看本人负责项目",
+      "expected": "仅 P1/P5（2 张）；统计 2",
+      "actual": "cards=2；names=[]；statTotal=2",
+      "pass": true
+    },
+    {
+      "id": "S2.2",
+      "role": "L3 张三",
+      "scenario": "导出/导入/变更日志隐藏，新增与打印可见",
+      "expected": "export/import/changeLog/backend 隐藏；add/print 可见",
+      "actual": "add=true print=true export=false import=false changeLog=false backend=false",
+      "pass": true
+    },
+    {
+      "id": "S4.1",
+      "role": "L3 张三",
+      "scenario": "无负责人项目不可见",
+      "expected": "P4 不在列表",
+      "actual": "cards=2",
+      "pass": true
+    },
+    {
+      "id": "S2.3",
+      "role": "L3 张三",
+      "scenario": "写路径可用（本人项目保存成功）",
+      "expected": "ok=true；tier=L3",
+      "actual": "ok=true；tier=L3；canEdit=true",
+      "pass": true
+    },
+    {
+      "id": "S3.1",
+      "role": "L3 李四",
+      "scenario": "只看本人项目",
+      "expected": "仅 P3（1 张）",
+      "actual": "cards=1；names=[]；badge=L3 岗位编辑",
+      "pass": true
+    },
+    {
+      "id": "S5.1",
+      "role": "L4 管理员",
+      "scenario": "全量可见 + 未填负责人提示",
+      "expected": "10 张；提示 1 个项目未填负责人",
+      "actual": "cards=10；badge=L4 管理员；hint=⚠ 有 1 个项目未填「客户经理/行业总监」，L3 岗位编辑看不到这些项目，请补负责人",
+      "pass": true
+    },
+    {
+      "id": "S5.6",
+      "role": "L4",
+      "scenario": "变更日志可读且含操作人",
+      "expected": "日志行出现「张三」",
+      "actual": "count=4；line0=2026-12-21 16:00:00 update 陕汽人工智能项目 管理员 L4 #cl4",
+      "pass": true
+    },
+    {
+      "id": "S5.7",
+      "role": "L4",
+      "scenario": "变更日志显示权限级别列（L3/L4，缺省 —）",
+      "expected": "每行有权限级别；含 L3、L4、历史 —",
+      "actual": "tiers=[\"L4\",\"L3\",\"—\",\"—\"]",
+      "pass": true
+    },
+    {
+      "id": "S8.3",
+      "role": "会话",
+      "scenario": "离线降级只读（写入口隐藏）",
+      "expected": "add/export/import/changeLog/backend 隐藏；print 可见",
+      "actual": "badge=L1 只读 · 离线；add=false export=false import=false print=false",
+      "pass": true
+    },
+    {
+      "id": "S8.4",
+      "role": "会话",
+      "scenario": "离线态显式标识「离线」",
+      "expected": "徽标含「离线」",
+      "actual": "badge=L1 只读 · 离线",
+      "pass": true
+    },
+    {
+      "id": "S8.3b",
+      "role": "会话",
+      "scenario": "离线只读语义保留（写类动作被拒）",
+      "expected": "editProject/export 拒绝；print 允许；requireCap 返回 false",
+      "actual": "tier=L1 edit=false export=false print=true requireCap=false",
+      "pass": true
+    },
+    {
+      "id": "S8.4b",
+      "role": "会话",
+      "scenario": "恢复连通后离线标识消失",
+      "expected": "徽标不含「离线」",
+      "actual": "badge=L4 管理员",
+      "pass": true
+    },
+    {
+      "id": "R1",
+      "role": "全局",
+      "scenario": "Console error 为 0",
+      "expected": "0 条",
+      "actual": "count=0；sample=",
+      "pass": true
+    }
+  ],
+  "consoleErrors": []
+}
