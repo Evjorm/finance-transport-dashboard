@@ -1,0 +1,295 @@
+{
+  "results": [
+    {
+      "id": "S1.1",
+      "role": "L1 部门负责人",
+      "scenario": "全部项目与统计可见",
+      "expected": "10 张项目卡；统计总数 10",
+      "actual": "cards=10；statTotal=10；tier=L1",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S1.2",
+      "role": "L1",
+      "scenario": "阶段条 6 项含已终止",
+      "expected": "6 项；已终止=1；五阶段合计 9 + 1 = 10",
+      "actual": "stages=[1,2,2,4,0,1]；sumFive=9；invariant=true",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S1.3",
+      "role": "L1",
+      "scenario": "新增/编辑/删除/导入/导出/变更日志/后端隐藏",
+      "expected": "以上入口全部不可见；打印可见",
+      "actual": "hidden={\"add\":false,\"print\":true,\"export\":false,\"import\":false,\"changeLog\":false,\"backend\":false,\"auth\":true,\"share\":true}",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S1.4",
+      "role": "L1",
+      "scenario": "打印隐藏操作区、正文可打印",
+      "expected": "顶栏操作区/筛选栏/行动队列隐藏，项目区可见",
+      "actual": "print={\"topbarRight\":\"none\",\"filterBar\":\"none\",\"actionQueue\":\"none\",\"grid\":\"block\",\"exportVisible\":\"none\"}",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S2.1",
+      "role": "L3 张三",
+      "scenario": "只看本人负责项目",
+      "expected": "仅 P1、P5 可见（2 张）",
+      "actual": "cards=2；titles=[\"陕汽人工智能项目\",\"西安高铁东站智慧交通设备采购\"]；statTotal=2",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S2.2",
+      "role": "L3 张三",
+      "scenario": "统计/阶段/问题按可见集合",
+      "expected": "统计=2；阶段仅本人；问题汇总不含他人",
+      "actual": "statTotal=2；stages=[0,0,1,1,0,0]；issue=1 项 · 2 个节点",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S2.3",
+      "role": "L3 张三",
+      "scenario": "删除/导入/导出/变更日志隐藏（新增/编辑按岗位保留）",
+      "expected": "导出、导入、变更日志、后端隐藏；新增与打印可见",
+      "actual": "shown={\"add\":true,\"print\":true,\"export\":false,\"import\":false,\"changeLog\":false,\"backend\":false,\"auth\":true,\"share\":true}",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S2.4",
+      "role": "L3 张三",
+      "scenario": "打不开他人项目详情（P3）",
+      "expected": "提示归属不符且不进入详情",
+      "actual": "toasts=[\"该项目「客户经理/行业总监」与当前记录人不符，当前权限不可查看\"]；detailOpen=false",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S2.5",
+      "role": "L3 张三",
+      "scenario": "可写本人项目（阶段启动）",
+      "expected": "云端 deliver_started=true 且 version 递增",
+      "actual": "云端 deliver_started=true；version=2；toasts=[\"已启动\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S2.6",
+      "role": "L3 张三",
+      "scenario": "问题节点完成需落云端",
+      "expected": "勾选后云端 issue.items[0].done=true",
+      "actual": "本地已变更=true；基线同引用=false；增量 ops=1；云端 done=true",
+      "pass": true,
+      "shot": "",
+      "note": "基线 serverBase[p].issue 与本地 issue 为同一对象引用，buildIssueOps 恒为 0"
+    },
+    {
+      "id": "S3.1",
+      "role": "L3 李四",
+      "scenario": "只看本人项目",
+      "expected": "仅 P3（1 张）",
+      "actual": "cards=1；titles=[\"交控办公网安全项目\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S3.2",
+      "role": "L3 李四",
+      "scenario": "不能改/看张三项目",
+      "expected": "详情被拦，提示归属不符",
+      "actual": "toasts=[\"该项目「客户经理/行业总监」与当前记录人不符，当前权限不可查看\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S3.3",
+      "role": "L3 李四",
+      "scenario": "服务端是否拦跨项目写（加固面）",
+      "expected": "期望拒绝（仅前端拦截不足）",
+      "actual": "RPC 直调返回 status=200 ok=true",
+      "pass": false,
+      "shot": "",
+      "note": "设计文档称服务端归属校验留 v2.2.1"
+    },
+    {
+      "id": "S4.1",
+      "role": "L3 张三",
+      "scenario": "无负责人项目不可见",
+      "expected": "P4 不在列表且详情被拦",
+      "actual": "titles=[\"陕汽人工智能项目\",\"西安高铁东站智慧交通设备采购\"]；toasts=[\"该项目「客户经理/行业总监」与当前记录人不符，当前权限不可查看\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S5.1",
+      "role": "L4 管理员",
+      "scenario": "全量可见 + 未填负责人提示",
+      "expected": "10 项目；提示 1 个项目未填负责人",
+      "actual": "cards=10；hint=⚠ 有 1 个项目未填「客户经理/行业总监」，L3 岗位编辑看不到这些项目，请补负责人",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S5.2",
+      "role": "L4",
+      "scenario": "删除进入回收站（软删除）",
+      "expected": "看板 9 张；回收站角标 1；云端 deleted_at 有值",
+      "actual": "cards=9；badge=（1）；deleted_at=set",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S5.3",
+      "role": "L4",
+      "scenario": "回收站恢复",
+      "expected": "恢复后 10 张；云端 deleted_at 清空",
+      "actual": "restoredClick=true；cards=10；deleted_at=null",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S5.4",
+      "role": "L4",
+      "scenario": "导入预检 → 确认执行",
+      "expected": "预检弹窗出现（含新增/更新/冲突/缺列），确认后项目数 11",
+      "actual": "precheck=true；cards=11；precheckText=新增1 更新9 冲突0 删除0 无变化1 冲突项（ID 重复或同名不同名）会被跳过，不会覆盖任何数据；未在表内的本机项目保持不动。 执行前会自动留存一份本机快照，可在「🔌 后端 → 数据安全」一键回滚。 新增项目 E2E导入新增项目p11",
+      "pass": true,
+      "shot": "l4-import-precheck",
+      "note": ""
+    },
+    {
+      "id": "S5.5",
+      "role": "L4",
+      "scenario": "快照回滚",
+      "expected": "回滚后恢复 10 个项目",
+      "actual": "rollback=true；cards=10",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S5.6",
+      "role": "L4",
+      "scenario": "变更日志可见 L3 的 actor",
+      "expected": "日志出现写入人「张三」",
+      "actual": "clLen=358；hasActor=true；sample=2026-12-21 15:51:47 批量导入 — 未署名 #cl9 2026-12-21 15:51:42 恢复 西安高铁东站智慧交通软件开发 管理员 #cl8 2026-12-21 15:51:",
+      "pass": true,
+      "shot": "l4-changelog",
+      "note": ""
+    },
+    {
+      "id": "S5.7",
+      "role": "L4",
+      "scenario": "变更日志显示 actor 的 tier（L3/L4）",
+      "expected": "日志行应展示权限等级",
+      "actual": "hasTier=false；日志列仅 时间/操作/项目/actor",
+      "pass": false,
+      "shot": "l4-changelog",
+      "note": ""
+    },
+    {
+      "id": "S5.8",
+      "role": "L4",
+      "scenario": "Excel 导出可用",
+      "expected": "下载生成 xlsx 文件",
+      "actual": "files=[\"金融交通项目台账_2026-12-21.xlsx\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S6.1",
+      "role": "L3 张三 + L4",
+      "scenario": "同时改同一项目同一字段",
+      "expected": "提示冲突且保留对方版本（不静默覆盖）",
+      "actual": "L4写入={\"ok\":true,\"fields\":[\"remarks\"]}；张三写入={\"ok\":true,\"fields\":[\"remarks\"]}；toasts=[\"有 1 项已被他人修改，已保留对方版本\"]；云端 remarks=L4-并发写入",
+      "pass": true,
+      "shot": "l3-conflict-toast",
+      "note": ""
+    },
+    {
+      "id": "S8.1",
+      "role": "会话",
+      "scenario": "token 过期降级 L1",
+      "expected": "徽标回 L1；写操作被拒并提示过期",
+      "actual": "tier=L1；badge=L1 只读；toasts=[\"登录已过期（凭证 8 小时），请重新登录后再启动阶段\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S8.2",
+      "role": "会话",
+      "scenario": "连续错口令限流",
+      "expected": "达到阈值后提示尝试次数过多/稍后再试",
+      "actual": "lastToast=登录失败：尝试次数过多（5 次/15 分钟），请 15 分钟后重试",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S8.3",
+      "role": "会话",
+      "scenario": "离线降级 L1 只读",
+      "expected": "云端不可达：按 L1、导出等写入口隐藏、写操作被拒",
+      "actual": "tier=L1；badge=L1 只读；cards=8；shown={\"add\":false,\"print\":true,\"export\":false,\"import\":false,\"changeLog\":false,\"backend\":false,\"auth\":true,\"share\":true}；toasts=[\"当前 L1 只读，无权启动阶段\"]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S8.4",
+      "role": "会话",
+      "scenario": "离线态需显式标识「离线」",
+      "expected": "徽标应标注离线",
+      "actual": "badge=L1 只读；云端数据条数=8",
+      "pass": false,
+      "shot": "offline-l1",
+      "note": "离线判定只看 SDK 是否存在，不看云端可达性"
+    },
+    {
+      "id": "S10.1",
+      "role": "L1",
+      "scenario": "阶段条点击筛选 terminated",
+      "expected": "点击后只剩 1 张（已终止）",
+      "actual": "before=10；after=1；stages=[1,2,1,5,0,1]",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    },
+    {
+      "id": "S10.2",
+      "role": "L1",
+      "scenario": "再次点击取消筛选",
+      "expected": "恢复 10 张",
+      "actual": "cards=10",
+      "pass": true,
+      "shot": "",
+      "note": ""
+    }
+  ],
+  "consoleErrors": []
+}

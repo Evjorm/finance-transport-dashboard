@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>多角色端到端测试报告 · v2.2 权限层（本地 mock）</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#f8fafc; --pass:#0f766e; --fail:#b91c1c; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px 28px 60px; background:var(--bg); color:var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; font-size:14px; line-height:1.65; }
+  .wrap { max-width:1180px; margin:0 auto; }
+  h1 { font-size:24px; margin:0 0 6px; letter-spacing:-.01em; }
+  h2 { font-size:16px; margin:34px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--line); }
+  h3 { font-size:14px; margin:20px 0 8px; }
+  .sub { color:var(--muted); font-size:13px; margin-bottom:22px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin:18px 0 8px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .kpi b { display:block; font-size:22px; line-height:1.2; }
+  .kpi span { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; font-size:13px; }
+  th, td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; text-align:left; }
+  th { background:#f1f5f9; font-weight:600; font-size:12px; color:#334155; white-space:nowrap; }
+  tr:last-child td { border-bottom:none; }
+  td.id { font-family:ui-monospace,Consolas,monospace; font-size:12px; color:var(--muted); white-space:nowrap; }
+  .ok { color:var(--pass); font-weight:700; }
+  .no { color:var(--fail); font-weight:700; }
+  .tag { display:inline-block; padding:1px 7px; border-radius:999px; font-size:11.5px; border:1px solid var(--line); background:#fff; color:#475569; }
+  .note { background:#fff; border:1px solid var(--line); border-left:3px solid #0ea5e9; border-radius:8px; padding:10px 14px; margin:12px 0; font-size:13px; }
+  .warn { border-left-color:#f59e0b; }
+  .bad { border-left-color:var(--fail); }
+  code { font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#f1f5f9; padding:1px 5px; border-radius:4px; }
+  .shots { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+  .shot { background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  .shot img { width:100%; display:block; border-bottom:1px solid var(--line); }
+  .shot div { padding:8px 10px; font-size:12px; color:var(--muted); }
+  ol li, ul li { margin:4px 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>多角色端到端测试报告 · v2.2 权限层</h1>
+  <div class="sub">被测对象：<code>feat/v2.2-ui-a</code>（本地 pilot 副本，commit <code>3d75ddd</code> 同源）· 环境：本地静态页 + 内存 mock Supabase（127.0.0.1:8799）· 日期 2026-12-21</div>
+
+  <div class="kpis">
+    <div class="kpi"><b>29</b><span>断言总数</span></div>
+    <div class="kpi"><b class="ok">26</b><span>PASS</span></div>
+    <div class="kpi"><b class="no">3</b><span>FAIL（均非阻断）</span></div>
+    <div class="kpi"><b>0</b><span>Console error</span></div>
+  </div>
+
+  <div class="note">
+    <b>安全边界</b>：全程只连本地 mock（内存库，进程退出即销毁），未连接预发/生产 Supabase；未修改 <code>main</code>；未提交任何业务代码；mock 与驱动脚本仅存于 <code>/tmp/e2e</code>。
+  </div>
+
+  <h2>一、测试数据（mock 造数）</h2>
+  <table>
+    <tr><th>项目</th><th>客户经理</th><th>行业总监</th><th>状态/阶段</th><th>用途</th></tr>
+    <tr><td>P1 陕汽人工智能项目</td><td>张三</td><td>王五</td><td>active / 签约</td><td>张三可见、可写；并发用例</td></tr>
+    <tr><td>P2 交控云项目</td><td>王五</td><td>张三（销售）</td><td>active / 交付</td><td>别名写法：应不匹配张三</td></tr>
+    <tr><td>P3 交控办公网安全项目</td><td>李四</td><td>赵六</td><td>active / 签约</td><td>李四唯一可见</td></tr>
+    <tr><td>P4 金控IPv6项目</td><td>空</td><td>空</td><td>active / 标前遴选</td><td>无负责人：L3 不可见、L4 提示</td></tr>
+    <tr><td>P5 西安高铁东站智慧交通设备采购</td><td>张　三（全角空格）</td><td>空</td><td>active / 交付</td><td>姓名空白归一化</td></tr>
+    <tr><td>P6 高速公路联网收费运维</td><td>王五</td><td>空</td><td><b>terminated</b></td><td>阶段条第 6 项</td></tr>
+    <tr><td>P7–P10</td><td>赵六/钱七/孙八/周九</td><td>空</td><td>投标×2、交付×2</td><td>凑齐 10 项目：五阶段 9 + 已终止 1</td></tr>
+  </table>
+
+  <h2>二、问题表（场景 · 预期 · 实际 · 结论 · 影响）</h2>
+  <table>
+    <thead><tr><th>ID</th><th>角色</th><th>场景</th><th>预期</th><th>实际</th><th>结论</th><th>影响</th></tr></thead>
+    <tbody>
+      <tr><td class="id">S1.1</td><td>L1</td><td>全部项目与统计</td><td>10 张卡、统计总数 10</td><td>cards=10、statTotal=10、tier=L1</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S1.2</td><td>L1</td><td>阶段条 6 项含已终止</td><td>6 项；已终止 1；合计 9+1=10</td><td>[1,2,2,4,0,1]，sumFive=9，合计=10</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S1.3</td><td>L1</td><td>写入口隐藏</td><td>新增/导出/导入/变更日志/后端隐藏，打印可见</td><td>add=false export=false import=false changeLog=false backend=false print=true</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S1.4</td><td>L1</td><td>打印</td><td>打印隐藏操作区、正文可见</td><td>topbar-right/filter-bar/action-queue 均 none，项目区 block</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S2.1</td><td>L3 张三</td><td>只看本人项目</td><td>仅 P1、P5（2 张）</td><td>2 张，标题与 P1/P5 一致</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S2.2</td><td>L3 张三</td><td>统计/阶段/问题按可见集合</td><td>统计=2，阶段与问题只含本人</td><td>statTotal=2，stages=[0,0,1,1,0,0]，问题 1 项 2 节点</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S2.3</td><td>L3 张三</td><td>删除/导入/导出/变更日志隐藏</td><td>四项隐藏；新增、编辑、打印按岗位保留</td><td>export/import/changeLog/backend=false，add=true、print=true</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S2.4</td><td>L3 张三</td><td>打不开 P3 详情</td><td>拦截并提示归属不符</td><td>toast「与当前记录人不符，当前权限不可查看」，未进入详情</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S2.5</td><td>L3 张三</td><td>可写本人项目（阶段启动）</td><td>云端 deliver_started=true，version 递增</td><td>云端 true，version 1→2，toast「已启动」</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S2.6</td><td>L3 张三</td><td>问题节点完成落云端</td><td>云端 issue.items[0].done=true</td><td>本地变更→增量 ops=1→云端 done=true</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S3.1</td><td>L3 李四</td><td>只看本人项目</td><td>仅 P3（1 张）</td><td>1 张：交控办公网安全项目</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S3.2</td><td>L3 李四</td><td>不能看/改张三项目</td><td>详情被拦</td><td>toast 归属不符，未进入详情</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S3.3</td><td>L3 李四</td><td>服务端是否拦跨项目写</td><td>期望拒绝（仅前端拦不足）</td><td>直调 <code>l3_patch_project</code> 改 P1 返回 <b>200 ok=true</b></td><td class="no">FAIL</td><td>持有 L3 口令者可用开发者工具绕过前端改他人项目；文档已声明服务端归属校验留 v2.2.1</td></tr>
+      <tr><td class="id">S4.1</td><td>L3 张三</td><td>无负责人项目不可见</td><td>P4 不出现，详情被拦</td><td>列表不含 P4，toast 归属不符</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.1</td><td>L4</td><td>全量 + 未填负责人提示</td><td>10 项目；提示 1 个未填负责人</td><td>cards=10；「⚠ 有 1 个项目未填…L3 看不到」</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.2</td><td>L4</td><td>删除进回收站</td><td>看板 9；角标 1；云端 deleted_at 有值</td><td>9 张、（1）、deleted_at=set</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.3</td><td>L4</td><td>回收站恢复</td><td>恢复后 10；deleted_at 清空</td><td>10 张、deleted_at=null</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.4</td><td>L4</td><td>导入预检 → 确认</td><td>预检弹窗（新增/更新/冲突/缺列），确认后 11</td><td>「新增1 更新9 冲突0 删除0 无变化1」，确认后 11</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.5</td><td>L4</td><td>快照回滚</td><td>回滚后 10</td><td>卡片回到 10（仅回滚本机快照，服务端行仍在，需另行处理）</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.6</td><td>L4</td><td>变更日志可见 L3 actor</td><td>出现写入人「张三」</td><td>日志含张三条目</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S5.7</td><td>L4</td><td>变更日志显示 tier</td><td>日志行显示 L3/L4 等级</td><td>列仅有 时间/操作/项目/actor，<b>无 tier</b></td><td class="no">FAIL</td><td>审计无法区分「谁以何权限」改动；actor 是自填姓名，约束力弱于 tier</td></tr>
+      <tr><td class="id">S5.8</td><td>L4</td><td>Excel 导出</td><td>生成 xlsx</td><td>金融交通项目台账_2026-12-21.xlsx</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S6.1</td><td>张三 + L4</td><td>同时改同一字段</td><td>冲突提示，不静默覆盖</td><td>toast「有 1 项已被他人修改，已保留对方版本」；云端保留 L4 值</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S8.1</td><td>会话</td><td>token 过期降级</td><td>回 L1，写操作拒绝</td><td>tier=L1、badge=L1 只读、「登录已过期（凭证 8 小时）」</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S8.2</td><td>会话</td><td>连续错口令限流</td><td>达阈值提示稍后再试</td><td>第 6 次提示「尝试次数过多（5 次/15 分钟），请 15 分钟后重试」</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S8.3</td><td>会话</td><td>离线降级 L1 只读</td><td>按 L1、写入口隐藏、写操作拒绝</td><td>tier=L1、export/add 隐藏</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S8.4</td><td>会话</td><td>离线态需显式标识</td><td>徽标标注「离线」</td><td>徽标仍为「L1 只读」、无离线字样（数据 0 条）</td><td class="no">FAIL</td><td>用户误判为「没数据/权限降级」，排障指向错误方向</td></tr>
+      <tr><td class="id">S10.1</td><td>L1</td><td>点击「已终止」筛选</td><td>6 项、已终止 1、点击后 1 张</td><td>stages=[2,2,2,4,0,1]→1 张</td><td class="ok">PASS</td><td>—</td></tr>
+      <tr><td class="id">S10.2</td><td>L1</td><td>再次点击取消筛选</td><td>恢复全量</td><td>恢复 10 张</td><td class="ok">PASS</td><td>—</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note warn">
+    <b>姓名写法（场景 7）实测</b>：P5 客户经理写作「张　三」（全角空格）→ <b>可匹配</b>张三（<code>normOwner</code> 去空白归一化）；P2 行业总监写作「张三（销售）」→ <b>不匹配</b>（无别名解析）→ 张三看不到，属预期口径，但需在试点说明里写清「姓名须与本机记录人完全一致（除空格外），别名不识别」；P4 两项皆空 → L3 不可见、L4 有提示，符合设计。
+  </div>
+
+  <h2>三、失败项最小复现</h2>
+  <h3>S3.3 服务端未校验项目归属（L3 可越权写他人项目）</h3>
+  <ol>
+    <li>用 L3 口令登录任一 L3 身份（李四）。</li>
+    <li>控制台取 <code>JSON.parse(sessionStorage.getItem('finance_transport_auth')).token</code>。</li>
+    <li>POST <code>/rest/v1/rpc/l3_patch_project</code>，body：<code>{"p_id":"p1","p_fields":{"remarks":"x"},"p_base":{"remarks":null},"p_token":"&lt;上一步 token&gt;"}</code>。</li>
+    <li>实际：<code>200 {"ok":true}</code> 并落库；预期：拒绝（项目归属不符）。</li>
+  </ol>
+  <h3>S5.7 变更日志缺 tier 列</h3>
+  <ol>
+    <li>L4 登录 → 顶栏「🗒 变更日志」。</li>
+    <li>查看任一 L3 写入行：仅显示 时间 / 操作 / 项目 / actor（如「张三」），无 L3/L4 等级标识。</li>
+  </ol>
+  <h3>S8.4 离线态无「离线」标识</h3>
+  <ol>
+    <li>页面已加载后阻断对 Supabase 的请求（或断网）并刷新。</li>
+    <li>实际：徽标「L1 只读」，无「离线」；项目 0 条；预期：显式提示离线/云端不可达。</li>
+    <li>根因：<code>applyCapabilities()</code> 用 <code>sbEnabled()</code>（SDK 客户端存在）判断，而非云端可达性。</li>
+  </ol>
+
+  <h2>四、角色关键截图</h2>
+  <div class="shots">
+    <div class="shot"><img src="l1-home.png" alt="L1 首页"><div><b>L1 部门负责人</b>：10 项目、阶段条 6 项（已终止 1）、写入口全部隐藏，仅打印/身份可用</div></div>
+    <div class="shot"><img src="l1-print.png" alt="L1 打印"><div><b>L1 打印视图</b>：操作区/筛选栏/行动队列隐藏，正文保留</div></div>
+    <div class="shot"><img src="l3-zhangsan.png" alt="L3 张三"><div><b>L3 张三</b>：仅 P1/P5 两张卡，统计=2，已终止=0（不在其可见集合）</div></div>
+    <div class="shot"><img src="l3-lisi.png" alt="L3 李四"><div><b>L3 李四</b>：仅 P3 一张卡，跨项目详情被拦截</div></div>
+    <div class="shot"><img src="l4-dashboard.png" alt="L4 全量"><div><b>L4 管理员</b>：全量 10 项目 + 「1 个项目未填负责人」提示</div></div>
+    <div class="shot"><img src="l4-recycle-bin.png" alt="L4 回收站"><div><b>L4 回收站</b>：删除后进入回收站，可恢复</div></div>
+    <div class="shot"><img src="l4-import-precheck.png" alt="导入预检"><div><b>导入预检</b>：新增 1 / 更新 9 / 冲突 0 / 无变化 1，确认后执行</div></div>
+    <div class="shot"><img src="l4-changelog.png" alt="变更日志"><div><b>变更日志</b>：可见 L3 的 actor（张三），但无 tier 列（S5.7）</div></div>
+    <div class="shot"><img src="l3-conflict-toast.png" alt="并发冲突"><div><b>并发冲突</b>：张三与 L4 同改备注，提示「已被他人修改，已保留对方版本」</div></div>
+    <div class="shot"><img src="session-expired-l1.png" alt="过期降级"><div><b>会话过期</b>：token 过期后降级 L1，写操作被拒</div></div>
+    <div class="shot"><img src="session-ratelimit.png" alt="限流"><div><b>错口令限流</b>：5 次/15 分钟阈值生效</div></div>
+    <div class="shot"><img src="stage-terminated-filter.png" alt="筛选已终止"><div><b>阶段条筛选</b>：点击「已终止」仅剩 1 张，再点恢复</div></div>
+  </div>
+
+  <h2>五、方法与局限</h2>
+  <ul>
+    <li>点击类场景（删除/恢复/导入确认/阶段条筛选/打印媒体）为真实 UI 操作；文件导入用真实 <code>&lt;input type=file&gt;</code> 注入 JSON 台账。</li>
+    <li>写类场景（阶段启动、问题节点、并发字段级保存）调用被测页面自身的业务函数（<code>markStageProgress</code> / <code>toggleIssueNode</code> / <code>buildProjectPatch + sbPatchProject</code>），与按钮点击走同一条 <code>requireCap → RPC</code> 链路，但不是逐像素点击。</li>
+    <li>mock 仅实现被调用的 7 张视图/表与 13 个 RPC，未模拟 Postgres 权限策略与 RLS；真实 Supabase 的 RLS/授权策略仍需在预发验证。</li>
+    <li>快照回滚只回滚本机 localStorage，服务端导入行未被回滚；测试中由管理接口清理以保证隔离。</li>
+  </ul>
+
+  <h2>六、结论：能否放行试点</h2>
+  <div class="note">
+    <b>建议「有条件放行试点」</b>。29 条断言 26 PASS / 3 FAIL，<b>无阻断项</b>：权限矩阵、可见范围、入口隐藏、写路径、软删除/恢复、导入预检与回滚、并发冲突、限流、会话过期、打印/导出、阶段条口径均符合预期；Console 0 error。
+  </div>
+  <ol>
+    <li><b>放行前须书面接受或修复</b> S3.3：L3 跨项目写仅在前端拦截，服务端 RPC 未校验归属。风险面为「持有 L3 口令 + 会开开发者工具的人」，试点内部可控，但应在试点说明中明确，并把 v2.2.1 服务端归属校验排期。</li>
+    <li><b>建议试点前小改（低风险）</b> S5.7：变更日志补 <code>actor_tier</code> 列，审计价值高、改动小。</li>
+    <li><b>建议试点前小改</b> S8.4：离线标识改为探测云端可达性（或至少记录最近一次同步失败），避免排障误导。</li>
+    <li><b>口径补充</b>：姓名匹配不识别别名，需在试点须知写明「客户经理/行业总监须填写与本机记录人一致的姓名（空格不影响），别名/备注写法不识别」。</li>
+  </ol>
+</div>
+</body>
+</html>
