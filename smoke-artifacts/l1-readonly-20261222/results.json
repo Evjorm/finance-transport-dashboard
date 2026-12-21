@@ -1,0 +1,113 @@
+{
+  "drill": "12/22 只读退路演练 · L1 部分",
+  "target": "https://evjorm.github.io/finance-transport-dashboard/",
+  "mode": "只读（未登录 / L1 口径，未做任何写操作，未导出 Excel）",
+  "scopeNote": "只验可见性，不作为试点成功结论",
+  "capturedAt": "2026-12-21T09:38:09.975Z",
+  "facts": {
+    "version": "v2.2 · 金融交通事业部",
+    "badge": "L1 只读",
+    "tier": "L1",
+    "capabilityLayerOn": true,
+    "cloudReachable": true,
+    "cards": 11,
+    "statTotal": "11",
+    "stages": [
+      "1",
+      "0",
+      "3",
+      "6",
+      "0",
+      "1"
+    ],
+    "stageSum": 11,
+    "stageCards": 6,
+    "visibleButtons": [
+      "🔑 L1 只读",
+      "🖨 打印/PDF",
+      "🔗 分享",
+      "📦 物料中心",
+      "查看",
+      "查看",
+      "查看",
+      "查看",
+      "查看",
+      "查看"
+    ],
+    "personsSample": [
+      "👤 王雯 👔 金融交通事业部",
+      "👤 张最 👔 金融交通事业部",
+      "👤 张最 👔 金融交通事业部"
+    ],
+    "amountFieldRendered": false,
+    "detail": {
+      "title": "陕汽人工智能项目",
+      "persons": [
+        "客户经理：王雯",
+        "行业总监：金融交通事业部"
+      ],
+      "hasEdit": false,
+      "hasDelete": false,
+      "readOnly": true
+    },
+    "print": {
+      "topbarRight": "none",
+      "filterBar": "none",
+      "actionQueue": "none",
+      "grid": "block",
+      "issueBtn": "none"
+    }
+  },
+  "checks": [
+    {
+      "id": "L1-1",
+      "name": "可见项目数与阶段条六项合计一致",
+      "expected": "合计=可见项目数",
+      "actual": "cards=11；statTotal=11；stages=[1,0,3,6,0,1]；sum=11；stageCards=6",
+      "pass": true
+    },
+    {
+      "id": "L1-1b",
+      "name": "负责人/客户信息未脱敏可见",
+      "expected": "项目卡显示真实姓名，无 *** 脱敏",
+      "actual": "sample=[\"👤 王雯 👔 金融交通事业部\",\"👤 张最 👔 金融交通事业部\",\"👤 张最 👔 金融交通事业部\"]；未填负责人卡片=2；出现脱敏=false",
+      "pass": true
+    },
+    {
+      "id": "L1-2",
+      "name": "写入口全部隐藏",
+      "expected": "新增/导入/导出/变更日志/后端隐藏",
+      "actual": "add=true import=true export=true changeLog=true backend=true；可见按钮=[\"🔑 L1 只读\",\"🖨 打印/PDF\",\"🔗 分享\",\"📦 物料中心\",\"查看\",\"查看\",\"查看\",\"查看\",\"查看\",\"查看\"]",
+      "pass": true
+    },
+    {
+      "id": "L1-2b",
+      "name": "打印可用",
+      "expected": "打印/PDF 按钮可见",
+      "actual": "print=true；tier=L1",
+      "pass": true
+    },
+    {
+      "id": "L1-2c",
+      "name": "详情页无编辑/删除入口",
+      "expected": "无「编辑」「删除」按钮，显示只读标识",
+      "actual": "open=true；title=陕汽人工智能项目；hasEdit=false；hasDelete=false；readOnly=true；persons=[\"客户经理：王雯\",\"行业总监：金融交通事业部\"]",
+      "pass": true
+    },
+    {
+      "id": "L1-2d",
+      "name": "打印时隐藏操作区",
+      "expected": "顶栏操作区/筛选栏/行动队列隐藏；项目区可见",
+      "actual": "topbarRight=none；filterBar=none；actionQueue=none；grid=block",
+      "pass": true
+    },
+    {
+      "id": "L1-3",
+      "name": "Console error",
+      "expected": "0 条",
+      "actual": "count=0；sample=",
+      "pass": true
+    }
+  ],
+  "consoleErrors": []
+}
