@@ -1,0 +1,102 @@
+{
+  "url": "https://evjorm.github.io/finance-transport-dashboard/",
+  "finalUrl": null,
+  "screenshot": "/workspace/finance-transport-dashboard-y1wo8jzz/smoke-artifacts/l1-smoke-2026-12-21.png",
+  "screenshotCssSize": {
+    "width": 1600,
+    "height": 3243
+  },
+  "facts": {
+    "version": "v2.2 · 金融交通事业部",
+    "authBadge": "L1 只读",
+    "authBtnVisible": true,
+    "backendBtn": "🔌 后端 只读",
+    "projectCardCount": 10,
+    "cardTitles": [
+      "陕汽人工智能项目",
+      "交控云项目",
+      "交控办公网安全项目",
+      "金控IPv6项目",
+      "西安高铁东站智慧交通设备采购",
+      "test",
+      "西安高铁东站智慧交通软件开发",
+      "省级视频云联网监测云网资源",
+      "高速公路联网收费运维",
+      "大模型平台建设"
+    ],
+    "stats": {
+      "total": "10",
+      "urgent": "0",
+      "upcoming": "6",
+      "overdue": "12"
+    },
+    "stageBar": {
+      "pre": "0",
+      "bid": "0",
+      "sign": "3",
+      "deliver": "6",
+      "pay": "0"
+    },
+    "issueBoard": {
+      "countText": "4 项 · 12 个节点",
+      "renderedRows": 13,
+      "bodyTextLen": 2536,
+      "firstRow": "项目 存在的问题 解决路径 最新每周进展 关键节点分解 责任单位/责任人 完成时间点"
+    },
+    "actionQueue": {
+      "count": "9 项",
+      "items": 6
+    },
+    "bpmFlow": {
+      "bodyLen": 707
+    },
+    "vendor": {
+      "xlsx": "0.18.5",
+      "supabase": "loaded",
+      "vendorScripts": [
+        "vendor/xlsx.full.min.js",
+        "vendor/supabase.min.js"
+      ],
+      "vendorResources": [
+        {
+          "url": "vendor/xlsx.full.min.js",
+          "bytes": 318377,
+          "dur": 9101
+        },
+        {
+          "url": "finance-transport-dashboard/config.js",
+          "bytes": 594,
+          "dur": 599
+        },
+        {
+          "url": "vendor/supabase.min.js",
+          "bytes": 29944,
+          "dur": 9779
+        }
+      ],
+      "fallbackUsed": false
+    },
+    "saveIndicator": "已就绪",
+    "backendState": "● 已连接云端 · 当前 L1 只读",
+    "supabaseConnected": null,
+    "localProjectCount": 10,
+    "title": "金融交通项目看板"
+  },
+  "consoleErrors": [],
+  "consoleWarnings": [],
+  "exceptions": [],
+  "logErrors": [],
+  "failedRequests": [],
+  "vendorResources": [
+    {
+      "url": "https://evjorm.github.io/finance-transport-dashboard/vendor/xlsx.full.min.js",
+      "status": 200,
+      "type": "Script"
+    },
+    {
+      "url": "https://evjorm.github.io/finance-transport-dashboard/vendor/supabase.min.js",
+      "status": 200,
+      "type": "Script"
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "url": "https://evjorm.github.io/finance-transport-dashboard/",
+  "facts": {
+    "requests": 4,
+    "supabaseHosts": [
+      "dvkuppytthuaankknzbu.supabase.co"
+    ],
+    "supabaseCalls": [
+      "dvkuppytthuaankknzbu.supabase.co/rest/v1/projects_public",
+      "dvkuppytthuaankknzbu.supabase.co/rest/v1/weekly_progress_public"
+    ],
+    "hasClient": true,
+    "projectCount": 10,
+    "projectIds": [
+      "head_HT2",
+      "_smoke",
+      "head_HT2",
+      "head_UEJ",
+      "head_HT2",
+      "head_HT2",
+      "head_HT2",
+      "focus_jt",
+      "focus_of",
+      "focus_jk"
+    ],
+    "updatedAt": [],
+    "cloudFlag": "● 已连接云端 · 当前 L1 只读",
+    "hasLocalFlag": "localStorage空",
+    "remoteMeta": "n/a"
+  },
+  "network": [
+    {
+      "method": "https://evjorm.github.io/finance-transport-dashboard/vendor/xlsx.full.min.js",
+      "status": 200,
+      "mime": "application/javascript",
+      "len": 167
+    },
+    {
+      "method": "https://evjorm.github.io/finance-transport-dashboard/vendor/supabase.min.js",
+      "status": 200,
+      "mime": "application/javascript",
+      "len": 138
+    },
+    {
+      "method": "https://dvkuppytthuaankknzbu.supabase.co/rest/v1/projects_public?select=*",
+      "status": 200,
+      "mime": "",
+      "len": 639
+    },
+    {
+      "method": "https://dvkuppytthuaankknzbu.supabase.co/rest/v1/projects_public?select=*",
+      "status": 200,
+      "mime": "application/json",
+      "len": 629
+    },
+    {
+      "method": "https://dvkuppytthuaankknzbu.supabase.co/rest/v1/weekly_progress_public?select=*",
+      "status": 200,
+      "mime": "",
+      "len": 339
+    },
+    {
+      "method": "https://dvkuppytthuaankknzbu.supabase.co/rest/v1/weekly_progress_public?select=*",
+      "status": 200,
+      "mime": "application/json",
+      "len": 356
+    }
+  ],
+  "consoleErrors": []
+}
