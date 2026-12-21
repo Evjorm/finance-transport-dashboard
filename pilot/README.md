@@ -162,3 +162,4 @@ sudo systemctl reload nginx
 | 页面能开但连不上 Supabase | 查看构建日志中 URL 校验；确认 anon key 与 URL 同项目 |
 | 私有仓库无法启用 Pages | 升级计划或将仓库设为 public（注意代码与历史中的 key） |
 
+Deploy trigger: 2026-12-21
