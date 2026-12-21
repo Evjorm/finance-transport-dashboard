@@ -1,0 +1,77 @@
+{
+  "app": "pilot/index.html",
+  "softDeleteDefault": true,
+  "results": [
+    {
+      "id": "D0",
+      "name": "pilot 默认开启软删除与权限层",
+      "expected": "soft=true layer=true",
+      "actual": "soft=true layer=true",
+      "pass": true
+    },
+    {
+      "id": "D1",
+      "name": "L4 登录",
+      "expected": "徽标含 L4",
+      "actual": "badge=L4 管理员",
+      "pass": true
+    },
+    {
+      "id": "D2",
+      "name": "删除进回收站",
+      "expected": "卡片 2；角标（1）；云端 deleted_at 有值",
+      "actual": "cards=2；badge=（1）；deleted_at=2026-12-21T09:49:43.139Z",
+      "pass": true
+    },
+    {
+      "id": "D3",
+      "name": "回收站可见并可恢复",
+      "expected": "回收站 1 项；恢复后卡片 3、角标空、云端 deleted_at 清空",
+      "actual": "binRows=1；cards=3；badge=；deleted_at=null",
+      "pass": true
+    },
+    {
+      "id": "D4",
+      "name": "再次删除",
+      "expected": "卡片 2；角标（1）",
+      "actual": "cards=2；badge=（1）",
+      "pass": true
+    },
+    {
+      "id": "D5",
+      "name": "未到期项不被清理（30 天阈值）",
+      "expected": "清理后仍保留 1 项",
+      "actual": "badge=（1）；tombstones=[{\"id\":\"P1\",\"synced\":true,\"remain\":30}]",
+      "pass": true
+    },
+    {
+      "id": "D6",
+      "name": "到期项清理（本机 + 云端调用）",
+      "expected": "清理前墓碑仍在（remain=0 不显示角标）；清理后墓碑清空",
+      "actual": "beforeBadge=；beforeTombstones=1；afterBadge=；afterTombstones=0",
+      "pass": true
+    },
+    {
+      "id": "D7",
+      "name": "统计与阶段条口径不变",
+      "expected": "statTotal=2，阶段合计=2",
+      "actual": "statTotal=2；stages=2",
+      "pass": true
+    },
+    {
+      "id": "D8",
+      "name": "变更日志记录删除/恢复且带权限列",
+      "expected": "含 delete/restore，tier 均为 L4",
+      "actual": "rows=3；ops=[\"delete\",\"restore\",\"delete\"]；tiers=[\"L4\",\"L4\",\"L4\"]",
+      "pass": true
+    },
+    {
+      "id": "D9",
+      "name": "Console error",
+      "expected": "0 条",
+      "actual": "count=0；sample=",
+      "pass": true
+    }
+  ],
+  "consoleErrors": []
+}

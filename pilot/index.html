@@ -3097,6 +3097,7 @@ let FEATURES = (() => {
   const base = {};
   Object.keys(FEATURE_DEFS).forEach(k => { base[k] = false; });
   base.capabilityLayer = true;   // pilot 包默认开启 v2.2 权限层（源码 index.html 仍默认关闭）
+  base.softDelete = true;        // pilot 包默认开启软删除：删除进 30 天回收站、可恢复（源码 index.html 仍默认关闭）
   try {
     const saved = JSON.parse(localStorage.getItem(FEATURE_FLAG_KEY) || '{}');
     // pilot：尊重用户显式保存的布尔值（含手动关闭），新浏览器无记录时用上面的默认值
