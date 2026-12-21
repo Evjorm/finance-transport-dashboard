@@ -1,0 +1,110 @@
+{
+  "drill": "线上 L4 删除演练（_smoke / p_1797843106756 → 回收站，不 purge）",
+  "site": "https://evjorm.github.io/finance-transport-dashboard/",
+  "actor": "前端交付经理",
+  "capturedAt": "2026-12-21T09:46:04.257Z",
+  "before": {
+    "cards": 8,
+    "statTotal": "8",
+    "ids": [
+      "head_UEJCA2602094EGN00",
+      "focus_jtcloud",
+      "focus_office_security",
+      "focus_jk_ipv6",
+      "head_SNXCZ2600361EGN00",
+      "head_UEJCA2602603EGN00",
+      "head_SNXCZ2600404EGY00",
+      "head_SNXCZ2600405BGY00"
+    ],
+    "softDelete": false
+  },
+  "after": {
+    "cards": 9,
+    "statTotal": "9",
+    "stages": [
+      "0",
+      "0",
+      "3",
+      "6",
+      "0",
+      "0"
+    ],
+    "ids": [
+      "head_UEJCA2602094EGN00",
+      "focus_jtcloud",
+      "focus_office_security",
+      "focus_jk_ipv6",
+      "head_HT20260102",
+      "head_HT20260101",
+      "head_HT20260201",
+      "head_HT20260301",
+      "head_HT20260202"
+    ],
+    "badge": "（2）",
+    "tombstones": [
+      {
+        "id": "p_1797843106756",
+        "name": "test",
+        "synced": true,
+        "remain": 30
+      },
+      {
+        "id": "_smoke",
+        "name": "test",
+        "synced": true,
+        "remain": 30
+      }
+    ]
+  },
+  "recycleBin": {
+    "open": true,
+    "rows": [
+      {
+        "text": "test 删除于 2026-12-21 09:46 · 剩余 30 天 恢复",
+        "restoreBtn": "恢复"
+      },
+      {
+        "text": "test 删除于 2026-12-21 09:45 · 剩余 30 天 恢复",
+        "restoreBtn": "恢复"
+      }
+    ],
+    "empty": false
+  },
+  "changeLog": {
+    "matched": [],
+    "domRows": [
+      {
+        "line": "2026-12-21 17:46:00 旧版整行保存 test 未署名 — #113",
+        "tier": "—"
+      },
+      {
+        "line": "2026-12-21 17:46:00 删除项目 test 前端交付经理 L4 #114",
+        "tier": "L4"
+      },
+      {
+        "line": "2026-12-21 17:45:57 删除项目 test 前端交付经理 L4 #112",
+        "tier": "L4"
+      },
+      {
+        "line": "2026-12-21 17:45:57 旧版整行保存 test 未署名 — #111",
+        "tier": "—"
+      },
+      {
+        "line": "2026-12-21 16:51:47 insert test 未署名 — #109",
+        "tier": "—"
+      },
+      {
+        "line": "2026-12-21 16:51:47 保存项目 test zhangsan L4 #110",
+        "tier": "L4"
+      }
+    ]
+  },
+  "steps": [
+    "删除前：卡片 8，统计 8，软删除开关=false",
+    "登录结果：成功（徽标 L4 管理员）",
+    "软删除开关：已开启（仅本浏览器）",
+    "删除 _smoke：卡片 已打开 / 删除入口 opened / 确认 done",
+    "删除 p_1797843106756：卡片 已打开 / 删除入口 opened / 确认 done",
+    "回收站：2 项；角标 （2）"
+  ]
+}
