@@ -99,3 +99,18 @@ select count(*)                                    as total_rows,
        max(created_at)                             as last_row_at,
        max(id)                                     as max_id
   from public.change_log;
+
+-- 1.7 「标记前移」的契约核对：写 projects 的 RPC 是否都调用了 app_log
+--     20261222 实测审计触发器是「立即 BEFORE」，标记必须前移到写 RPC 开头；
+--     若某函数写了 projects 却没调 app_log，前移后该次写入将失去审计（盲区），必须先修代码再迁移
+select p.oid::regprocedure::text                  as rpc_signature,
+       (p.prosrc ilike '%update public.projects%' or p.prosrc ilike '%insert into public.projects%'
+        or p.prosrc ilike '%update projects%'     or p.prosrc ilike '%insert into projects%')    as writes_projects,
+       (p.prosrc ilike '%app_log%')               as calls_app_log,
+       (p.prosrc like '%audit-gate:20261222%')    as already_patched
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+ where n.nspname = 'public'
+   and p.proname in ('save_project', 'save_project_issue', 'patch_project', 'patch_issue',
+                     'save_weekly', 'delete_project')
+ order by p.proname;

@@ -89,6 +89,12 @@ select project_id, created_at, count(*) as rows_in_same_microsecond
  group by project_id, created_at
 having count(*) > 1;
 
+-- V1-e 【BEFORE 触发器专项必验】确认闸门没有把真实写入吞掉
+--      期望 status = active（V1-b 写入已落库）；若仍是 archived，说明闸门返回语义错误，立即执行 down.sql
+select id, name, status, version, updated_at
+  from public.projects
+ where id = '请替换为验证项目ID';
+
 
 -- ============================================================
 -- V2  绕过 RPC 直写基表：旧触发器必须继续记账（审计无盲区）
