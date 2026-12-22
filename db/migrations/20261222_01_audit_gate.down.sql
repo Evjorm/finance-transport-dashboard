@@ -4,7 +4,7 @@
 -- 原理：up 只注入了两个固定文本块（常量与 up 完全一致），down 按同一常量做精确字符串
 --       剥离 → 函数体逐字节还原，不依赖备份表、不依赖人工记忆源码。
 -- 覆盖对象：public 下所有带 audit-gate:20261222 标记的函数
---           （trg_projects_audit、app_log、save_project、save_project_issue、patch_project、patch_issue）
+--           （trg_projects_audit、app_log、app_upsert_project、l3_patch_issue）
 -- 影响：只改函数体；change_log 结构与数据、触发器名称/事件/绑定关系全部不动；
 --       set_updated_at 从未被改动，无需处理。
 -- 幂等：未注入过（找不到标记）时只提示跳过。
@@ -100,5 +100,5 @@ select p.oid::regprocedure::text              as function_signature,
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public'
-   and (p.proname = 'app_log' or p.proname in ('save_project', 'save_project_issue', 'patch_project', 'patch_issue'))
+   and (p.proname = 'app_log' or p.proname::text in ('app_upsert_project', 'l3_patch_issue'))
  order by p.proname;

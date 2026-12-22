@@ -22,11 +22,17 @@
 --        end if;
 --      —— 未打标时行为与现状完全一致（直写基表仍会被审计）
 --   2) public.app_log(…)：写 change_log 之前注入 perform set_config('app.log_silent','1',true)
---   3) 写 projects 的 RPC 开头注入同一行 set_config（save_project / save_project_issue /
---      patch_project / patch_issue）；若线上还有别的函数写 projects，需人工加入本脚本的 v_target
+--   3) 写 projects 且「确认会记账」的函数开头注入同一行 set_config。20261222 实测：
+--        app_upsert_project(...)  writes_projects=true / calls_app_log=true  → 注入
+--        l3_patch_issue(...)      writes_projects=true / calls_app_log=true  → 注入
+--        delete_project(...)      writes_projects=true / calls_app_log=false → 明确不注入
+--                                 （它不记账，注入会把它变盲区；保持由触发器审计即可）
+--        save_project / save_project_issue / patch_project / patch_issue 的 calls_app_log 为 false，
+--        但可能是委派给 app_upsert_project（那样已被间接覆盖）。默认不注入：宁可留重复，也不造盲区。
+--        若 V1 在 patch_project 路径上仍看到 2 条，再按执行手册 §7 风险 1 的判据把它补进 c_target。
 -- ------------------------------------------------------------
--- 「审计无盲区」的契约前提：被前移标记覆盖的 RPC，只要写了 projects 就必须调用 app_log。
--- 执行前请用 inspect.sql 1.7 核对这批函数确实调用了 app_log（见执行手册 §5 风险 1）。
+-- 「审计无盲区」的契约前提：被前移标记覆盖的函数，只要写了 projects 就必须记账。
+-- 本脚本只注入「已实测确认会记账」的两个函数（见上面 c_target）。
 -- ------------------------------------------------------------
 -- 幂等：以标记 audit-gate:20261222 判定，重复执行只跳过不重复注入
 -- 事务：整段包在 begin/commit，任一步失败全部回滚
@@ -55,8 +61,10 @@ declare
   c_flag   constant text :=
     E'  -- [audit-gate:20261222] 新路径记账信号，仅本事务有效（提交/回滚自动失效）\n'
     || E'  perform set_config(''app.log_silent'', ''1'', true);\n';
-  -- 写 projects 的 RPC 名单：用于把标记前移（如线上还有别的写 projects 的函数，请补在此）
-  c_target constant text[] := array['save_project', 'save_project_issue', 'patch_project', 'patch_issue'];
+  -- 前移标记名单：只放「已实测 writes_projects=true 且 calls_app_log=true」的函数。
+  -- 20261222 实测：app_upsert_project、l3_patch_issue 命中；
+  -- delete_project 写 projects 但不记账 → 故意排除（注入会把它变成审计盲区）。
+  c_target constant text[] := array['app_upsert_project', 'l3_patch_issue'];
 
   v_fn        oid[];
   v_tg        text[];
@@ -346,5 +354,5 @@ select p.oid::regprocedure::text                          as function_signature,
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
  where n.nspname = 'public'
-   and (p.proname = 'app_log' or p.proname in ('save_project', 'save_project_issue', 'patch_project', 'patch_issue'))
+   and (p.proname = 'app_log' or p.proname::text in ('app_upsert_project', 'l3_patch_issue'))
  order by p.proname;
