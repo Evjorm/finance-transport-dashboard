@@ -124,12 +124,25 @@ begin
       raise exception '无法定位函数 % 的函数体边界（pg_get_functiondef 未返回 $function$）', v_fn[i]::regprocedure;
     end if;
 
-    v_begin_off := position('BEGIN' in upper(substr(v_def, v_tag_pos + 10)));
+    -- 在函数体内定位「整词 BEGIN」（跳过 V_BEGIN 之类标识符或注释里的子串，避免插错位置）
+    v_begin_off := 0;
+    v_scan := v_tag_pos + 10;
+    loop
+      v_pos := position('BEGIN' in upper(substr(v_def, v_scan)));
+      exit when v_pos = 0;
+      v_pos := v_scan + v_pos - 1;                                   -- 绝对位置
+      if (v_pos = 1 or substr(v_def, v_pos - 1, 1) !~ '[A-Za-z0-9_]')
+         and substr(v_def, v_pos + 5, 1) !~ '[A-Za-z0-9_]' then
+        v_begin_off := v_pos;
+        exit;
+      end if;
+      v_scan := v_pos + 5;
+    end loop;
     if v_begin_off = 0 then
       raise exception '函数 % 中未找到 BEGIN，拒绝盲改', v_fn[i]::regprocedure;
     end if;
 
-    v_pos  := v_tag_pos + 10 + v_begin_off - 1;      -- 指向 BEGIN 首字符
+    v_pos  := v_begin_off;                           -- 指向 BEGIN 首字符
     v_def  := overlay(v_def placing c_guard from v_pos + 5 for 0);
 
     v_hits := (length(v_def) - length(replace(v_def, c_marker, ''))) / length(c_marker);
@@ -243,12 +256,26 @@ begin
       if v_tag_pos = 0 then
         raise exception '无法定位 % 的函数体边界，拒绝盲改', v_fn[j]::regprocedure;
       end if;
-      v_begin_off := position('BEGIN' in upper(substr(v_def, v_tag_pos + 10)));
+
+      -- 同样按「整词 BEGIN」定位插入点
+      v_begin_off := 0;
+      v_scan := v_tag_pos + 10;
+      loop
+        v_pos := position('BEGIN' in upper(substr(v_def, v_scan)));
+        exit when v_pos = 0;
+        v_pos := v_scan + v_pos - 1;
+        if (v_pos = 1 or substr(v_def, v_pos - 1, 1) !~ '[A-Za-z0-9_]')
+           and substr(v_def, v_pos + 5, 1) !~ '[A-Za-z0-9_]' then
+          v_begin_off := v_pos;
+          exit;
+        end if;
+        v_scan := v_pos + 5;
+      end loop;
       if v_begin_off = 0 then
         raise exception '函数 % 中未找到 BEGIN，拒绝盲改', v_fn[j]::regprocedure;
       end if;
 
-      v_pos := v_tag_pos + 10 + v_begin_off - 1;
+      v_pos := v_begin_off;
       v_def := overlay(v_def placing c_flag from v_pos + 5 for 0);
 
       v_hits := (length(v_def) - length(replace(v_def, c_marker, ''))) / length(c_marker);

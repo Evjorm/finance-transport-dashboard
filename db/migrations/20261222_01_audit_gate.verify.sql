@@ -68,19 +68,28 @@ select public.patch_project(
          p_op      => '验证-恢复'
        );
 
--- V1-c 判定：all_rows 必须 = 1，signed_rows 必须 = 1，unsigned_rows 必须 = 0
---      署名判据只用 actor（实测该库 change_log 无 tier 列，见 inspect.sql 1.0 / 1.6 注释）
+-- V1-c 判定（主判据）：每组 (project_id, created_at) 必须恰好 1 条
+--      注意：20261222 实测 change_log 未署名记录数 = 0，说明旧触发器写的 actor 很可能是字符串
+--      '未署名'（前端 actorName() 也是这个默认值），因此不能用 actor is null 区分新旧路径，
+--      只以「每事务组条数」为准；legacy_like 仅作观察列，不参与判定
 select project_id,
        created_at,
        count(*)                                                    as all_rows,
-       count(*) filter (where actor is not null)                    as signed_rows,
-       count(*) filter (where actor is null)                        as unsigned_rows,
+       count(*) filter (where actor is null or actor = '未署名')       as legacy_like_rows,
        string_agg(coalesce(op, '?'), ' | ' order by id)              as ops,
        array_agg(id order by id)                                     as ids
   from public.change_log
  where id > (select max_id from _vfy_base)
  group by project_id, created_at
  order by created_at;
+
+-- V1-c2 横看幸存记录的形态：期望 op 为 '验证-删除'/'验证-恢复'（即新路径 p_op 写入的那条），
+--       而不是旧触发器的 'insert' / '旧版整行保存'；detail 应带 summary 或 before/after 结构
+select id, op, actor, created_at,
+       left(detail::text, 200) as detail_head
+  from public.change_log
+ where id > (select max_id from _vfy_base)
+ order by id;
 
 -- V1-d 同一微秒双写检测（迁移生效后新增区间内应返回 0 行）
 select project_id, created_at, count(*) as rows_in_same_microsecond
