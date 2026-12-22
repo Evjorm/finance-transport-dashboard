@@ -6,6 +6,17 @@
 -- 状态：本仓库未连接线上库，本脚本未在线上执行
 -- ============================================================
 
+-- 1.0 change_log 真实列清单（先确认真实列名，再跑后面的语句；避免猜列名导致整段报错回滚）
+select ordinal_position as pos,
+       column_name,
+       data_type,
+       is_nullable,
+       column_default
+  from information_schema.columns
+ where table_schema = 'public'
+   and table_name = 'change_log'
+ order by ordinal_position;
+
 -- 1.1 触发器全貌（迁移报告需要记录的字段）
 select t.tgname                                                    as trigger_name,
        p.proname                                                   as function_name,
@@ -79,8 +90,12 @@ having count(*) > 1
  limit 50;
 
 -- 1.6 现状：旧路径（触发器写的）记录总量，逐项对照
-select count(*)                                                     as total_rows,
-       count(*) filter (where actor is null and tier is null and client is null) as legacy_trigger_rows,
-       count(*) filter (where actor is not null)                    as backend_rpc_rows,
-       max(id)                                                      as max_id
+--     注意：只用 actor 判定署名与否。实测该库 change_log 没有 tier 列（20261222 执行报 42703），
+--     不要在只读体检脚本里引用 change_log 的可疑列，避免整段报错回滚、连累前面 1.1~1.5 的结果
+select count(*)                                    as total_rows,
+       count(*) filter (where actor is null)       as unsigned_rows,      -- 旧触发器写入（未署名）
+       count(*) filter (where actor is not null)   as backend_rpc_rows,   -- v2.2 RPC/app_log 写入
+       min(created_at)                             as first_row_at,
+       max(created_at)                             as last_row_at,
+       max(id)                                     as max_id
   from public.change_log;

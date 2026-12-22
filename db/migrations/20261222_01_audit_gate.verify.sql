@@ -69,10 +69,11 @@ select public.patch_project(
        );
 
 -- V1-c 判定：all_rows 必须 = 1，signed_rows 必须 = 1，unsigned_rows 必须 = 0
+--      署名判据只用 actor（实测该库 change_log 无 tier 列，见 inspect.sql 1.0 / 1.6 注释）
 select project_id,
        created_at,
        count(*)                                                    as all_rows,
-       count(*) filter (where actor is not null and tier is not null) as signed_rows,
+       count(*) filter (where actor is not null)                    as signed_rows,
        count(*) filter (where actor is null)                        as unsigned_rows,
        string_agg(coalesce(op, '?'), ' | ' order by id)              as ops,
        array_agg(id order by id)                                     as ids
@@ -99,7 +100,7 @@ update public.projects
  where id = '请替换为验证项目ID';
 
 -- V2-b 判定：应新增且仅新增 1 条 actor 为 null 的记录，detail 非空（含变更列集合）
-select id, project_id, op, actor, tier, client, created_at, detail
+select id, project_id, op, actor, created_at, detail
   from public.change_log
  where id > (select max_id from _vfy_base)
  order by id desc
