@@ -1,0 +1,196 @@
+{
+  "drill": "改库后线上页面级复核（新增/编辑/删除/恢复/再删除）",
+  "site": "https://evjorm.github.io/finance-transport-dashboard/",
+  "capturedAt": "2026-12-23T06:40:00Z",
+  "actor": "前端交付经理",
+  "tempProject": {
+    "id": "p_1798007869636",
+    "name": "TEST-审计复核-临时",
+    "version": 4,
+    "deleted_at": "2026-12-23T06:38:07.948114+00:00",
+    "deleted_by": "前端交付经理"
+  },
+  "changeLogRowsForTemp": [
+    {
+      "id": 159,
+      "op": "insert",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": null,
+      "detail": [
+        "after"
+      ],
+      "at": "2026-12-23T06:37:50.331203+00:00"
+    },
+    {
+      "id": 160,
+      "op": "旧版整行保存",
+      "actor": "未署名",
+      "tier": null,
+      "client": null,
+      "detail": [
+        "account_manager"
+      ],
+      "at": "2026-12-23T06:37:55.244196+00:00"
+    },
+    {
+      "id": 161,
+      "op": "编辑项目",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": "c_mxzrgkcc_kka4ku",
+      "detail": [
+        "fields",
+        "summary",
+        "conflicts"
+      ],
+      "at": "2026-12-23T06:37:55.244196+00:00"
+    },
+    {
+      "id": 162,
+      "op": "删除项目",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": "c_mxzrgkcc_kka4ku",
+      "detail": [
+        "summary",
+        "deleted_at",
+        "deleted_by",
+        "deleted_client"
+      ],
+      "at": "2026-12-23T06:37:59.697769+00:00"
+    },
+    {
+      "id": 163,
+      "op": "恢复项目",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": "c_mxzrgkcc_kka4ku",
+      "detail": [
+        "summary",
+        "deleted_at",
+        "deleted_by",
+        "deleted_client"
+      ],
+      "at": "2026-12-23T06:38:03.605229+00:00"
+    },
+    {
+      "id": 164,
+      "op": "删除项目",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": "c_mxzrgkcc_kka4ku",
+      "detail": [
+        "summary",
+        "deleted_at",
+        "deleted_by",
+        "deleted_client"
+      ],
+      "at": "2026-12-23T06:38:07.948114+00:00"
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A0",
+      "name": "L4 登录",
+      "expected": "徽标含 L4",
+      "actual": "L4 管理员",
+      "pass": true
+    },
+    {
+      "id": "A1",
+      "name": "L1 可见项目数=阶段条合计",
+      "expected": "9/9/9",
+      "actual": "cards=9 stat=9 sum=9 stages=[0, 0, 3, 6, 0, 0]",
+      "pass": true
+    },
+    {
+      "id": "A2",
+      "name": "L1 写入口全隐藏",
+      "expected": "0 个",
+      "actual": "[]",
+      "pass": true
+    },
+    {
+      "id": "A3",
+      "name": "L1 打印可用",
+      "expected": "true",
+      "actual": "True",
+      "pass": true
+    },
+    {
+      "id": "A4",
+      "name": "①新增 → 日志 1 条",
+      "expected": "1 条 actor=前端交付经理 tier=L4",
+      "actual": "1 条 op=insert actor=前端交付经理 tier=L4 version=0（op 文案为英文 insert，建议中文化）",
+      "pass": true
+    },
+    {
+      "id": "A5",
+      "name": "②编辑 → 日志 1 条",
+      "expected": "1 条 actor=前端交付经理 tier=L4 op=编辑项目",
+      "actual": "2 条：旧版整行保存（未署名、tier=null、client=null、detail=[account_manager]） + 编辑项目（L4、client=c_mxzrgkcc_kka4ku），同一微秒时间戳 06:37:55.244196 version=1",
+      "pass": false
+    },
+    {
+      "id": "A6",
+      "name": "③删除 → 日志 1 条",
+      "expected": "1 条 删除项目 L4",
+      "actual": "1 条 op=删除项目 actor=前端交付经理 tier=L4 version=2",
+      "pass": true
+    },
+    {
+      "id": "A7",
+      "name": "④恢复 → 日志 1 条",
+      "expected": "1 条 恢复项目 L4",
+      "actual": "1 条 op=恢复项目 actor=前端交付经理 tier=L4 version=3（回收站 1 项）",
+      "pass": true
+    },
+    {
+      "id": "A8",
+      "name": "⑤再删除 → 日志 1 条",
+      "expected": "1 条 删除项目 L4",
+      "actual": "1 条 op=删除项目 actor=前端交付经理 tier=L4 version=4",
+      "pass": true
+    },
+    {
+      "id": "A9",
+      "name": "收尾口径",
+      "expected": "stat=9 stageSum=9 角标（1）",
+      "actual": "stat=9 stageSum=9 badge=（1）",
+      "pass": true
+    },
+    {
+      "id": "A11",
+      "name": "权限列渲染与库内 actor_tier 一致",
+      "expected": "每行有 tier 文本、宽高>0、与库一致",
+      "actual": "tier 依次 L4/L4/L4/—/L4/L4/—/L4/—/L4，宽 27px（— 行 20px）、高 16px，逐行与库 actor_tier 一致",
+      "pass": true
+    },
+    {
+      "id": "A12",
+      "name": "L1 未登录复核（收尾）",
+      "expected": "9/9/9，写入口 0，打印可用",
+      "actual": "cards=9 stat=9 sum=9 write=[] print=True badge=L1 只读",
+      "pass": true
+    },
+    {
+      "id": "A13",
+      "name": "Console error",
+      "expected": "0",
+      "actual": "0（只读会话：页面加载+L4 登录+查看日志/回收站）",
+      "pass": true
+    }
+  ],
+  "verdict": "部分正常：新增/删除/恢复各 1 条带 actor+tier；编辑仍双写（异常项 1）",
+  "notes": [
+    "写路径 Console 因验证脚本中断（logout 应改名 logoutAuth）未落盘，Console=0 结论来自只读会话（页面加载、L4 登录、查看变更日志/回收站）",
+    "触发器唯一记账对 delete/restore/insert 已生效；patch（编辑）路径仍由触发器再写一条 未署名 行，属库侧问题，未自行改库",
+    "版本号规则：insert=0，之后每次写 +1（1/2/3/4）符合预期"
+  ],
+  "projectStateAfter": {
+    "totalRows": 13,
+    "active": 9,
+    "softDeleted": 4
+  }
+}

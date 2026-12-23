@@ -1,0 +1,156 @@
+[
+  {
+    "project": {
+      "id": "p_1798007869636",
+      "name": "TEST-审计复核-临时",
+      "version": 4,
+      "deleted_at": "2026-12-23T06:38:07.948114+00:00",
+      "deleted_by": "前端交付经理",
+      "updated_at": "2026-12-23T06:38:07.948114+00:00"
+    },
+    "logs": [
+      {
+        "id": 164,
+        "op": "删除项目",
+        "actor": "前端交付经理",
+        "tier": "L4",
+        "client": "c_mxzrgkcc_kka4ku",
+        "detail": {
+          "summary": "删除项目（进入 30 天回收站）",
+          "deleted_at": {
+            "to": "2026-12-23T06:38:07.948114+00:00",
+            "from": null
+          },
+          "deleted_by": {
+            "to": "前端交付经理",
+            "from": null
+          },
+          "deleted_client": {
+            "to": "c_mxzrgkcc_kka4ku",
+            "from": null
+          }
+        },
+        "at": "2026-12-23T06:38:07.948114+00:00"
+      },
+      {
+        "id": 163,
+        "op": "恢复项目",
+        "actor": "前端交付经理",
+        "tier": "L4",
+        "client": "c_mxzrgkcc_kka4ku",
+        "detail": {
+          "summary": "从回收站恢复",
+          "deleted_at": {
+            "to": null,
+            "from": "2026-12-23T06:37:59.697769+00:00"
+          },
+          "deleted_by": {
+            "to": null,
+            "from": "前端交付经理"
+          },
+          "deleted_client": {
+            "to": null,
+            "from": "c_mxzrgkcc_kka4ku"
+          }
+        },
+        "at": "2026-12-23T06:38:03.605229+00:00"
+      },
+      {
+        "id": 162,
+        "op": "删除项目",
+        "actor": "前端交付经理",
+        "tier": "L4",
+        "client": "c_mxzrgkcc_kka4ku",
+        "detail": {
+          "summary": "删除项目（进入 30 天回收站）",
+          "deleted_at": {
+            "to": "2026-12-23T06:37:59.697769+00:00",
+            "from": null
+          },
+          "deleted_by": {
+            "to": "前端交付经理",
+            "from": null
+          },
+          "deleted_client": {
+            "to": "c_mxzrgkcc_kka4ku",
+            "from": null
+          }
+        },
+        "at": "2026-12-23T06:37:59.697769+00:00"
+      },
+      {
+        "id": 160,
+        "op": "旧版整行保存",
+        "actor": "未署名",
+        "tier": null,
+        "client": null,
+        "detail": {
+          "account_manager": {
+            "to": "李四",
+            "from": "前端交付经理"
+          }
+        },
+        "at": "2026-12-23T06:37:55.244196+00:00"
+      },
+      {
+        "id": 161,
+        "op": "编辑项目",
+        "actor": "前端交付经理",
+        "tier": "L4",
+        "client": "c_mxzrgkcc_kka4ku",
+        "detail": {
+          "fields": {
+            "account_manager": "李四"
+          },
+          "summary": "编辑项目",
+          "conflicts": {}
+        },
+        "at": "2026-12-23T06:37:55.244196+00:00"
+      },
+      {
+        "id": 159,
+        "op": "insert",
+        "actor": "前端交付经理",
+        "tier": "L4",
+        "client": null,
+        "detail": {
+          "after": {
+            "id": "p_1798007869636",
+            "name": "TEST-审计复核-临时",
+            "issue": null,
+            "status": "active",
+            "remarks": null,
+            "version": 0,
+            "bid_date": null,
+            "sign_date": null,
+            "bid_result": null,
+            "created_at": "2026-12-23T06:37:50.331203+00:00",
+            "deleted_at": null,
+            "deleted_by": null,
+            "updated_at": "2026-12-23T06:37:50.331203+00:00",
+            "updated_by": "前端交付经理",
+            "bid_started": false,
+            "description": null,
+            "deliver_date": null,
+            "payment_date": null,
+            "sign_started": false,
+            "bid_completed": false,
+            "deleted_client": null,
+            "sign_completed": false,
+            "account_manager": "前端交付经理",
+            "contract_amount": null,
+            "deliver_started": false,
+            "payment_started": false,
+            "deliver_completed": false,
+            "industry_director": null,
+            "payment_completed": false,
+            "pre_selection_done": "2026-12-23",
+            "pre_selection_started": true,
+            "pre_selection_completed": false
+          }
+        },
+        "at": "2026-12-23T06:37:50.331203+00:00"
+      }
+    ]
+  }
+]
