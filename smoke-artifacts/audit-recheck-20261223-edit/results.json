@@ -1,0 +1,158 @@
+{
+  "drill": "改库后线上编辑路径复核（新增→编辑→删除）",
+  "site": "https://evjorm.github.io/finance-transport-dashboard/",
+  "actor": "前端交付经理",
+  "tempProjectId": "p_1798008358710",
+  "capturedAt": "2026-12-23T06:46:14.315Z",
+  "editRows": [
+    {
+      "id": 186,
+      "op": "编辑项目",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": "c_mxzrr0wz_5tvxir",
+      "detail": [
+        "summary",
+        "description",
+        "account_manager"
+      ],
+      "at": "2026-12-23T06:46:02.317317+00:00"
+    }
+  ],
+  "deleteRows": [
+    {
+      "id": 187,
+      "op": "删除项目",
+      "actor": "前端交付经理",
+      "tier": "L4",
+      "client": "c_mxzrr0wz_5tvxir",
+      "detail": [
+        "summary",
+        "deleted_at",
+        "deleted_by",
+        "deleted_client"
+      ]
+    }
+  ],
+  "versionTrail": {
+    "afterCreate": 0,
+    "afterEdit": 1,
+    "afterDelete": 2
+  },
+  "changeLogRender": {
+    "hit": [
+      {
+        "line": "2026-12-23 14:46:02 编辑项目 TEST-编辑复核-临时 前端交付经理 L4 #186",
+        "tier": "L4",
+        "w": 27,
+        "h": 16
+      },
+      {
+        "line": "2026-12-23 14:45:58 insert TEST-编辑复核-临时 前端交付经理 L4 #185",
+        "tier": "L4",
+        "w": 27,
+        "h": 16
+      }
+    ],
+    "raw": [
+      {
+        "id": 186,
+        "op": "编辑项目",
+        "tier": "L4"
+      },
+      {
+        "id": 185,
+        "op": "insert",
+        "tier": "L4"
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "E0",
+      "name": "L4 登录",
+      "expected": "徽标含 L4",
+      "actual": "L4 管理员",
+      "pass": true
+    },
+    {
+      "id": "E1",
+      "name": "回收站可恢复项",
+      "expected": "0（本机会话无墓碑，按预案新建）",
+      "actual": "rows=0",
+      "pass": true
+    },
+    {
+      "id": "E2",
+      "name": "新建临时项目（基线）",
+      "expected": "1 条，version=0",
+      "actual": "id=p_1798008358710 日志=[\"insert\"] 条数=1 version=0",
+      "pass": true
+    },
+    {
+      "id": "E3",
+      "name": "编辑 → 日志恰好 1 条（op=编辑项目、L4）",
+      "expected": "1 条",
+      "actual": "条数=1 [{\"id\":186,\"op\":\"编辑项目\",\"actor\":\"前端交付经理\",\"tier\":\"L4\",\"client\":\"c_mxzrr0wz_5tvxir\",\"detail\":[\"summary\",\"description\",\"account_manager\"]}]",
+      "pass": true
+    },
+    {
+      "id": "E4",
+      "name": "编辑后 version +1",
+      "expected": "1",
+      "actual": "1",
+      "pass": true
+    },
+    {
+      "id": "E5",
+      "name": "编辑落库值",
+      "expected": "description=编辑路径复核-20261223、account_manager=王五",
+      "actual": "description=编辑路径复核-20261223 am=王五",
+      "pass": true
+    },
+    {
+      "id": "E6",
+      "name": "权限列渲染与库内 actor_tier 一致",
+      "expected": "tier 有文本、宽高>0、与库一致",
+      "actual": "rows=[{\"line\":\"2026-12-23 14:46:02 编辑项目 TEST-编辑复核-临时 前端交付经理 L4 #186\",\"tier\":\"L4\",\"w\":27,\"h\":16},{\"line\":\"2026-12-23 14:45:58 insert TEST-编辑复核-临时 前端交付经理 L4 #185\",\"tier\":\"L4\",\"w\":27,\"h\":16}] 一致=true",
+      "pass": true
+    },
+    {
+      "id": "E7",
+      "name": "删除 → 日志恰好 1 条（L4）",
+      "expected": "1 条 删除项目",
+      "actual": "条数=1 [{\"id\":187,\"op\":\"删除项目\",\"actor\":\"前端交付经理\",\"tier\":\"L4\",\"client\":\"c_mxzrr0wz_5tvxir\",\"detail\":[\"summary\",\"deleted_at\",\"deleted_by\",\"deleted_client\"]}]",
+      "pass": true
+    },
+    {
+      "id": "E8",
+      "name": "删除后 version +1 且停回收站",
+      "expected": "version=2，deleted_at 有值",
+      "actual": "version=2 deleted_at=2026-12-23T06:46:11.000095+00:00",
+      "pass": true
+    },
+    {
+      "id": "E9",
+      "name": "收尾：总数与回收站",
+      "expected": "stat=9，角标（1）",
+      "actual": "stat=9 badge=（1）",
+      "pass": true
+    },
+    {
+      "id": "E10",
+      "name": "登出降级 L1（logoutAuth）",
+      "expected": "L1 只读",
+      "actual": "L1 只读",
+      "pass": true
+    },
+    {
+      "id": "E11",
+      "name": "Console error（含写路径）",
+      "expected": "0",
+      "actual": "count=0 sample=",
+      "pass": true
+    }
+  ],
+  "consoleErrors": [],
+  "verdictOf": "编辑路径 1 条"
+}
